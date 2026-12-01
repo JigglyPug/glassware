@@ -1,0 +1,353 @@
+{
+  "slug": "etch",
+  "name": "Etch",
+  "folder": "desktop",
+  "runs": "desktop",
+  "tagline": "Captions timed to who's on screen.",
+  "description": "Meme captions synced to who's in the clip. Write who's who in plain words, and Etch times each caption and renders a video sized for Discord.",
+  "intro": "Drop in a clip and write who's who in plain words. Etch finds each person in the video, times your captions to them and renders a copy sized for Discord.",
+  "sites": "Discord, Reddit and web chat apps",
+  "match": [
+    "*://discord.com/*",
+    "*://*.discord.com/*",
+    "*://www.reddit.com/*",
+    "*://chat.reddit.com/*",
+    "*://web.whatsapp.com/*",
+    "*://web.telegram.org/*",
+    "*://app.slack.com/*",
+    "*://www.messenger.com/*",
+    "*://teams.microsoft.com/*",
+    "*://teams.live.com/*",
+    "*://chat.google.com/*"
+  ],
+  "url": "https://discord.com/channels/@me",
+  "launcher": "the Etch button",
+  "accent": "#e8457f",
+  "theme": "frost",
+  "icon": {
+    "a": "#ff5c93",
+    "b": "#7a1f48",
+    "deep": "#1a0610",
+    "rimA": "#ffd0e2",
+    "rimB": "#ffb3d1",
+    "glow": "#ff6fa3",
+    "tube": "#ffc2da",
+    "glyph": "tube('M27 73 L55 73', { glow: g, w: 5.4, core: 2 }) + tube('M61 73 L73 73', { glow: g, w: 5.4, core: 2 }) + tube('M43 54 L67 30', { glow: g, w: 7.4, core: 2.8 }) + tube('M43 54 L35 63 L46 59', { glow: g, w: 3.2, core: 1.2, fill: .25 }) + tube('M31 44 L37 38', { glow: g, w: 2.6, core: 1 })"
+  },
+  "master": false,
+  "tabs": [
+    "Create",
+    "Captions",
+    "Settings"
+  ],
+  "sections": [
+    {
+      "tab": "Create",
+      "title": "Text",
+      "rows": [
+        {
+          "key": "color",
+          "type": "choice",
+          "title": "Text color",
+          "desc": "With a black outline either way",
+          "options": [
+            [
+              "white",
+              "White"
+            ],
+            [
+              "yellow",
+              "Yellow"
+            ],
+            [
+              "pink",
+              "Pink"
+            ],
+            [
+              "cyan",
+              "Cyan"
+            ]
+          ],
+          "default": "white"
+        },
+        {
+          "key": "size",
+          "type": "choice",
+          "title": "Text size",
+          "desc": "Measured against the video's height",
+          "options": [
+            [
+              "s",
+              "Small"
+            ],
+            [
+              "m",
+              "Medium"
+            ],
+            [
+              "l",
+              "Large"
+            ]
+          ],
+          "default": "m"
+        }
+      ]
+    },
+    {
+      "tab": "Create",
+      "title": "Export",
+      "rows": [
+        {
+          "key": "export",
+          "type": "choice",
+          "title": "File size",
+          "desc": "Discord's limits for free, Nitro Basic and Nitro",
+          "options": [
+            [
+              "20",
+              "20 MB"
+            ],
+            [
+              "50",
+              "50 MB"
+            ],
+            [
+              "500",
+              "500 MB"
+            ],
+            [
+              "orig",
+              "Original"
+            ]
+          ],
+          "default": "20"
+        }
+      ]
+    },
+    {
+      "tab": "Settings",
+      "title": "Sync",
+      "rows": [
+        {
+          "key": "model",
+          "type": "choice",
+          "title": "Model",
+          "desc": "Haiku costs least, Opus reads crowded scenes best",
+          "options": [
+            [
+              "haiku",
+              "Haiku"
+            ],
+            [
+              "sonnet",
+              "Sonnet"
+            ],
+            [
+              "opus",
+              "Opus"
+            ]
+          ],
+          "default": "sonnet"
+        },
+        {
+          "key": "lookup",
+          "type": "toggle",
+          "title": "Look things up",
+          "desc": "Follows links and searches for shows, songs or quotes your lines mention",
+          "default": true
+        },
+        {
+          "key": "warn",
+          "type": "choice",
+          "title": "Ask first above",
+          "desc": "Tokens one sync may use before Etch checks with you",
+          "options": [
+            [
+              "10",
+              "10k"
+            ],
+            [
+              "25",
+              "25k"
+            ],
+            [
+              "50",
+              "50k"
+            ]
+          ],
+          "default": "25"
+        },
+        {
+          "key": "daily",
+          "type": "choice",
+          "title": "Syncs per day",
+          "desc": "Etch stops there until tomorrow",
+          "options": [
+            [
+              "10",
+              "10"
+            ],
+            [
+              "20",
+              "20"
+            ],
+            [
+              "50",
+              "50"
+            ],
+            [
+              "0",
+              "No limit"
+            ]
+          ],
+          "default": "20"
+        }
+      ]
+    },
+    {
+      "tab": "Settings",
+      "title": "Button",
+      "rows": [
+        {
+          "key": "button",
+          "type": "toggle",
+          "title": "Etch button",
+          "desc": "Next to the site's own buttons. When off, open Etch from the Tampermonkey menu",
+          "default": true
+        }
+      ]
+    }
+  ],
+  "counters": [
+    {
+      "key": "clips",
+      "row": "button",
+      "did": "Etched",
+      "one": "clip",
+      "many": "clips"
+    }
+  ],
+  "seed": {
+    "counts": {
+      "clips": 12
+    },
+    "apikey": "sk-ant-api03-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "syncs": {
+      "day": "2026-11-04",
+      "n": 3
+    },
+    "job": {
+      "v": 1,
+      "name": "group_dance.mp4",
+      "size": 24100000,
+      "duration": 18.4,
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "bars": [
+        0,
+        0
+      ],
+      "lines": "Girl in the brown shirt, watching: US WATCHING IN HORROR\nGirl in green, dancing: USER2\nWide shot of everyone: ALL OF US CRYING",
+      "phase": "synced",
+      "savedAt": 1793660400000,
+      "captions": [
+        {
+          "line": 1,
+          "who": "brown shirt, watching",
+          "text": "US WATCHING IN HORROR",
+          "start": 0.8,
+          "end": 7.0,
+          "box": [
+            0.08,
+            0.18,
+            0.3,
+            0.75
+          ],
+          "place": "top",
+          "status": "ok",
+          "note": "",
+          "choices": []
+        },
+        {
+          "line": 2,
+          "who": "green shirt, dancing",
+          "text": "USER2",
+          "start": 7.1,
+          "end": 11.9,
+          "box": [
+            0.18,
+            0.2,
+            0.25,
+            0.7
+          ],
+          "place": "bottom",
+          "status": "ambiguous",
+          "note": "Two people in green. The one on the left was used.",
+          "choices": [
+            {
+              "box": [
+                0.18,
+                0.2,
+                0.25,
+                0.7
+              ],
+              "time": 8.2,
+              "label": "Left"
+            },
+            {
+              "box": [
+                0.6,
+                0.22,
+                0.24,
+                0.7
+              ],
+              "time": 8.2,
+              "label": "Right"
+            }
+          ]
+        },
+        {
+          "line": 3,
+          "who": "whole group",
+          "text": "ALL OF US CRYING",
+          "start": 12.1,
+          "end": 17.4,
+          "box": null,
+          "place": "bottom",
+          "status": "shortened",
+          "note": "The group shot ends at 17.4 s, so this caption ends there too.",
+          "choices": []
+        }
+      ]
+    }
+  },
+  "features": [
+    [
+      "Say who's who in plain words",
+      "One line per caption: who to look for, a colon, then the caption. \"Girl in the green shirt: me at the party.\""
+    ],
+    [
+      "Timed to the moment they show up",
+      "Each caption appears when its person or moment is on screen and makes way for the next one."
+    ],
+    [
+      "Links and quotes looked up",
+      "Paste a link or name a show, song or release, and Etch looks it up to get the caption right."
+    ],
+    [
+      "Says what it wasn't sure about",
+      "When two people match or someone never shows up, the button flashes and says so. Pick the right person and only that caption syncs again."
+    ],
+    [
+      "Sized for where it's going",
+      "Export at 20 MB, 50 MB or 500 MB for Discord, or at the original size. The frame rate and the sound stay as they were."
+    ],
+    [
+      "Your key, your limits",
+      "Etch uses your own API key, shows the tokens a sync will use before it runs and stops at the daily limit you set."
+    ]
+  ],
+  "start": "",
+  "apply": ""
+}

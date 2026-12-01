@@ -46,7 +46,7 @@ It checks, in order:
              several releases back (changed scripts)
   glitches   tools/tests/audit.py: no visual glitches at laptop, desktop and phone sizes, glass on the
              recipe, nothing faint or hard to see, in both themes (changed scripts)
-  network    tools/tests/nettest.py: Prism, Looking-Glass and Kaleidoscope (both) cope with requests that hang, fail,
+  network    tools/tests/nettest.py: Prism, Looking-Glass, Kaleidoscope (both) and Etch cope with requests that hang, fail,
              return junk or drop (when one of them or the test changed)
   hand-off   tools/tests/ownertest.py: Prism keeps standing by for a script that holds the title bar, also
              after being switched off and on (when Prism or the test changed)
@@ -79,7 +79,7 @@ args = sys.argv[1:]
 LOCAL = '--local' in args   # only what GitHub doesn't run (tools/push.py runs this while GitHub works)
 RAW = 'https://raw.githubusercontent.com/JigglyPug/glassware/main'
 HISTORY = re.compile(r'(?i)\b(before|from|since|until|earlier|older|used to|renamed|migrat\w*)\b')
-STATIC = {'molten-for-discord', 'molten-tools', 'molten-for-reddit', 'molten-for-reddit-mobile', 'kaleidoscope', 'kaleidoscope-mobile'}
+STATIC = {'etch', 'molten-for-discord', 'molten-tools', 'molten-for-reddit', 'molten-for-reddit-mobile', 'kaleidoscope', 'kaleidoscope-mobile'}
 LIVE = {'prism', 'hourglass', 'looking-glass'}
 fails = []; section = ''
 import time as _time
@@ -270,7 +270,7 @@ head('privacy'); n = 0
 BAD = [(r'greasyfork', 'a Greasy Fork link'), (r'claude\.ai/code|Claude-Session|session_0', 'a chat or session link'),
        (r'(?i)\bpreston\b|\bbugg\b', 'a real name'), (r'/home/[a-z]|/Users/[A-Za-z]|C:\\\\Users', 'a local path'),
        (r'[A-Za-z0-9._%+-]+@(?!users\.noreply\.github\.com)[A-Za-z0-9-]+\.(com|net|org|io|dev)\b', 'an email address'),
-       (r'(?i)claude code|anthropic|co-authored-by', 'a mention of this workflow')]
+       (r'(?i)claude code|(?<!api\.)anthropic(?!-version)|co-authored-by', 'a mention of this workflow')]
 # the repo's own files (tracked, or new and not ignored): never installed packages like node_modules
 files = [f'{R}/{p}' for p in git('ls-files', '--cached', '--others', '--exclude-standard').stdout.split('\n')
          if p and re.search(r'\.(js|py|md|html|css|svg|txt|json|yml)$', p) and os.path.isfile(f'{R}/{p}')]
@@ -587,8 +587,8 @@ if wants(site_tool):
     ok(len(runs) == 9, f'the site links test reported {len(runs)} of 9 runs: ' + (r.stderr.strip().splitlines() or ['no output'])[-1])
 
 # ------------------------------------------------------------------ network
-# tools/tests/nettest.py: Prism, Looking-Glass and Kaleidoscope (both) cope when requests hang, fail, return junk or drop
-NETS = ['desktop/prism', 'desktop/looking-glass', 'desktop/kaleidoscope', 'mobile/kaleidoscope-mobile']
+# tools/tests/nettest.py: Prism, Looking-Glass, Kaleidoscope (both) and Etch cope when requests hang, fail, return junk or drop
+NETS = ['desktop/prism', 'desktop/looking-glass', 'desktop/kaleidoscope', 'mobile/kaleidoscope-mobile', 'desktop/etch']
 net_tool = git('diff', '--quiet', 'origin/main', '--', 'tools/tests/nettest.py').returncode != 0
 if wants(net_tool, any(p in changed for p in NETS)):
     head('network')
@@ -598,9 +598,9 @@ if wants(net_tool, any(p in changed for p in NETS)):
         if not l.startswith('== '): continue
         seen += 1
         if not l.endswith('clean'): ok(False, 'network: ' + l[3:])
-    ok(seen == 28, f'the network test reported {seen} of 28 cases: ' + (r.stderr.strip().splitlines() or ['no output'])[-1])
-    if seen == 28 and r.returncode == 0:
-        print('  ✓ 4 scripts × 5 ways the network fails: no errors, every one falls back')
+    ok(seen == 33, f'the network test reported {seen} of 33 cases: ' + (r.stderr.strip().splitlines() or ['no output'])[-1])
+    if seen == 33 and r.returncode == 0:
+        print('  ✓ 5 scripts × 5 ways the network fails: no errors, every one falls back')
         print('  ✓ Prism and Looking-Glass: nothing used that came back from a private address after a redirect')
         print('  ✓ Prism and Looking-Glass: nothing asked of a private address the page points at, by the browser or Tampermonkey')
 

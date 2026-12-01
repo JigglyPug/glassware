@@ -1,5 +1,13 @@
 # (title, description) for every feature, shared by the READMEs and the site.
 F = {
+'desktop/etch': [
+ ("Say who's who in plain words", 'One line per caption: who to look for, a colon, then the caption. "Girl in the green shirt: me at the party."'),
+ ('Timed to the moment they show up', 'Each caption appears when its person or moment is on screen and makes way for the next one.'),
+ ('Links and quotes looked up', 'Paste a link or name a show, song or release, and Etch looks it up to get the caption right.'),
+ ("Says what it wasn't sure about", 'When two people match or someone never shows up, the button flashes and says so. Pick the right person and only that caption syncs again.'),
+ ("Sized for where it's going", 'Export at 20 MB, 50 MB or 500 MB for Discord, or at the original size. The frame rate and the sound stay as they were.'),
+ ('Your key, your limits', 'Etch uses your own API key, shows the tokens a sync will use before it runs and stops at the daily limit you set.'),
+],
 'desktop/molten-for-discord': [
  ("Lava from what you're looking at", "The background comes from the image, video or stream in the middle of the chat, or the profile you open. With nothing on screen it takes the server's icon colors, or Discord purple."),
  ('Glass over the lava', 'The server list, channels, chat and member list turn to frosted glass, with Calm, User and Crazy profiles that each keep their own look.'),

@@ -88,7 +88,9 @@ tools/seeds/, tools/kit/              demo data for screenshots and tests; the n
 - No Greasy Fork links anywhere. Nothing that identifies a real person beyond the name
   JigglyPug: no emails, real names, local paths, account names or personal preferences
   baked into defaults.
-- Nothing about Claude or this workflow goes inside the scripts.
+- Nothing about Claude or this workflow goes inside the scripts. Etch's own requests to the Claude API
+  (`api.anthropic.com` and its `anthropic-version` header) are the product, not the workflow, and the
+  privacy check allows exactly those two.
 
 ## Security
 

@@ -1,6 +1,6 @@
 """Check that the scripts that use the network cope when it fails.
 
-    python3 tools/tests/nettest.py [script ...]    # prism, looking-glass, kaleidoscope, kaleidoscope-mobile
+    python3 tools/tests/nettest.py [script ...]    # prism, looking-glass, kaleidoscope, kaleidoscope-mobile, etch
 
 Every script that makes requests is opened with the network failing each way it can (shot.js --net):
 - hang: the server never answers (Tampermonkey gives up at the request's timeout; the page's own fetches hang)
@@ -23,6 +23,7 @@ rejection, if the panel doesn't open or shows "undefined"/"NaN"/"[object", or if
 - Looking-Glass's panel still opens with its colour from the page
 - Kaleidoscope's Recommend buttons (and the phone version's Copy) end in a sentence that says what went wrong (never "Failed to fetch" or
   a spinner forever), within 20 s when AniList never answers
+- Etch's Test button (Settings, with a saved API key) ends in a sentence for each failure, never "Checking…" left on screen
 """
 import json, os, subprocess, sys
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); R = os.path.dirname(HERE)   # HERE is the tools folder
@@ -34,6 +35,8 @@ REDIRECTS = ['redirect', 'redirect-public', 'private', 'private-icons']   # Pris
 PAGE_COLOR, ICON_COLOR = '#3b6fd6', '#e05a8a'   # shot.js: the stand-in page's theme-color, and the colour of what Tampermonkey brings back
 # what each failure must say on Kaleidoscope's status line
 KAL_SAYS = {'hang': 'took too long', 'status': 'having trouble', 'malformed': 'unreadable', 'abort': "Couldn't reach AniList"}
+# what Etch's key check must say (a 200 with a broken body still means the key was accepted)
+ETCH_SAYS = {'ok': 'The key works', 'hang': 'took too long', 'status': 'answered with an error', 'malformed': 'The key works', 'abort': "Couldn't reach the API"}
 
 TEXT = """(() => { let s = ''; const walk = r => { for (const e of r.querySelectorAll('*')) { if (e.shadowRoot) { s += ' ' + e.shadowRoot.textContent; walk(e.shadowRoot); } } }; walk(document); return s + ' ' + document.body.textContent; })()"""
 CHECKS = {
@@ -52,6 +55,14 @@ CHECKS = {
         return {{ errs: window.__errs, text: {TEXT}, status: st, button: !!b }}; }})()"""),
 }
 CHECKS['kaleidoscope-mobile'] = ('mobile/kaleidoscope-mobile',) + CHECKS['kaleidoscope'][1:]
+CHECKS['etch'] = ('desktop/etch', 4000, f"""(async () => {{
+    const host = document.querySelector('etch-panel'), root = host && host.shadowRoot;
+    const tab = root && [...root.querySelectorAll('button')].find(b => b.textContent.trim() === 'Settings'); if (tab) tab.click();
+    await new Promise(r => setTimeout(r, 200));
+    const test = root && [...root.querySelectorAll('button')].find(b => b.textContent.trim() === 'Test'); if (test) test.click();
+    const end = Date.now() + WAIT; let st = '';
+    while (Date.now() < end) {{ await new Promise(r => setTimeout(r, 150)); const e = root && root.querySelector('.keyrow + .hint'); st = e ? e.textContent : ''; if (st && st !== 'Checking…') break; }}
+    return {{ errs: window.__errs, text: {TEXT}, status: st, button: !!test }}; }})()""")
 
 def run(name, mode):
     path, wait, js = CHECKS[name]
@@ -60,6 +71,7 @@ def run(name, mode):
     if name == 'prism' and mode == 'hang': wait = 20000            # its own fetch gives up at 8 s, then it falls back
     args = ['node', f'{HERE}/lib/shot.js', f'{R}/{path}/{path.split("/")[1]}.user.js', url, '/dev/null', '--cmd', cmd, '--net', mode,
             '--eval', js.replace('WAIT', str(wait)), '--print'] + [a for a in extra if a in ('--mobile',)]
+    if name == 'etch': args += extra[extra.index('--seed'):extra.index('--seed') + 2]   # its demo data holds the saved key the Test button needs
     r = subprocess.run(args, capture_output=True, text=True, timeout=120)
     line = next((l for l in r.stdout.splitlines() if l.startswith('EVAL ')), None)
     if not line: return [f'no result: {(r.stderr or r.stdout).strip()[-200:]}']
@@ -88,6 +100,10 @@ def run(name, mode):
         if mode != 'ok':
             if KAL_SAYS[mode].lower() not in st.lower(): probs.append(f'status line says {st!r}, not something about "{KAL_SAYS[mode]}"')
             if 'Failed to fetch' in st or 'TypeError' in st: probs.append(f'status line shows a raw browser error: {st!r}')
+    if name == 'etch':
+        if not v.get('button'): probs.append("the panel or its Test button didn't open")
+        st = v.get('status', '')
+        if ETCH_SAYS[mode].lower() not in st.lower(): probs.append(f'the key check says {st!r}, not something about "{ETCH_SAYS[mode]}"')
     return probs
 
 if __name__ == '__main__':

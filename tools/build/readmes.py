@@ -150,10 +150,22 @@ S['desktop/molten-for-discord'] = dict(name='Molten for Discord', tag='Molten gl
  ],
  shots=[('main', 'Settings panel'), ('lava', 'Lava'), ('favorites', 'Favorites'), ('quick-favorites', 'Favorites on hover'), ('messages', 'Saved messages'), ('reminders', 'Reminders'), ('trash', 'Trash'), ('activity', 'Activity'), ('privacy', 'Privacy')])
 
+S['desktop/etch'] = dict(name='Etch', tag="Captions timed to who's on screen.", sites='Discord, Reddit and web chat apps',
+ intro="Drop in a clip and write who's who in plain words. Etch finds each person in the video, times your captions to them and renders a copy sized for Discord.",
+ features=[
+  '**Say who\'s who in plain words**: One line per caption: who to look for, a colon, then the caption. "Girl in the green shirt: me at the party."',
+  '**Timed to the moment they show up**: Each caption appears when its person or moment is on screen and makes way for the next one.',
+  '**Links and quotes looked up**: Paste a link or name a show, song or release, and Etch looks it up to get the caption right.',
+  "**Says what it wasn't sure about**: When two people match or someone never shows up, the button flashes and says so. Pick the right person and only that caption syncs again.",
+  "**Sized for where it's going**: Export at 20 MB, 50 MB or 500 MB for Discord, or at the original size. The frame rate and the sound stay as they were.",
+  '**Your key, your limits**: Etch uses your own API key, shows the tokens a sync will use before it runs and stops at the daily limit you set.',
+ ],
+ shots=[('main', 'Settings panel'), ('captions', 'Captions'), ('settings', 'Settings')])
+
 # Where each script runs. This, not the folder, decides the platform labels, the landing filter,
 # the README sections, the "Also on" links and the "More for..." links. Folders only fix the
 # update URLs, so a script never moves folders. Every new script needs an entry here.
-RUNS = {'desktop/molten-for-discord': 'desktop', 'desktop/prism': 'desktop', 'desktop/hourglass': 'both', 'desktop/looking-glass': 'both',
+RUNS = {'desktop/etch': 'desktop', 'desktop/molten-for-discord': 'desktop', 'desktop/prism': 'desktop', 'desktop/hourglass': 'both', 'desktop/looking-glass': 'both',
         'desktop/molten-tools': 'desktop', 'desktop/molten-for-reddit': 'desktop', 'desktop/kaleidoscope': 'desktop',
         'mobile/kaleidoscope-mobile': 'phone', 'mobile/molten-for-reddit-mobile': 'phone'}
 # Desktop and phone versions of the same app link to each other.
@@ -177,7 +189,7 @@ def pic(p, src, attrs, root=False):
     return f'<picture><source media="(prefers-color-scheme: light)" srcset="{light}"><img src="{src}" {attrs}></picture>'
 
 # the site-specific scripts take their site's colour (YouTube's red, Reddit's orange-red, AniList's blue, Discord's blurple), like their panels
-ACCENT = {'desktop/molten-for-discord':'5865f2', 'desktop/prism':'3b6fd6','desktop/hourglass':'5b5bd6','desktop/looking-glass':'3b6fd6','desktop/molten-tools':'ff0033',
+ACCENT = {'desktop/etch':'e8457f', 'desktop/molten-for-discord':'5865f2', 'desktop/prism':'3b6fd6','desktop/hourglass':'5b5bd6','desktop/looking-glass':'3b6fd6','desktop/molten-tools':'ff0033',
           'desktop/molten-for-reddit':'ff4500','desktop/kaleidoscope':'3db4f2','mobile/kaleidoscope-mobile':'3db4f2','mobile/molten-for-reddit-mobile':'ff4500'}
 HERO = {'desktop/molten-tools':'general','desktop/molten-for-reddit':'general','mobile/molten-for-reddit-mobile':'lava'}
 

@@ -136,6 +136,30 @@ const glyph_molten_for_discord = (g) => {
   <g transform="translate(1.5 -2) rotate(-10 50 50)">${body}${eye(53)}${eye(63.5)}${drop(18, 34, 1.9)}${drop(15, 43.5, 1.3)}</g>`;
 };
 
+// Etch: a glass cutter scoring the pane; the grip glows warm and the wheel sparks where it cuts
+const ETCH_GRIP = 'M43 25 A7 7 0 0 1 57 25 V40 Q57 44 53 44 H47 Q43 44 43 40 Z';
+const ETCH_HEAD = 'M45 58.5 H55 Q56.5 58.5 56.5 60 V65 Q56.5 66.5 55 66.5 H45 Q43.5 66.5 43.5 65 V60 Q43.5 58.5 45 58.5 Z';
+const glyph_etch = g => {
+  const [cx, cy] = [34.6, 69.2];   // where the wheel meets the glass, after the tilt
+  const star = (x, y, r) => `M${x} ${y - r} Q${x + r * .18} ${y - r * .18} ${x + r} ${y} Q${x + r * .18} ${y + r * .18} ${x} ${y + r} Q${x - r * .18} ${y + r * .18} ${x - r} ${y} Q${x - r * .18} ${y - r * .18} ${x} ${y - r} Z`;
+  return `<defs><linearGradient id="grip" x1="43" y1="18" x2="57" y2="44" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffe08a"/><stop offset=".55" stop-color="#ff8fb8"/><stop offset="1" stop-color="#b06bff"/></linearGradient>
+    <linearGradient id="score" x1="34" y1="0" x2="76" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity=".15"/></linearGradient></defs>
+  <g transform="translate(-2.5 1.5)">
+  <path d="M${cx} ${cy} H76" stroke="${g}" stroke-width="6.4" stroke-opacity=".5" stroke-linecap="round" filter="url(#bloom)"/>
+  <path d="M${cx} ${cy} H76" stroke="url(#score)" stroke-width="2.4" stroke-linecap="round"/>
+  <g transform="rotate(40 50 50)">
+    <path d="${ETCH_GRIP}" fill="url(#grip)" fill-opacity=".85"/>
+    <path d="M46.6 33 V26.4 Q46.6 23.4 49 22.2" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.8" stroke-linecap="round"/>
+    ${tube(ETCH_GRIP, { glow: g, w: 4.2, core: 1.5 })}
+    ${tube('M44 48 H56', { glow: g, w: 4.4, core: 1.6 })}
+    ${tube('M50 50.5 V57', { glow: g, w: 5, core: 1.8 })}
+    ${tube(ETCH_HEAD, { glow: g, w: 3.4, core: 1.3, fill: .14 })}
+    ${tube('M46.4 70.6 a3.6 3.6 0 1 0 7.2 0 a3.6 3.6 0 1 0 -7.2 0', { glow: g, w: 2.8, core: 1.1, fill: .55 })}
+  </g>
+  <path d="${star(cx, cy, 5.4)}" fill="#fff" fill-opacity=".55" filter="url(#bloom)"/><path d="${star(cx, cy, 4)}" fill="#fff"/>
+  ${drop(cx - 5.6, cy - 4.4, .9, '#ffe08a', g)}${drop(cx - 6.4, cy + 2.6, .7, '#ffe08a', g)}</g>`;
+};
+
 const HG = { a: '#8f63ff', b: '#4a1fa8', deep: '#14082e', rimA: '#d2c2ff', rimB: '#f09bff', glow: '#a985ff', glyph: glyph_hourglass('#a985ff') };
 const ICONS = {
   'hourglass':         icon({ a: '#8f63ff', b: '#4a1fa8', deep: '#14082e', rimA: '#d2c2ff', rimB: '#f09bff', glow: '#a985ff', glyph: glyph_hourglass('#a985ff') }),
@@ -145,6 +169,7 @@ const ICONS = {
   'molten-tools':      icon({ a: '#ff0033', b: '#c20027', deep: '#3a0010', rimA: '#ff9db0', rimB: '#ff4d6d', glow: '#ff0033', glyph: glyph_molten_tools('#ff0033') }),   // YouTube's red, #FF0033
   'prism':             icon({ a: '#8b5cf6', b: '#2b48b8', deep: '#0c0a2a', rimA: '#d6c6ff', rimB: '#9ec2ff', glow: '#9a7dff', glyph: glyph_prism('#9a7dff') }),
   "molten-for-discord": icon({ a: '#5865f2', b: '#a3249e', deep: '#120a2e', rimA: '#c9ceff', rimB: '#ff8ae6', glow: '#7d88ff', glyph: glyph_molten_for_discord('#ff4500') }),
+  "etch": icon({ a: '#ff5c93', b: '#7a1f48', deep: '#1a0610', rimA: '#ffd0e2', rimB: '#ffb3d1', glow: '#ff6fa3', glyph: glyph_etch('#ffc2da') }),
 };
 ICONS['molten-for-reddit-mobile'] = ICONS['molten-for-reddit'];
 ICONS['kaleidoscope-mobile'] = ICONS['kaleidoscope'];
