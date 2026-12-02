@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Molten for Discord
 // @namespace    jigglypug
-// @version      1.0.14
+// @version      1.0.15
 // @description  Molten glass for Discord: a lava-lamp background made from the image, video, stream or profile you're looking at (or the server's icon), frosted glass over it, favorite channels on the lava button, saved messages and reminders with notes, your own activity at a glance, glowing mentions and keywords, art-colored title bar and seek bar, Screenshot safe and privacy blur. Click the lava button in the top bar for settings.
 // @match        https://discord.com/*
 // @grant        GM_getValue
@@ -65,7 +65,7 @@
         master: true,
     };
     const ICON_SRC = 'data:image/webp;base64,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'; // app icon (assets/icons), embedded by tools/panel_icons.py
-    const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '1.0.14';
+    const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '1.0.15';
     const HOST = location.hostname;
     const PAGE = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
     const PURPLE = [88, 101, 242];
@@ -1305,7 +1305,7 @@ html[data-mfd-bc] [role="article"]:hover [id^="message-content-"]{filter:none}
         store.reminders();
         const missed = due.filter(r => r.due < BOOT - 60e3), now_ = due.filter(r => r.due >= BOOT - 60e3);
         if (missed.length) POP.missed(missed);
-        for (const r of now_) { POP.reminder(r); HOOK.fire(r); }
+        for (const r of now_) { try { HOOK.fire(r); } catch {} POP.reminder(r); }
         if (ui.host && ui.tab === 2) ui.render();
     }
     function finishReminder(id, snooze) {
@@ -1329,6 +1329,11 @@ html[data-mfd-bc] [role="article"]:hover [id^="message-content-"]{filter:none}
         const v = get('hook', null);
         if (!v || typeof v !== 'object' || !ID.test(v.id) || !TOKEN.test(v.token || '')) return null;
         return { id: v.id, token: v.token, ch: ID.test(v.ch) ? v.ch : '', g: ID.test(v.g) ? v.g : '', gone: v.gone === true };
+    }
+    // how the last automatic post went: { at, ok, note, why }
+    function readHookLast() {
+        const v = get('hookLast', null);
+        return v && typeof v === 'object' && +v.at > 0 ? { at: +v.at, ok: v.ok === true, note: str(v.note, 80), why: str(v.why, 160) } : null;
     }
     // which post went out for which reminder (and which tab sent it): reminder id → { m: message id, due, tab }
     function readPosts() {
@@ -1397,8 +1402,10 @@ html[data-mfd-bc] [role="article"]:hover [id^="message-content-"]{filter:none}
             setTimeout(() => {
                 const n = readPosts(); if (!n[r.id] || n[r.id].tab !== TAB || n[r.id].due !== r.due) return;
                 const send = again => req(h, 'POST', '?wait=true', card(r), (s, j) => {
+                    const ok = s >= 200 && s < 300;
+                    if (ok || !again) { set('hookLast', { at: Date.now(), ok, note: str(r.note || r.title, 80), why: ok ? '' : said(s) }); refreshAll(); }
                     const x = readPosts(); if (!x[r.id]) return;
-                    if (s >= 200 && s < 300) { if (j && ID.test(j.id)) { x[r.id].m = j.id; set('hookPosts', x); } }
+                    if (ok) { if (j && ID.test(j.id)) { x[r.id].m = j.id; set('hookPosts', x); } }
                     else if (s === 401 || s === 404) markGone();
                     else if (again) setTimeout(() => send(false), 60e3);   // one more try a minute later
                 });
@@ -1427,7 +1434,7 @@ html[data-mfd-bc] [role="article"]:hover [id^="message-content-"]{filter:none}
             const r = next ? Object.assign({}, next, { due: Date.now() }) : { id: 'test', title: 'This is how a reminder looks on your phone.', note: 'Test reminder', link: 'https://discord.com/channels/@me', where: 'Molten for Discord', due: Date.now() };
             req(h, 'POST', '', card(r, 'live', true), s => { if (s === 401 || s === 404) markGone(); done(s >= 200 && s < 300 ? 'Sent. Check the channel, and your phone.' : said(s)); });
         }
-        function remove() { del('hook'); del('hookPosts'); refreshAll(); }
+        function remove() { del('hook'); del('hookPosts'); del('hookLast'); refreshAll(); }
         return { fire, edit, connect, test, remove, card };
     })();
     // setup helpers: the name and the icon, for the webhook's own settings in Discord
@@ -2910,9 +2917,12 @@ button{cursor:pointer}
             const where = chName ? '#' + chName + (server ? ' in ' + server : '') : server ? 'a channel in ' + server : 'its channel';
             const asked = this.asking === 'hook' ? h('div', { class: 'ask' }, h('div', { class: 'd', text: 'Remove the webhook? Reminders stop going to your phone. The webhook itself stays in Discord until you delete it there.' }),
                 this.btns(['Keep', () => { this.asking = null; this.render(); }], ['Remove', () => { this.asking = null; this.hookMsg = ''; HOOK.remove(); }, true])) : null;
+            const last = readHookLast();
             return this.sec('Reminders on your phone',
                 this.row(hk.gone ? 'This webhook stopped working' : 'Posting to ' + where,
-                    hk.gone ? 'Discord says it\'s gone (deleted in Discord?). Remove it and paste a new one.' : 'Reminders that go off while Discord is open here are posted there too. The webhook\'s address is hidden and can\'t be shown again.'),
+                    hk.gone ? 'Discord says it\'s gone (deleted in Discord?). Remove it and paste a new one.' : 'Every reminder that goes off while Discord is open here is posted there on its own; Send a test is only to check. The webhook\'s address is hidden and can\'t be shown again.'),
+                last ? h('div', { class: 'hint' + (last.ok ? '' : ' bad'), text: last.ok ? 'Last posted: ' + (last.note || 'a reminder') + ' · ' + fmtTime(last.at) : 'The last reminder didn\'t post (' + fmtTime(last.at) + '). ' + last.why } ) : null,
+                h('div', { class: 'd', style: 'margin-top:8px', text: 'Keep a Discord tab open, and reload any that were open before an update. A browser that puts tabs to sleep stops them too: in Edge, add discord.com under Never put these sites to sleep (Settings > System and performance); in Chrome, under Always keep these sites active (Settings > Performance).' }),
                 this.hookPreview(), asked || this.btns(['Send a test', () => { tell('Sending…'); HOOK.test(tell); }, false, hk.gone], ['Remove', () => { this.asking = 'hook'; this.render(); }]), say);
         },
         // what a post looks like in Discord, drawn from the next reminder (or a sample)
@@ -3564,6 +3574,7 @@ button{cursor:pointer}
 .keyrow .key{min-width:0;border:0;border-radius:8px;padding:7px 10px;background:var(--field);box-shadow:inset 0 0 0 1px var(--line);color:var(--text);font:12px var(--mono)}
 .keyrow .key:focus-visible{outline:2px solid var(--a);outline-offset:1px}
 .hint{margin-top:8px;font-size:11.5px;color:var(--sub);overflow-wrap:anywhere}
+.hint.bad{color:var(--text);box-shadow:inset 3px 0 0 var(--danger);padding-left:9px}
 .dpv{display:grid;grid-template-columns:34px minmax(0,1fr);gap:9px;margin-top:12px;padding:10px;border-radius:12px;background:#313338;color:#dbdee1;font:13px/1.35 system-ui,sans-serif}
 .dpv .av{width:34px;height:34px;border-radius:50%}
 .dpv .who{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
@@ -3726,7 +3737,7 @@ button{cursor:pointer}
     watch('recent', () => { D.recent = readRecent(); if (ui.host && ui.tab === 2 && !ui.typing() && !ui.dragging) ui.render(); });
     watch('saved', () => { D.saved = readSaved(); refreshAll(); });
     watch('reminders', () => { D.reminders = readReminders(); if (ui.host && ui.tab === 2 && !ui.typing()) ui.render(); });
-    watch('hook', () => { if (ui.host && ui.tab === 2 && ui.sub === 'reminders' && !ui.typing()) ui.render(); });
+    for (const k of ['hook', 'hookLast']) watch(k, () => { if (ui.host && ui.tab === 2 && ui.sub === 'reminders' && !ui.typing()) ui.render(); });
     watch('trash', () => { D.trash = readTrash(); if (ui.host && ui.tab === 2 && !ui.typing()) ui.render(); });
     watch('serverColors', () => { D.colors = readColors(); refreshAll(); scheduleArt(0); });
     watch('notes', () => { D.notes = readNotes(); refreshAll(); });

@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 1.0.15 · 2026-12-02
+
+- A reminder is posted to your webhook before its pop-up shows, so a pop-up that can't appear never holds the post back.
+- Reminders on your phone says how the last post went ("Last posted: Raid night · Today 5:02 PM", or why it didn't), and what keeps posts from going out: a Discord tab still running an older version, or a browser that puts tabs to sleep, with where to turn that off for Discord in Edge and Chrome.
+
 ## 1.0.14 · 2026-12-02
 
 - Reminders on your phone. In Favorites > Reminders, paste a channel webhook once: reminders that go off while Discord is open on your computer are posted to that channel too, as Molten Reminders, so your phone gets them even when you've walked away. The post has your note, the message, where it is, when it was due and a link that jumps to it, and it never pings anyone.
