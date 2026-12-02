@@ -101,6 +101,17 @@ def run(script, p, mode, seed=None, seedls=None):
         raise RuntimeError(f'browser run ({mode}) reported no settings; the panel probably didn\'t open')
     return out
 
+def never_ran(src):
+    """True for a release Tampermonkey could never start: it @requires a library that ends without a semicolon
+    and its own code starts with '(', so Tampermonkey (which joins them with a line break) reads the whole script
+    as part of the library's last statement and skips it without an error (Etch before its fix)."""
+    libs = re.findall(r'(?m)^// @require\s+https://raw\.githubusercontent\.com/JigglyPug/glassware/main/(assets/lib/[\w.-]+)', src)
+    code = re.sub(r'^(\s*//[^\n]*\n)*\s*', '', src.split('// ==/UserScript==', 1)[-1])
+    if not libs or not code.startswith('('): return False
+    last = libs[-1]; f = os.path.join(R, last)
+    body = open(f, encoding='utf-8').read() if os.path.isfile(f) else git('show', f'origin/main:{last}').stdout
+    return not body.rstrip().endswith((';', '}'))
+
 def check(p, back=0):
     """Returns a list of problems (strings) for one script. back: start from the version that many
     releases before the live one (people who skipped updates, or whose browser was off for weeks)."""
@@ -112,6 +123,7 @@ def check(p, back=0):
     for k in ('name', 'namespace'):
         if header(old_src, k) != header(new_src, k):
             probs.append(f'@{k} changed ({header(old_src, k)} -> {header(new_src, k)}): Tampermonkey would install a second copy with fresh settings')
+    if never_ran(old_src): return probs, -1           # it never started under Tampermonkey, so nothing was ever saved
     tmp = tempfile.mkdtemp(); old_path = f'{tmp}/{slug}.live.user.js'
     open(old_path, 'w', encoding='utf-8').write(old_src)
     used = run(old_path, p, 'exercise')               # 1. change everything on the live version
@@ -179,7 +191,7 @@ if __name__ == '__main__':
                 frm = f' from {v}'
             probs, n = check(p, back)
         except Exception as e: probs, n = [f'test could not run: {e}'], 0
-        print(f'== {p}{frm}: ' + ('new script, nothing to carry over yet' if n is None else 'settings carry over' if not probs else f'{len(probs)} problem(s)') + ('' if n is None else f' ({n} settings checked)'))
+        print(f'== {p}{frm}: ' + ('new script, nothing to carry over yet' if n is None else 'that release never started under Tampermonkey, so nothing was saved to carry over' if n == -1 and not probs else 'settings carry over' if not probs else f'{len(probs)} problem(s)') + ('' if n is None or n == -1 else f' ({n} settings checked)'))
         for x in probs: print('   ' + x)
         bad += bool(probs)
     sys.exit(1 if bad else 0)
