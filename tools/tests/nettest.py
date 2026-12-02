@@ -1,6 +1,6 @@
 """Check that the scripts that use the network cope when it fails.
 
-    python3 tools/tests/nettest.py [script ...]    # prism, looking-glass, kaleidoscope, kaleidoscope-mobile, etch
+    python3 tools/tests/nettest.py [script ...]    # prism, looking-glass, kaleidoscope, kaleidoscope-mobile, etch, molten-for-discord
 
 Every script that makes requests is opened with the network failing each way it can (shot.js --net):
 - hang: the server never answers (Tampermonkey gives up at the request's timeout; the page's own fetches hang)
@@ -24,6 +24,7 @@ rejection, if the panel doesn't open or shows "undefined"/"NaN"/"[object", or if
 - Kaleidoscope's Recommend buttons (and the phone version's Copy) end in a sentence that says what went wrong (never "Failed to fetch" or
   a spinner forever), within 20 s when AniList never answers
 - Etch's Test button (Settings, with a saved API key) ends in a sentence for each failure, never "Checking…" left on screen
+- Molten for Discord's Send a test (Favorites > Reminders, with a saved webhook) ends in a sentence for each failure, never "Sending…"
 """
 import json, os, subprocess, sys
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); R = os.path.dirname(HERE)   # HERE is the tools folder
@@ -37,6 +38,8 @@ PAGE_COLOR, ICON_COLOR = '#3b6fd6', '#e05a8a'   # shot.js: the stand-in page's t
 KAL_SAYS = {'hang': 'took too long', 'status': 'having trouble', 'malformed': 'unreadable', 'abort': "Couldn't reach AniList"}
 # what Etch's key check must say (a 200 with a broken body still means the key was accepted)
 ETCH_SAYS = {'ok': 'The key works', 'hang': 'took too long', 'status': 'answered with an error', 'malformed': 'The key works', 'abort': "Couldn't reach the API"}
+# what Molten for Discord's webhook test must say (a 200 with a broken body is still a sent post)
+MFD_SAYS = {'ok': 'Sent', 'hang': 'took too long', 'status': 'answered with an error', 'malformed': 'Sent', 'abort': "Couldn't reach Discord"}
 
 TEXT = """(() => { let s = ''; const walk = r => { for (const e of r.querySelectorAll('*')) { if (e.shadowRoot) { s += ' ' + e.shadowRoot.textContent; walk(e.shadowRoot); } } }; walk(document); return s + ' ' + document.body.textContent; })()"""
 CHECKS = {
@@ -64,6 +67,13 @@ CHECKS['etch'] = ('desktop/etch', 4000, f"""(async () => {{
     while (Date.now() < end) {{ await new Promise(r => setTimeout(r, 150)); const e = root && root.querySelector('.keyrow + .hint'); st = e ? e.textContent : ''; if (st && st !== 'Checking…') break; }}
     return {{ errs: window.__errs, text: {TEXT}, status: st, button: !!test }}; }})()""")
 
+CHECKS['molten-for-discord'] = ('desktop/molten-for-discord', 4000, f"""(async () => {{
+    __clickTab('Favorites'); await new Promise(r => setTimeout(r, 300)); __clickTab('Reminders'); await new Promise(r => setTimeout(r, 400));
+    const test = __all().find(b => b.tagName === 'BUTTON' && b.textContent.trim() === 'Send a test'); if (test) test.click();
+    const end = Date.now() + WAIT; let st = '';
+    while (Date.now() < end) {{ await new Promise(r => setTimeout(r, 150)); const e = __all().find(x => x.classList && x.classList.contains('hint') && x.getAttribute('role') === 'status'); st = e ? e.textContent : ''; if (st && st !== 'Sending…') break; }}
+    return {{ errs: window.__errs, text: {TEXT}, status: st, button: !!test }}; }})()""")
+
 def run(name, mode):
     path, wait, js = CHECKS[name]
     url, cmd, extra, _ = JOBS[path]
@@ -71,7 +81,7 @@ def run(name, mode):
     if name == 'prism' and mode == 'hang': wait = 20000            # its own fetch gives up at 8 s, then it falls back
     args = ['node', f'{HERE}/lib/shot.js', f'{R}/{path}/{path.split("/")[1]}.user.js', url, '/dev/null', '--cmd', cmd, '--net', mode,
             '--eval', js.replace('WAIT', str(wait)), '--print'] + [a for a in extra if a in ('--mobile',)]
-    if name == 'etch': args += extra[extra.index('--seed'):extra.index('--seed') + 2]   # its demo data holds the saved key the Test button needs
+    if name in ('etch', 'molten-for-discord'): args += extra[extra.index('--seed'):extra.index('--seed') + 2]   # the demo data holds the saved key (or webhook) the test button needs
     r = subprocess.run(args, capture_output=True, text=True, timeout=120)
     line = next((l for l in r.stdout.splitlines() if l.startswith('EVAL ')), None)
     if not line: return [f'no result: {(r.stderr or r.stdout).strip()[-200:]}']
@@ -104,6 +114,10 @@ def run(name, mode):
         if not v.get('button'): probs.append("the panel or its Test button didn't open")
         st = v.get('status', '')
         if ETCH_SAYS[mode].lower() not in st.lower(): probs.append(f'the key check says {st!r}, not something about "{ETCH_SAYS[mode]}"')
+    if name == 'molten-for-discord':
+        if not v.get('button'): probs.append("the Reminders tab or its Send a test button didn't open")
+        st = v.get('status', '')
+        if MFD_SAYS[mode].lower() not in st.lower(): probs.append(f'the webhook test says {st!r}, not something about "{MFD_SAYS[mode]}"')
     return probs
 
 if __name__ == '__main__':

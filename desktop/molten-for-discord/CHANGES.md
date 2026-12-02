@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 1.0.14 · 2026-12-02
+
+- Reminders on your phone. In Favorites > Reminders, paste a channel webhook once: reminders that go off while Discord is open on your computer are posted to that channel too, as Molten Reminders, so your phone gets them even when you've walked away. The post has your note, the message, where it is, when it was due and a link that jumps to it, and it never pings anyone.
+- Done, Snooze, Cancel and a new time all edit that post: it goes grey and struck through, saying what happened. Restore a reminder and its post comes back.
+- The webhook's address is checked with Discord, stays in Tampermonkey on this computer, and is never shown again: not in the panel, the export or the layout report. Remove forgets it. Copy name and Download icon help you set up the webhook in Discord, and a preview shows what a post looks like. Send a test posts one.
+
 ## 1.0.13 · 2026-11-21
 
 - Every animation plays whatever your device's motion setting says. With Windows' Animation effects off, the burst when the save and remind menu opens, the drips from the lava button, the drop on messages and the blobs around mentions were all hidden.

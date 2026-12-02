@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Molten for Discord
 // @namespace    jigglypug
-// @version      1.0.13
+// @version      1.0.14
 // @description  Molten glass for Discord: a lava-lamp background made from the image, video, stream or profile you're looking at (or the server's icon), frosted glass over it, favorite channels on the lava button, saved messages and reminders with notes, your own activity at a glance, glowing mentions and keywords, art-colored title bar and seek bar, Screenshot safe and privacy blur. Click the lava button in the top bar for settings.
 // @match        https://discord.com/*
 // @grant        GM_getValue
@@ -15,6 +15,7 @@
 // @connect      media.discordapp.net
 // @connect      images-ext-1.discordapp.net
 // @connect      images-ext-2.discordapp.net
+// @connect      discord.com
 // @run-at       document-idle
 // @noframes
 // @author       JigglyPug
@@ -64,7 +65,7 @@
         master: true,
     };
     const ICON_SRC = 'data:image/webp;base64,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'; // app icon (assets/icons), embedded by tools/panel_icons.py
-    const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '1.0.13';
+    const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '1.0.14';
     const HOST = location.hostname;
     const PAGE = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
     const PURPLE = [88, 101, 242];
@@ -1142,7 +1143,7 @@ html[data-mfd-bc] [role="article"]:hover [id^="message-content-"]{filter:none}
     }
     function cancelReminder(id) {
         const r = D.reminders.find(x => x.id === id); if (!r) return;
-        D.reminders = D.reminders.filter(x => x !== r); toTrash('reminder', r); store.reminders(); refreshAll();
+        D.reminders = D.reminders.filter(x => x !== r); toTrash('reminder', r); store.reminders(); refreshAll(); HOOK.edit(r, 'trash');
     }
     function restoreTrash(id) {
         const t = D.trash.find(x => x.id === id); if (!t) return;
@@ -1157,13 +1158,14 @@ html[data-mfd-bc] [role="article"]:hover [id^="message-content-"]{filter:none}
             store.saved();
         } else if (t.kind === 'reminder') {
             if (!D.reminders.some(y => y.id === x.id)) { if (D.reminders.filter(y => !y.done).length >= REMIND_CAP) return; x.done = false; x.shown = 0; D.reminders.push(x); D.reminders.sort((a, b) => a.due - b.due); while (D.reminders.length > REMIND_CAP) D.reminders.splice(D.reminders.findIndex(r => r.done), 1); }
+            HOOK.edit(x, 'live');
             store.reminders();
         }
         D.trash = D.trash.filter(y => y !== t); store.trash(); refreshAll();
     }
     function forget(id) { D.trash = D.trash.filter(y => y.id !== id); store.trash(); refreshAll(); }
     // a finished reminder back on the list (as missed, if its time has passed), or gone for good
-    function unfinish(id) { const r = D.reminders.find(x => x.id === id); if (!r) return; r.done = false; r.shown = 0; store.reminders(); refreshAll(); }
+    function unfinish(id) { const r = D.reminders.find(x => x.id === id); if (!r) return; r.done = false; r.shown = 0; store.reminders(); refreshAll(); HOOK.edit(r, 'live'); }
     function dropReminder(id) { D.reminders = D.reminders.filter(x => x.id !== id); store.reminders(); refreshAll(); }
     function moveFav(i, to) {
         if (to < 0 || to >= D.favs.length || i === to) return;
@@ -1303,15 +1305,147 @@ html[data-mfd-bc] [role="article"]:hover [id^="message-content-"]{filter:none}
         store.reminders();
         const missed = due.filter(r => r.due < BOOT - 60e3), now_ = due.filter(r => r.due >= BOOT - 60e3);
         if (missed.length) POP.missed(missed);
-        for (const r of now_) POP.reminder(r);
+        for (const r of now_) { POP.reminder(r); HOOK.fire(r); }
         if (ui.host && ui.tab === 2) ui.render();
     }
     function finishReminder(id, snooze) {
         const r = D.reminders.find(x => x.id === id); if (!r) return;
         if (snooze) { r.due = Date.now() + snooze; r.shown = 0; } else r.done = true;
         D.reminders = D.reminders.filter(x => !x.done || Date.now() - x.due < TRASH_DAYS * 864e5);
-        store.reminders(); refreshAll();
+        store.reminders(); refreshAll(); HOOK.edit(r, snooze ? 'snoozed' : 'done');
     }
+    /* ───────────────────────── reminders on your phone: a channel webhook ───────────────────────── */
+
+    // Paste a channel's webhook once, and reminders that go off while Discord is open here are posted to that
+    // channel too, so your phone gets them. The address is checked with Discord first, then kept only in
+    // Tampermonkey on this device and never shown again: not in the panel, the export, the layout report or the
+    // console. Remove forgets it. Each post is remembered by its message id, so finishing, snoozing, moving or
+    // trashing the reminder edits that post (grey, struck through) instead of leaving it waiting. Posts never ping.
+    const HOOK_NAME = 'Molten Reminders';
+    const HOOK_AVATAR = 'https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/icons/molten-for-discord.png';
+    const HOOK_URL = /^https:\/\/(?:(?:ptb|canary)\.)?discord(?:app)?\.com\/api(?:\/v\d{1,2})?\/webhooks\/(\d{15,22})\/([\w-]{40,120})\/?$/;
+    const TOKEN = /^[\w-]{40,120}$/;
+    function readHook() {
+        const v = get('hook', null);
+        if (!v || typeof v !== 'object' || !ID.test(v.id) || !TOKEN.test(v.token || '')) return null;
+        return { id: v.id, token: v.token, ch: ID.test(v.ch) ? v.ch : '', g: ID.test(v.g) ? v.g : '', gone: v.gone === true };
+    }
+    // which post went out for which reminder (and which tab sent it): reminder id → { m: message id, due, tab }
+    function readPosts() {
+        const v = get('hookPosts', {}), out = {};
+        if (v && typeof v === 'object' && !Array.isArray(v)) for (const [k, p] of Object.entries(v)) {
+            if (!/^[a-z0-9]{1,20}$/.test(k) || !p || typeof p !== 'object' || Object.keys(out).length >= 400) continue;
+            out[k] = { m: ID.test(p.m) ? p.m : '', due: +p.due || 0, tab: str(p.tab, 30) };
+        }
+        return out;
+    }
+    const HOOK = (() => {
+        const TAB = newId('k');
+        const queue = []; let pumping = false;
+        // one request at a time, a little apart: Discord allows a webhook about five a couple of seconds
+        function pump() {
+            if (pumping || !queue.length) return; pumping = true;
+            queue.shift()(() => setTimeout(() => { pumping = false; pump(); }, 450));
+        }
+        function req(h, method, path, body, done) {
+            queue.push(next => {
+                const end = (s, j) => { next(); done(s, j); };
+                if (typeof GM_xmlhttpRequest !== 'function') return end(-3);
+                try {
+                    GM_xmlhttpRequest({ method, url: 'https://discord.com/api/v10/webhooks/' + h.id + '/' + h.token + path, anonymous: true, timeout: 15000,
+                        headers: body ? { 'Content-Type': 'application/json' } : {}, data: body ? JSON.stringify(body) : undefined,
+                        onload: r => { let j = null; try { j = JSON.parse(r.responseText); } catch {} end(r.status, j); },
+                        onerror: () => end(-1), ontimeout: () => end(-2) });
+                } catch { end(-1); }
+            });
+            pump();
+        }
+        // a sentence for every way a request can end
+        const said = s => s >= 200 && s < 300 ? '' : s === 401 || s === 404 ? 'Discord says this webhook is gone (deleted in Discord?). Remove it and paste a new one.'
+            : s === 429 ? 'Discord asked Molten to slow down. Try again in a minute.' : s === -2 ? 'Discord took too long to answer. Try again in a moment.'
+            : s === -1 ? 'Couldn\'t reach Discord. Check your connection.' : s === -3 ? 'Molten can\'t send from here. Update Tampermonkey and try again.'
+            : 'Discord answered with an error. Try again in a moment.';
+        const clip = (s, n) => s.length > n ? s.slice(0, n - 1) + '…' : s;
+        const md = s => String(s || '').replace(/([\\*_~\x60|>#[\]()<@])/g, '\\$1');   // a message can't style or link the post
+        const ts = t => '<t:' + Math.floor(t / 1000) + ':f>';
+        // the card: the note up top (what the phone's notification shows), the message, where it is, when, and a jump link
+        function card(r, state = 'live', test) {
+            const off = state !== 'live', strike = s => off ? '~~' + s + '~~' : s;
+            const link = r.link || 'https://discord.com' + pathOf(r), head = r.note || 'Reminder';
+            const where = r.where || (sigil(r) + r.name + (r.server && r.kind !== 'dm' ? ' · ' + r.server : ''));
+            const tail = { done: '✅ Done', snoozed: '💤 Snoozed until ' + ts(r.due), trash: '🗑️ Cancelled', moved: '🕑 Moved to ' + ts(r.due) }[state] || '';
+            return { username: HOOK_NAME, avatar_url: HOOK_AVATAR, allowed_mentions: { parse: [] },
+                content: clip((test ? 'Test · ' : '') + (off ? '' : '⏰ ') + strike(md(head)) + (tail ? '  ·  ' + tail : ''), 500),
+                embeds: [{ color: off ? 0x4e5058 : 0xff4500, title: clip((off ? '✓ ' : '') + head, 250), url: link,
+                    author: r.author ? { name: clip(r.author, 80) } : undefined,
+                    description: clip(strike(md(r.title)), 700) + '\n\n[Jump to the message](' + link + ')',
+                    fields: [{ name: 'Where', value: clip(md(where), 200), inline: true }, { name: state === 'live' ? 'Due' : state === 'snoozed' || state === 'moved' ? 'Now due' : 'Was due', value: ts(r.due), inline: true }],
+                    footer: { text: 'Molten for Discord' + (tail ? ' · ' + tail.replace(/^\S+\s/, '').replace(/<t:\d+:f>/, fmtTime(r.due)) : '') } }] };
+        }
+        function markGone() { const h = get('hook', null); if (h && typeof h === 'object' && !h.gone) { set('hook', Object.assign({}, h, { gone: true })); refreshAll(); } }
+        // forget posts whose reminder is gone for good (not on the list, not in the trash)
+        function prune(m) {
+            const keep = new Set([...D.reminders.map(r => r.id), ...D.trash.filter(t => t.kind === 'reminder').map(t => t.item.id)]);
+            for (const k of Object.keys(m)) if (!keep.has(k)) delete m[k];
+            return m;
+        }
+        // a reminder went off: one Discord tab posts it (each claims it; after a moment only the last claim stands)
+        function fire(r) {
+            const h = readHook(); if (!h || h.gone || !S.enabled) return;
+            const m = readPosts(); if (m[r.id] && m[r.id].due === r.due) return;
+            m[r.id] = { m: m[r.id] ? m[r.id].m : '', due: r.due, tab: TAB }; set('hookPosts', prune(m));
+            setTimeout(() => {
+                const n = readPosts(); if (!n[r.id] || n[r.id].tab !== TAB || n[r.id].due !== r.due) return;
+                const send = again => req(h, 'POST', '?wait=true', card(r), (s, j) => {
+                    const x = readPosts(); if (!x[r.id]) return;
+                    if (s >= 200 && s < 300) { if (j && ID.test(j.id)) { x[r.id].m = j.id; set('hookPosts', x); } }
+                    else if (s === 401 || s === 404) markGone();
+                    else if (again) setTimeout(() => send(false), 60e3);   // one more try a minute later
+                });
+                send(true);
+            }, 300 + Math.random() * 500);
+        }
+        // the reminder changed after it was posted: the post says so
+        function edit(r, state) {
+            const h = readHook(), p = readPosts()[r.id]; if (!h || h.gone || !p || !p.m) return;
+            req(h, 'PATCH', '/messages/' + p.m, card(r, state), () => {});   // a post deleted in Discord: nothing to edit
+        }
+        // the address you pasted: checked with Discord, then kept (and the box is emptied either way)
+        function connect(raw, done) {
+            const m = HOOK_URL.exec((raw || '').trim().replace(/[?#].*$/, ''));
+            if (!m) return done('That isn\'t a webhook address. In Discord, Copy Webhook URL gives one starting with https://discord.com/api/webhooks/.');
+            const h = { id: m[1], token: m[2] };
+            req(h, 'GET', '', null, (s, j) => {
+                if (s < 200 || s >= 300) return done(said(s));
+                set('hook', { id: h.id, token: h.token, ch: j && ID.test(j.channel_id) ? j.channel_id : '', g: j && ID.test(j.guild_id) ? j.guild_id : '', at: Date.now() });
+                done('Connected. Send a test to see it on your phone.');
+            });
+        }
+        function test(done) {
+            const h = readHook(); if (!h) return;
+            const next = D.reminders.filter(x => !x.done).sort((a, b) => a.due - b.due)[0];
+            const r = next ? Object.assign({}, next, { due: Date.now() }) : { id: 'test', title: 'This is how a reminder looks on your phone.', note: 'Test reminder', link: 'https://discord.com/channels/@me', where: 'Molten for Discord', due: Date.now() };
+            req(h, 'POST', '', card(r, 'live', true), s => { if (s === 401 || s === 404) markGone(); done(s >= 200 && s < 300 ? 'Sent. Check the channel, and your phone.' : said(s)); });
+        }
+        function remove() { del('hook'); del('hookPosts'); refreshAll(); }
+        return { fire, edit, connect, test, remove, card };
+    })();
+    // setup helpers: the name and the icon, for the webhook's own settings in Discord
+    function copyName(tell) {
+        const ok = () => tell('Copied "' + HOOK_NAME + '".'), no = () => tell('Couldn\'t copy. The name is ' + HOOK_NAME + '.');
+        try { navigator.clipboard.writeText(HOOK_NAME).then(ok, no); } catch { no(); }
+    }
+    function saveIcon(tell) {
+        const img = new Image();
+        img.onload = () => {
+            const c = document.createElement('canvas'); c.width = img.naturalWidth || 96; c.height = img.naturalHeight || 96;
+            c.getContext('2d').drawImage(img, 0, 0);
+            c.toBlob(b => { if (!b) return tell('Couldn\'t make the icon file.'); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'molten-reminders.png'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); tell('Saved molten-reminders.png. Use it as the webhook\'s picture.'); }, 'image/png');
+        };
+        img.onerror = () => tell('Couldn\'t make the icon file.');
+        img.src = ICON_SRC;
+    }
+
 
     /* ───────────────────────── your activity (kept in this browser, never sent anywhere) ───────────────────────── */
 
@@ -2752,6 +2886,53 @@ button{cursor:pointer}
                 remindPicker(due => { remind(x, due); this.edit = null; this.sub = 'reminders'; this.render(); })));
         },
         // Reminders: what's coming with a live countdown, and what you missed
+        // Reminders on your phone: set up a channel webhook once, see what a post looks like, send a test
+        hookSec() {
+            const hk = readHook(), say = this.hookMsg ? h('div', { class: 'hint', role: 'status', text: this.hookMsg }) : null;
+            const tell = m => { this.hookMsg = m; this.render(); };
+            if (!hk) {
+                const field = h('input', { class: 'key', type: 'password', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Webhook address', placeholder: 'https://discord.com/api/webhooks/…' });
+                const go = () => { const v = field.value; field.value = ''; if (!v.trim()) return; tell('Checking with Discord…'); HOOK.connect(v, tell); };
+                field.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+                const step = (n, ...kids) => h('li', null, h('b', { text: n }), h('span', null, kids));
+                return this.sec('Reminders on your phone',
+                    h('div', { class: 'd', text: 'When a reminder goes off while Discord is open on this computer, Molten can post it to a channel of yours too, so your phone gets it. Use a channel only you can see: anyone who can see it sees your reminders.' }),
+                    h('ol', { class: 'steps' },
+                        step('1', 'In a server you own, open a private channel\'s settings: Integrations, then Webhooks, then New Webhook.'),
+                        step('2', 'Name it and give it the icon:', h('span', { class: 'mini' },
+                            h('button', { class: 'btn sm', type: 'button', onclick: () => copyName(tell) }, icon(['M8 8h11v11H8z', 'M5 16V5h11'], 12), ' Copy name'),
+                            h('button', { class: 'btn sm', type: 'button', onclick: () => saveIcon(tell) }, icon(['M12 4v11', 'm7.5 10.5 4.5 4.5 4.5-4.5', 'M5 19.5h14'], 12), ' Download icon'))),
+                        step('3', 'Copy Webhook URL and paste it here. It stays on this computer and is never shown again.')),
+                    h('div', { class: 'keyrow' }, field, h('button', { class: 'btn primary', type: 'button', text: 'Connect', onclick: go })), say);
+            }
+            const pl = hk.g && hk.ch ? readActPlaces()[hk.g + '/' + hk.ch] : null;
+            const chName = (pl && pl.n) || DC.linkName(DC.channelLink(hk.ch)) || '', server = (hk.g && DC.guildName(hk.g)) || (pl && pl.s) || '';
+            const where = chName ? '#' + chName + (server ? ' in ' + server : '') : server ? 'a channel in ' + server : 'its channel';
+            const asked = this.asking === 'hook' ? h('div', { class: 'ask' }, h('div', { class: 'd', text: 'Remove the webhook? Reminders stop going to your phone. The webhook itself stays in Discord until you delete it there.' }),
+                this.btns(['Keep', () => { this.asking = null; this.render(); }], ['Remove', () => { this.asking = null; this.hookMsg = ''; HOOK.remove(); }, true])) : null;
+            return this.sec('Reminders on your phone',
+                this.row(hk.gone ? 'This webhook stopped working' : 'Posting to ' + where,
+                    hk.gone ? 'Discord says it\'s gone (deleted in Discord?). Remove it and paste a new one.' : 'Reminders that go off while Discord is open here are posted there too. The webhook\'s address is hidden and can\'t be shown again.'),
+                this.hookPreview(), asked || this.btns(['Send a test', () => { tell('Sending…'); HOOK.test(tell); }, false, hk.gone], ['Remove', () => { this.asking = 'hook'; this.render(); }]), say);
+        },
+        // what a post looks like in Discord, drawn from the next reminder (or a sample)
+        hookPreview() {
+            const next = D.reminders.filter(x => !x.done && x.due > Date.now()).sort((a, b) => a.due - b.due)[0];
+            const r = next || { title: 'This is how a reminder looks on your phone.', note: 'Test reminder', where: 'Molten for Discord', due: Date.now() };
+            const where = r.where || (sigil(r) + r.name + (r.server && r.kind !== 'dm' ? ' · ' + r.server : ''));
+            return h('div', { class: 'dpv', role: 'img', 'aria-label': 'Preview of a reminder post' },
+                h('img', { class: 'av', src: ICON_SRC, alt: '' }),
+                h('div', { class: 'msg' },
+                    h('div', { class: 'who' }, h('b', { text: HOOK_NAME }), h('span', { class: 'app', text: 'APP' }), h('span', { class: 'when', text: fmtTime(r.due) })),
+                    h('div', { class: 'line', text: '⏰ ' + (r.note || 'Reminder') }),
+                    h('div', { class: 'emb' },
+                        r.author ? h('div', { class: 'au', text: r.author }) : null,
+                        h('div', { class: 'et', text: r.note || 'Reminder' }),
+                        h('div', { class: 'ed', text: r.title }),
+                        h('div', { class: 'ej', text: 'Jump to the message' }),
+                        h('div', { class: 'ef' }, h('div', null, h('b', { text: 'Where' }), h('span', { text: where })), h('div', null, h('b', { text: 'Due' }), h('span', { text: fmtTime(r.due) }))),
+                        h('div', { class: 'eo', text: 'Molten for Discord' }))));
+        },
         reminders() {
             const now = Date.now(), live = D.reminders.filter(x => !x.done).sort((a, b) => a.due - b.due);
             const missed = live.filter(x => x.due <= now), up = live.filter(x => x.due > now);
@@ -2771,11 +2952,12 @@ button{cursor:pointer}
                 return h('div', {}, line, h('div', { class: 'editor' },
                     this.text(x.note, 'What\'s this for? (optional)', v => { x.note = v; store.reminders(); this.render(); }, 'Note', 200),
                     h('div', { class: 'elabel', text: 'Change the time' }),
-                    remindPicker(due => { x.due = Math.min(Date.now() + REMIND_MAX, Math.max(Date.now() + 60e3, due)); x.shown = 0; D.reminders.sort((a, b) => a.due - b.due); store.reminders(); this.edit = null; this.render(); })));
+                    remindPicker(due => { x.due = Math.min(Date.now() + REMIND_MAX, Math.max(Date.now() + 60e3, due)); x.shown = 0; D.reminders.sort((a, b) => a.due - b.due); store.reminders(); this.edit = null; this.render(); HOOK.edit(x, 'moved'); })));
             };
             return [
                 missed.length ? this.sec('Missed', h('div', { class: 'list' }, missed.map(x => row(x, true))), this.btns(['Done with all', () => { for (const x of missed) finishReminder(x.id); }])) : null,
                 this.sec('Coming up', up.length ? h('div', { class: 'list' }, up.map(x => row(x, false))) : this.note('Nothing coming up. Set one from a message\'s lava drop, or from a saved message.')),
+                this.hookSec(),
                 this.sec(null, this.note('Reminders pop up in Discord when they\'re due. Any that come due while Discord is closed show up the next time it opens. Up to a year ahead.')),
             ];
         },
@@ -3372,6 +3554,32 @@ button{cursor:pointer}
 .btn.danger-fill{background:#d22d39;color:#fff;font-weight:600}   /* the deeper red in both themes, so white text reads */
 .ask{margin-top:12px;padding:12px;border-radius:10px;background:var(--ctl);box-shadow:inset 0 0 0 1px var(--danger)}
 .ask .d{margin-top:4px}
+/* Reminders on your phone: setup steps, the hidden address box, and a preview of the post as Discord shows it */
+.steps{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.steps li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:6px;font-size:12px;line-height:1.4;color:var(--sub)}
+.steps li>b{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:rgba(var(--a-rgb),.18);color:var(--ink);font:700 10.5px/1 var(--mono)}
+.steps .mini{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.steps .mini .btn{display:inline-flex;align-items:center;gap:5px}
+.keyrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-top:12px}
+.keyrow .key{min-width:0;border:0;border-radius:8px;padding:7px 10px;background:var(--field);box-shadow:inset 0 0 0 1px var(--line);color:var(--text);font:12px var(--mono)}
+.keyrow .key:focus-visible{outline:2px solid var(--a);outline-offset:1px}
+.hint{margin-top:8px;font-size:11.5px;color:var(--sub);overflow-wrap:anywhere}
+.dpv{display:grid;grid-template-columns:34px minmax(0,1fr);gap:9px;margin-top:12px;padding:10px;border-radius:12px;background:#313338;color:#dbdee1;font:13px/1.35 system-ui,sans-serif}
+.dpv .av{width:34px;height:34px;border-radius:50%}
+.dpv .who{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.dpv .who b{color:#f2f3f5;font-weight:600}
+.dpv .app{padding:0 4px;border-radius:3px;background:#5865f2;color:#fff;font:700 9px/14px system-ui,sans-serif}
+.dpv .when{font-size:11px;color:#949ba4}
+.dpv .line{margin-top:2px;overflow-wrap:anywhere}
+.dpv .emb{margin-top:6px;padding:8px 10px;border-radius:4px;background:#2b2d31;border-left:4px solid #ff4500;display:grid;gap:4px;min-width:0}
+.dpv .au{font-size:11.5px;font-weight:600;color:#f2f3f5}
+.dpv .et{font-weight:600;color:#00a8fc;overflow-wrap:anywhere}
+.dpv .ed{font-size:12.5px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.dpv .ej{font-size:12.5px;color:#00a8fc}
+.dpv .ef{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px}
+.dpv .ef b{display:block;color:#f2f3f5;font-weight:600}
+.dpv .ef span{overflow-wrap:anywhere}
+.dpv .eo{font-size:11px;color:#949ba4}
 .imp{margin-top:10px}
 `;
 
@@ -3518,6 +3726,7 @@ button{cursor:pointer}
     watch('recent', () => { D.recent = readRecent(); if (ui.host && ui.tab === 2 && !ui.typing() && !ui.dragging) ui.render(); });
     watch('saved', () => { D.saved = readSaved(); refreshAll(); });
     watch('reminders', () => { D.reminders = readReminders(); if (ui.host && ui.tab === 2 && !ui.typing()) ui.render(); });
+    watch('hook', () => { if (ui.host && ui.tab === 2 && ui.sub === 'reminders' && !ui.typing()) ui.render(); });
     watch('trash', () => { D.trash = readTrash(); if (ui.host && ui.tab === 2 && !ui.typing()) ui.render(); });
     watch('serverColors', () => { D.colors = readColors(); refreshAll(); scheduleArt(0); });
     watch('notes', () => { D.notes = readNotes(); refreshAll(); });

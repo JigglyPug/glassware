@@ -46,7 +46,7 @@ It checks, in order:
              several releases back (changed scripts)
   glitches   tools/tests/audit.py: no visual glitches at laptop, desktop and phone sizes, glass on the
              recipe, nothing faint or hard to see, in both themes (changed scripts)
-  network    tools/tests/nettest.py: Prism, Looking-Glass, Kaleidoscope (both) and Etch cope with requests that hang, fail,
+  network    tools/tests/nettest.py: Prism, Looking-Glass, Kaleidoscope (both), Etch and Molten for Discord cope with requests that hang, fail,
              return junk or drop (when one of them or the test changed)
   hand-off   tools/tests/ownertest.py: Prism keeps standing by for a script that holds the title bar, also
              after being switched off and on (when Prism or the test changed)
@@ -587,8 +587,8 @@ if wants(site_tool):
     ok(len(runs) == 9, f'the site links test reported {len(runs)} of 9 runs: ' + (r.stderr.strip().splitlines() or ['no output'])[-1])
 
 # ------------------------------------------------------------------ network
-# tools/tests/nettest.py: Prism, Looking-Glass, Kaleidoscope (both) and Etch cope when requests hang, fail, return junk or drop
-NETS = ['desktop/prism', 'desktop/looking-glass', 'desktop/kaleidoscope', 'mobile/kaleidoscope-mobile', 'desktop/etch']
+# tools/tests/nettest.py: Prism, Looking-Glass, Kaleidoscope (both), Etch and Molten for Discord cope when requests hang, fail, return junk or drop
+NETS = ['desktop/prism', 'desktop/looking-glass', 'desktop/kaleidoscope', 'mobile/kaleidoscope-mobile', 'desktop/etch', 'desktop/molten-for-discord']
 net_tool = git('diff', '--quiet', 'origin/main', '--', 'tools/tests/nettest.py').returncode != 0
 if wants(net_tool, any(p in changed for p in NETS)):
     head('network')
@@ -598,9 +598,9 @@ if wants(net_tool, any(p in changed for p in NETS)):
         if not l.startswith('== '): continue
         seen += 1
         if not l.endswith('clean'): ok(False, 'network: ' + l[3:])
-    ok(seen == 33, f'the network test reported {seen} of 33 cases: ' + (r.stderr.strip().splitlines() or ['no output'])[-1])
-    if seen == 33 and r.returncode == 0:
-        print('  ✓ 5 scripts × 5 ways the network fails: no errors, every one falls back')
+    ok(seen == 38, f'the network test reported {seen} of 38 cases: ' + (r.stderr.strip().splitlines() or ['no output'])[-1])
+    if seen == 38 and r.returncode == 0:
+        print('  ✓ 6 scripts × 5 ways the network fails: no errors, every one falls back')
         print('  ✓ Prism and Looking-Glass: nothing used that came back from a private address after a redirect')
         print('  ✓ Prism and Looking-Glass: nothing asked of a private address the page points at, by the browser or Tampermonkey')
 

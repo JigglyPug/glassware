@@ -150,6 +150,11 @@ tools/seeds/, tools/kit/              demo data for screenshots and tests; the n
   through Tampermonkey), `--net redirect-public` (a redirect to a public address still works), and
   `--net private` / `private-icons` (the page points at private addresses itself). In none of them may a
   private address be asked at all.
+- **A secret you paste is write-only.** Etch's API key and Molten for Discord's reminder webhook go in a
+  password box, are checked with the service they're for before they're kept, and are never shown again: not
+  in the panel, an export, a layout report or the console. They're sent only to that service, without
+  cookies, and Forget or Remove asks first. A post a script makes for you never pings anyone (Discord's
+  `allowed_mentions` is empty) and can't be styled by the text it quotes.
 - **Console logging is off by default** and never prints account or channel names, emails or ids,
   even when it's on: people share console captures. That includes messages built for failures ("could
   not find …"): say what was missing, never whose. `tools/tests/logtest.py` turns every logging switch in
