@@ -297,6 +297,11 @@ for f in sorted(glob.glob(f'{R}/*/*/*.user.js')):
         if not os.path.isfile(lib): ok(False, f'{rel}: @require names {m.group(1)}, which isn\'t in the repo'); continue
         digest = hashlib.sha256(open(lib, 'rb').read()).hexdigest()
         ok(m.group(2) == digest, f'{rel}: @require hash for {m.group(1)} is {m.group(2) or "missing"}, the file is {digest}')
+        # Tampermonkey joins each library to the script with a line break only: a library whose last statement has no
+        # semicolon and a script that starts with '(' read as one statement, and the whole script silently never runs
+        # (Etch 1.0.1: no menu command, no error). A script that @requires starts its code with ';'
+        code = re.sub(r'^(\s*//[^\n]*\n)*\s*', '', t.split('// ==/UserScript==', 1)[-1])
+        ok(code.startswith(';'), f'{rel}: a script that @requires a library starts its code with ";" (";(function () {{"), or the library\'s last line can swallow it')
 
 # console logging is off unless someone turns it on, and never names an account (a shared console capture
 # shouldn't): a debug or logging setting that defaults to true, or a log line that prints a saved account name

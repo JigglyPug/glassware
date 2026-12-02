@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 1.0.2 · 2026-12-02
+
+- Etch starts again. In 1.0.1 it never loaded: no Open Etch in the Tampermonkey menu and no button.
+
 ## 1.0.1 · 2026-12-02
 
 - Etch's video tools now come from Glassware itself instead of an outside site, so a blocked or slow site can't stop Etch from starting.

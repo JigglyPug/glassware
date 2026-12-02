@@ -29,7 +29,12 @@ const tabs = opt('--tabs', '');   // comma list of tab labels -> one shot each
 const clock = opt('--clock', '');
 const crop = has('--crop');
 
-const src = fs.readFileSync(scriptPath, 'utf8');
+const src0 = fs.readFileSync(scriptPath, 'utf8');
+// Tampermonkey runs a script's @require libraries and the script itself as one piece of code, each joined to the
+// next by a line break only, so the test browser does the same: a library that ends without a semicolon then
+// swallows a script that starts with '(' here as it would there
+const src = src0.split('\n').map(l => (l.match(/^\/\/ @require\s+https:\/\/raw\.githubusercontent\.com\/JigglyPug\/glassware\/main\/(assets\/lib\/[\w.-]+)/) || [])[1]).filter(Boolean)
+  .map(lib => fs.readFileSync(require('path').join(__dirname, '../..', lib), 'utf8')).concat(src0).join('\n');
 const host = new URL(url).hostname;
 
 // --net ok|hang|status|malformed|abort: how AniList, the page's manifest and icons, and Tampermonkey's requests answer
