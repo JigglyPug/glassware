@@ -14,6 +14,8 @@ desktop/<script>/images/              panel screenshots, card, banner (generated
 mobile/...                            same for the phone-only scripts (folders never change; see below)
 assets/icons/<script>.png             @icon for each script
 assets/glassware-banner.svg           README banner for the front page
+assets/lib/                           libraries a script @requires, copied unchanged with their license, named
+                                      with their version (Etch's Mediabunny); a new version is a new file
 docs/                                 GitHub Pages site (generated, served from main /docs)
 tools/                                the commands you run: check.py, push.py, pages.py, screens.py,
                                       new_script.py; frame.py, panel_icons.py, live_glyphs.py and icons.js

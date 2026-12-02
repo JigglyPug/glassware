@@ -51,7 +51,7 @@ It checks, in order:
   hand-off   tools/tests/ownertest.py: Prism keeps standing by for a script that holds the title bar, also
              after being switched off and on (when Prism or the test changed)
   opened media tools/tests/mediatest.py: Discord's lava around opened media, Looking-Glass's badge under viewers
-  your data  tools/tests/discorddata.py: Molten for Discord's export, import and erase (when it changed)
+  your data  tools/tests/discorddata.py: Molten for Discord's export, import hashlib, and erase (when it changed)
   logging    tools/tests/logtest.py: with logging on, Molten Tools never prints an account's name, handle,
              email or id (when Molten Tools changed)
   kaleidoscope  tools/tests/boardtest.py: a hostile board can't send anything out; tools/tests/handofftest.py:
@@ -72,7 +72,7 @@ It checks, in order:
 GitHub skips the glitch check (phone sizes draw in Roboto), the performance test (shared machines time
 unevenly). It compares screenshots too; only Kaleidoscope's two panels are report-only there (issue #3).
 """
-import glob, json, os, re, subprocess, sys
+import glob, hashlib, json, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(HERE)
 sys.path[:0] = [HERE] + [os.path.join(HERE, d) for d in ('lib', 'build', 'tests')]
 args = sys.argv[1:]
@@ -282,6 +282,22 @@ for f in files:
         if what == 'an email address' and re.search(r'@(example|domain)\.', t): continue
         m = re.search(pat, t); n += 1
         ok(not m, f'{rel} contains {what}: "{m.group(0)}"' if m else '')
+# a library a script @requires from this repo (assets/lib/) is here, unchanged: Tampermonkey refuses to run the whole
+# script when a @require can't be fetched or its hash doesn't match, so a missing file or a stale hash means no menu
+# command and no button at all
+for f in sorted(glob.glob(f'{R}/*/*/*.user.js')):
+    t = open(f, encoding='utf-8').read(); rel = os.path.relpath(f, R)
+    for url in re.findall(r'^// @require\s+(\S+)', t, re.M):
+        n += 1
+        m = re.match(r'https://raw\.githubusercontent\.com/JigglyPug/glassware/main/(assets/lib/[\w.-]+)(?:#sha256=([0-9a-f]{64}))?$', url)
+        if not m:
+            ok(False, f'{rel}: @require {url} comes from outside this repo; copy the file into assets/lib/ and require it from there')
+            continue
+        lib = os.path.join(R, m.group(1))
+        if not os.path.isfile(lib): ok(False, f'{rel}: @require names {m.group(1)}, which isn\'t in the repo'); continue
+        digest = hashlib.sha256(open(lib, 'rb').read()).hexdigest()
+        ok(m.group(2) == digest, f'{rel}: @require hash for {m.group(1)} is {m.group(2) or "missing"}, the file is {digest}')
+
 # console logging is off unless someone turns it on, and never names an account (a shared console capture
 # shouldn't): a debug or logging setting that defaults to true, or a log line that prints a saved account name
 for f in sorted(glob.glob(f'{R}/*/*/*.user.js')):

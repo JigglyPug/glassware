@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 1.0.1 · 2026-12-02
+
+- Etch's video tools now come from Glassware itself instead of an outside site, so a blocked or slow site can't stop Etch from starting.
+
 ## 1.0.0 · 2026-12-01
 
 - First release. Drop in a clip, write who's who in plain words, and Etch times each caption to when that person is on screen.
