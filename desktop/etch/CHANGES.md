@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 1.1.1 · 2026-12-02
+
+- Typing in the who's-who box no longer stops a moment after you pause. Before, the next key you pressed (often Shift for a capital) went nowhere.
+
 ## 1.1.0 · 2026-12-02
 
 - No API key needed. Without one, Sync opens Claude in a background tab and uses your Claude account, free or paid. The captions come back on their own, and the chat stays in your recents.

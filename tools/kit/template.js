@@ -274,6 +274,10 @@ button{cursor:pointer}
         render() {
             if (!this.panel) return;
             const s = S.settings, scroll = this.panel.querySelector('.body')?.scrollTop || 0;
+            // someone typing in a field keeps it through a redraw: the new copy gets the focus, the text, the caret and the selection
+            const was = this.root && this.root.activeElement, key = e => e.getAttribute('aria-label') || e.getAttribute('placeholder') || e.className;
+            const keep = was && (was.tagName === 'TEXTAREA' || (was.tagName === 'INPUT' && !/^(range|checkbox|radio|button|file)$/.test(was.type)))
+                ? { key: key(was), value: was.value, start: was.selectionStart, end: was.selectionEnd, dir: was.selectionDirection, top: was.scrollTop } : null;
             this.panel.dataset.theme = isDark() ? 'dark' : 'light';
             const tile = h('div', { class: 'logo' }, h('span', { text: APP.name[0] }), h('img', { class: 'logo-img', src: ICON_SRC, alt: '', onerror: e => e.target.remove() }));
             const mode = h('button', { class: 'mode', role: 'switch', 'aria-checked': String(isDark()), 'aria-label': 'Dark mode', title: 'Light or dark',
@@ -290,6 +294,13 @@ button{cursor:pointer}
             const foot = h('div', { class: 'foot', text: `Open from __LAUNCHER__ · v${VERSION} · every tab updates live` });
             this.panel.replaceChildren(top, body, foot);
             body.scrollTop = scroll;
+            const again = keep && [...body.querySelectorAll('textarea,input')].find(e => e.tagName === was.tagName && key(e) === keep.key);
+            if (again) {
+                if (again.value !== keep.value) again.value = keep.value;
+                again.focus({ preventScroll: true });
+                try { again.setSelectionRange(keep.start, keep.end, keep.dir); } catch {}   // number boxes have no caret to restore
+                again.scrollTop = keep.top;
+            }
         },
         // The tab holding the script's own settings: the last tab, or the only page.
         own() { return APP.tabs.length ? this.tab === APP.tabs.length - 1 : true; },

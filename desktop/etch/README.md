@@ -4,7 +4,7 @@
 
 <img src="images/banner.svg" alt="Etch: Captions timed to who's on screen." width="100%">
 
-[![Install](https://img.shields.io/badge/Install-v1.1.0-e8457f?style=for-the-badge)](https://raw.githubusercontent.com/JigglyPug/glassware/main/desktop/etch/etch.user.js) [![Website](https://img.shields.io/badge/Website-product%20page-222?style=for-the-badge)](https://jigglypug.github.io/glassware/desktop/etch/)
+[![Install](https://img.shields.io/badge/Install-v1.1.1-e8457f?style=for-the-badge)](https://raw.githubusercontent.com/JigglyPug/glassware/main/desktop/etch/etch.user.js) [![Website](https://img.shields.io/badge/Website-product%20page-222?style=for-the-badge)](https://jigglypug.github.io/glassware/desktop/etch/)
 
 ![Runs on](https://img.shields.io/badge/runs%20on-Discord%2C%20Reddit%20and%20web%20chat%20apps-555?style=flat-square) ![Platform](https://img.shields.io/badge/platform-Desktop-555?style=flat-square)
 
@@ -32,8 +32,8 @@ Drop in a clip and write who's who in plain words. Etch finds each person in the
 
 ## What's new
 
+- **1.1.1** (2026-12-02): Typing in the who's-who box no longer stops a moment after you pause. Before, the next key you pressed (often Shift for a capital) went nowhere.
 - **1.1.0** (2026-12-02): No API key needed. Without one, Sync opens Claude in a background tab and uses your Claude account, free or paid. The captions come back on their own, and the chat stays in your recents. If the Claude tab is closed, blocked or hits your usage limit, the sync ends at once and says why. Signed out, it waits for you to sign in. An API key is now checked before it's saved. Model and "Ask first above" only show when a key is saved.
 - **1.0.2** (2026-12-02): Etch starts again. In 1.0.1 it never loaded: no Open Etch in the Tampermonkey menu and no button.
-- **1.0.1** (2026-12-02): Etch's video tools now come from Glassware itself instead of an outside site, so a blocked or slow site can't stop Etch from starting.
 
 [Every change](CHANGES.md)

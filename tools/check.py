@@ -63,6 +63,8 @@ It checks, in order:
              it can't read and won't read one over 1 MB, and Reset all stats asks before it erases (when Hourglass changed)
   live       tools/tests/live.py: every control updates the panel on the spot, in the same tab and in a
              second open tab, with nothing waiting for a reopen (changed scripts)
+  typing     tools/tests/typetest.py: typing in every text field survives a pause and a Shift+letter (the panel
+             redrawing never takes the field away) (changed scripts, or all when the test changed)
   performance  tools/tests/perf.py: over a long session nothing a script leaves behind keeps growing
              (memory, elements, listeners, timers, page watchers) and it stays within its time
              budgets; the test proves itself on a deliberately bad script first (changed scripts,
@@ -701,6 +703,18 @@ if FULL:
             if l.startswith('== '): cur = l[3:].split(':')[0].split('/')[-1]; seen += 1; (print(f'  ✓ {cur}: updates live') if l.endswith('clean') else None)
             elif l.strip(): ok(False, f'{cur}: {l.strip()}')
         ok(seen == 2 * len(targets), f'the live-update test reported {seen} of {2 * len(targets)} runs: ' + (r.stderr.strip().splitlines() or ['no output'])[-1])
+# tools/tests/typetest.py: typing in a panel's text fields is never interrupted (a pause mid-sentence, then Shift and a
+# letter: a panel that redraws while someone types throws the field away). Changed scripts, or all when the test changed.
+type_tools = git('diff', '--quiet', 'origin/main', '--', 'tools/tests/typetest.py', 'tools/tests/typetest_drive.js').returncode != 0
+if wants(type_tools, bool(targets)):
+    head('typing')
+    tt = list(JOBS) if type_tools or '--all' in args or CI_ALL else targets
+    r = subprocess.run([sys.executable, f'{HERE}/tests/typetest.py'] + [p.split('/')[1] for p in tt], capture_output=True, text=True)
+    cur = ''; seen = 0
+    for l in r.stdout.splitlines():
+        if l.startswith('== '): cur = l[3:].split(':')[0].split('/')[-1]; seen += 1; (print(f'  ✓ {cur}: typing keeps its place through every redraw') if ': clean' in l else None)
+        elif l.strip(): ok(False, f'{cur} typing: {l.strip()}')
+    ok(seen == len(tt), f'the typing test reported {seen} of {len(tt)} scripts: ' + (r.stderr.strip().splitlines() or ['no output'])[-1])
 if '--quick' not in args:
     head('performance')
     # tools/tests/perf.py: a long session on each changed script's site; nothing it leaves behind keeps

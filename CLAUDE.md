@@ -278,6 +278,11 @@ and keep existing ones on it.
   re-renders when another tab saves, unless someone is typing in it. `tools/tests/live.py` tests this:
   it changes every control there and back, compares the panel with a freshly opened one, then does
   the same from a second tab. No new keyboard shortcuts (Prism's Alt+Shift+P is the only one).
+- **Typing is never interrupted.** A redraw while someone is typing (a save after they pause, a count
+  that updates) keeps their field: the new copy gets the focus, the text, the caret and the selection back
+  (the kit's `render()` does this; Etch's who's-who box used to lose the field a moment after each pause,
+  so the next Shift+letter went nowhere). `tools/tests/typetest.py` clicks into every text field on every tab and
+  sub-tab, types, pauses, then presses Shift and a letter, and fails if the field lost the focus or the text.
 - **Full motion, always.** No script reads the device's reduce-motion setting (`prefers-reduced-motion`, Windows'
   Animation effects): every animation, drip, burst and transition plays for everyone. It used to hide features (Molten
   for Discord's burst and drips, Hourglass's dripping block-screen icon) from people who never knew the setting was on.
