@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Etch
 // @namespace    jigglypug
-// @version      1.2.0
+// @version      1.3.0
 // @description  Meme captions synced to who's in the clip. Say what the captions are in your own words, and Etch times each one and renders a video sized for Discord. Syncs through your Claude account, or your own API key.
 // @match        *://discord.com/*
 // @match        *://*.discord.com/*
@@ -184,6 +184,13 @@
                                         "default": true
                                 },
                                 {
+                                        "key": "tidy",
+                                        "type": "toggle",
+                                        "title": "Delete older Etch chats",
+                                        "desc": "When a sync finishes, the chats Etch made for that clip are deleted, keeping the newest",
+                                        "default": true
+                                },
+                                {
                                         "key": "warn",
                                         "type": "choice",
                                         "title": "Ask first above",
@@ -247,7 +254,7 @@
         ]
     };
     const ICON_SRC = 'data:image/webp;base64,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'; // app icon (assets/icons), embedded by tools/panel_icons.py
-    const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '1.2.0';
+    const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '1.3.0';
     const HOST = location.hostname;
 
     /* ───────────────────────── storage ───────────────────────── */
@@ -322,8 +329,9 @@
             ? c.box.map(v => clamp(v, 0, 1)) : null;
         const choices = Array.isArray(c.choices) ? c.choices.slice(0, 3).map(o => o && Array.isArray(o.box) && o.box.length === 4 && o.box.every(v => typeof v === 'number' && isFinite(v))
             ? { box: o.box.map(v => clamp(v, 0, 1)), time: clamp(+o.time || start, 0, dur), label: String(o.label || '').slice(0, 24) } : null).filter(Boolean) : [];
+        const more = Array.isArray(c.lines) ? c.lines.filter(v => Number.isInteger(v) && v >= 1 && v <= n) : [];
         return {
-            line, start, end, box, choices,
+            line, lines: [...new Set([line, ...more])].sort((a, b) => a - b).slice(0, 6), start, end, box, choices,
             text: String(c.text ?? '').replace(/\s+/g, ' ').trim().slice(0, 140),
             who: String(c.who ?? '').replace(/\s+/g, ' ').trim().slice(0, 80),
             place: c.place === 'top' ? 'top' : 'bottom',
@@ -339,7 +347,7 @@
         const lines = typeof o.lines === 'string' ? o.lines.slice(0, 4000) : '';
         const n = parseLines(lines).length;
         const caps = Array.isArray(o.captions) ? o.captions.slice(0, 40).map(c => cleanCaption(c, n, dur)).filter(Boolean) : [];
-        return { v: 1, name: o.name.slice(0, 200), size: +o.size, duration: dur, width: +o.width || 0, height: +o.height || 0, fps: +o.fps || 30, skipped: cleanSkipped(o.skipped, n),
+        return { v: 1, name: o.name.slice(0, 200), size: +o.size, duration: dur, width: +o.width || 0, height: +o.height || 0, fps: +o.fps || 30, skipped: cleanSkipped(o.skipped, n), n: Number.isInteger(o.n) && o.n > 0 ? Math.min(o.n, 9999) : 0,
             bars: Array.isArray(o.bars) && o.bars.length === 2 ? o.bars.map(v => clamp(+v || 0, 0, .3)) : [0, 0],
             lines, captions: caps, phase: ['new', 'synced', 'done'].includes(o.phase) ? o.phase : 'new', savedAt: +o.savedAt || Date.now() };
     }
@@ -351,6 +359,13 @@
     function parseLines(text) {
         return String(text || '').split('\n').map(l => l.trim()).filter(Boolean).slice(0, 60).map(l => ({ text: l.slice(0, 400) }));
     }
+    // lines that came back as neither a caption nor context: a caption line Claude dropped
+    function missingLines(job) {
+        if (!job || !job.captions.length) return [];
+        const n = parseLines(job.lines).length, seen = new Set((job.skipped || []).map(s => s.line));
+        for (const c of job.captions) for (const l of c.lines || [c.line]) seen.add(l);
+        return Array.from({ length: n }, (_, i) => i + 1).filter(l => !seen.has(l));
+    }
     // lines Claude used as context only (a description, a header, a credit, a link): line number and a word or two on why
     function cleanSkipped(list, n) {
         if (!Array.isArray(list)) return [];
@@ -360,7 +375,7 @@
     }
 
     // What the panel and the button show. The clip itself (WORK.file) only ever lives in memory.
-    const WORK = { file: null, job: readJob(), busy: '', stage: '', progress: 0, eta: 0, out: null, ask: null, err: '', conv: null, stop: false, preview: {} };
+    const WORK = { file: null, job: readJob(), busy: '', stage: '', progress: 0, eta: 0, out: null, ask: null, err: '', conv: null, stop: false, preview: {}, sel: new Set(), after: false, fresh: false };
     if (!WORK.job) WORK.job = null;
     function saveJob() { if (WORK.job) { WORK.job.savedAt = Date.now(); set('job', WORK.job); } else set('job', null); }
 
@@ -404,10 +419,29 @@
 
     // Frames for the contact sheets, a fast low-res pass for cuts and black bars, and loud moments in the
     // voice range of the sound (where lines of dialogue are).
+    // 20 ms loudness steps in, phrases out ([start, end] in seconds); none when the sound is flat or silent
+    function findPhrases(raw, t0) {
+        const n = raw.length; if (n < 10) return [];
+        const db = raw.map((v, i) => (raw[Math.max(0, i - 1)] + v + raw[Math.min(n - 1, i + 1)]) / 3);
+        const pct = (arr, p) => { const s = arr.slice().sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
+        const g10 = pct(db, .1), g95 = pct(db, .95); if (g95 - g10 < 6) return [];
+        const base = new Float32Array(n);
+        for (let i = 0; i < n; i += 5) { const v = pct(db.slice(Math.max(0, i - 100), i + 100), .3); for (let k = i; k < Math.min(n, i + 5); k++) base[k] = v; }
+        const floor = g10 + .25 * (g95 - g10), out = [];
+        for (let i = 0; i < n;) {
+            if (db[i] > base[i] + 4 && db[i] > floor) {
+                let j = i; while (j < n && db[j] > base[j] + 4 && db[j] > floor) j++;
+                const s = t0 + i * .02, e = t0 + j * .02;
+                if (out.length && s - out[out.length - 1][1] < .15) out[out.length - 1][1] = e; else out.push([s, e]);
+                i = j;
+            } else i++;
+        }
+        return out.filter(([s, e]) => e - s >= .18).map(([s, e]) => [+s.toFixed(2), +e.toFixed(2)]);
+    }
     async function analyze(job, win) {
         const { input, vt } = await probe(WORK.file);
-        const [w0, w1] = win || [0, job.duration], n = win ? SHEET.cols * SHEET.rows : frameCount(job.duration);
-        const times = Array.from({ length: n }, (_, i) => +(w0 + (w1 - w0) * (i + .5) / n).toFixed(2));
+        const spans = win ? win.slice().sort((a, b) => a[0] - b[0]) : [[0, job.duration]], each = win ? SHEET.cols * SHEET.rows : frameCount(job.duration);
+        const times = spans.flatMap(([w0, w1]) => Array.from({ length: each }, (_, i) => +(w0 + (w1 - w0) * (i + .5) / each).toFixed(2))), n = times.length;
         const th = even(SHEET.w * job.height / job.width), per = SHEET.cols * SHEET.rows, sheets = [];
         const sink = new (MB().CanvasSink)(vt, { width: SHEET.w, height: th, fit: 'fill' });
         let i = 0, sheet = null, g = null;
@@ -440,47 +474,48 @@
         let top = 0; while (top < rows * .3 && dark(top)) top++;
         let bot = 0; while (bot < rows * .3 && dark(rows - 1 - bot)) bot++;
         job.bars = [top / rows, bot / rows];
-        // voice-range loudness, 0.1 s steps
-        const beats = [];
+        // Sung or spoken phrases: voice-range loudness (250 to 3500 Hz) in 20 ms steps, against the loudness of the 4 seconds
+        // around it, so a line sung over music still stands out. Each phrase is where the voice rises 4 dB over that, with
+        // gaps under 0.15 s joined. This is what lets a replaced lyric land on the phrase it replaces.
+        let phrases = [];
         try {
             const at = await input.getPrimaryAudioTrack();
             if (at) {
-                const ab = new (MB().AudioBufferSink)(at), win = [];
-                let acc = 0, cnt = 0, t0 = 0, hp = 0, lpv = 0, lastIn = 0;
+                const ab = new (MB().AudioBufferSink)(at), db = [];
+                let acc = 0, cnt = 0, hp = 0, lpv = 0, lastIn = 0, t0 = null;
                 for await (const w of ab.buffers()) {
                     if (WORK.stop) throw new Error('stopped');
-                    const ch = w.buffer.getChannelData(0), sr = w.buffer.sampleRate, step = Math.round(sr / 10);
+                    if (t0 === null) t0 = w.timestamp;
+                    const ch = w.buffer.getChannelData(0), sr = w.buffer.sampleRate, step = Math.round(sr / 50);
                     const aH = Math.exp(-2 * Math.PI * 250 / sr), aL = Math.exp(-2 * Math.PI * 3500 / sr);
                     for (let j = 0; j < ch.length; j++) {
                         hp = aH * (hp + ch[j] - lastIn); lastIn = ch[j]; lpv = lpv * aL + hp * (1 - aL);
-                        acc += lpv * lpv; if (++cnt >= step) { win.push({ t: w.timestamp + (j / sr) - .05, db: 10 * Math.log10(acc / cnt + 1e-12) }); acc = 0; cnt = 0; }
+                        acc += lpv * lpv; if (++cnt >= step) { db.push(10 * Math.log10(acc / cnt + 1e-12)); acc = 0; cnt = 0; }
                     }
-                    t0 = w.timestamp;
                 }
-                for (let j = 0; j < win.length; j++) {
-                    let s = 0, c = 0; for (let q = Math.max(0, j - 15); q < Math.min(win.length, j + 15); q++) { s += win[q].db; c++; }
-                    if (win[j].db > -45 && win[j].db - s / c > 8 && (!beats.length || win[j].t - beats[beats.length - 1] > .6)) beats.push(+win[j].t.toFixed(1));
-                }
+                phrases = findPhrases(db, t0 || 0);
             }
         } catch (e) { if (e.message === 'stopped') throw e; log('sound skipped', e.message); }
-        return { sheets, cuts: cuts.slice(0, 60), beats: beats.slice(0, 40) };
+        return { sheets, cuts: cuts.slice(0, 60), phrases: phrases.slice(0, 150) };
     }
 
     /* asking the model */
     const SYSTEM = [
-        `You time meme captions to a video clip.`,
-        `You get contact sheets of the clip's frames, each frame labelled with its time in seconds (top-left, yellow), read left to right and top to bottom. You also get the scene cuts, loud moments of speech, and the person's message, numbered line by line.`,
-        `The message is written the way a person would explain it to a friend. Some lines are captions to put on screen. Others are context: a description of the clip or who is in it, headers like "Original caption:", what the clip parodies, a song credit, a link. Work out which is which yourself. Only caption text goes on screen. Context lines go in "skipped" with a word or two on what they were ("description", "header", "credit", "link", "original lyric").`,
-        `When the message gives original text and replacements (lyrics, subtitles, "original" and "changed" captions), show only the replacements, each timed to when its original is sung, said or shown, in order. Leave the originals in "skipped".`,
-        `Use descriptions to find who or what each caption belongs to, matching by what they look like, wear, do or where they are. Never identify real people by their face or name a person who isn't named in the message. A caption with no subject goes where it fits the clip best.`,
-        `If the message mentions a link, a show, a song, a quote or a release, look it up with your tools when that helps you time or place the captions (the lyrics' timing, say), and mention what you used in the first caption's note.`,
-        `Timing: a caption starts when its subject or its line becomes recognizable and ends before the next caption starts or the shot changes to something else. At least 1.2 seconds on screen when the footage allows. Captions shouldn't overlap unless two subjects are on screen at once.`,
-        `For each caption give "box": the subject's area as [x, y, width, height] in fractions of the full frame (0 to 1), from the frame where the caption starts, so the text can sit beside them instead of on their face (null when it has no subject). Give "place": "top" or "bottom", whichever side of the frame has more empty space near the subject. Keep text off faces.`,
+        `You time meme captions to a video clip so they land on the exact moment they're about, the first time, with no back and forth.`,
+        `You get contact sheets of the clip's frames, each frame labelled with its time in seconds (top-left, yellow), read left to right and top to bottom. You also get the scene cuts and the sung or spoken phrases found in the audio, each with its start and end. The phrase times are exact to 0.02 seconds; the frames are only about half a second apart, so time anything sung or said by the phrases, not the frames. Last comes the person's message, numbered line by line.`,
+        `Work in this order.`,
+        `1. Read the whole message. It's written the way a person would explain it to a friend. Some lines are captions to put on screen. Others are context: a description of the clip or who is in it, headers like "Original caption:", what the clip parodies, a song credit, a link. Decide which is which yourself. Context lines go in "skipped" with a word or two on what they were ("description", "header", "credit", "link", "original lyric").`,
+        `2. Study the clip before placing anything: when each person or thing first appears, when each phrase is sung or said, where the cuts are. If the message names a song, show or link, look it up with your tools when that helps (its lyrics show which phrase is which) and mention what you used in the first caption's note.`,
+        `3. Match every caption to its moment. A caption about a person starts when they first become recognizable. When the message gives original words and replacements (lyrics, subtitles, "original" and "changed" captions), the replacements go on screen in order, each on the phrase where its original is sung or said, and the originals go in "skipped". A sung word split by a breath ("Dan" and "cing") is one phrase. A caption with no subject or phrase goes where it fits best.`,
+        `4. Time it. Start on the moment itself: the phrase's start, or the frame where the subject appears. End at the phrase's end, the next caption's start or a cut that changes the subject, whichever comes first, but keep each caption up at least 1.2 seconds when the gap allows, running it on through the pause after its phrase. Captions shouldn't overlap unless two subjects are on screen at once.`,
+        `5. Every line that isn't context goes on screen. Never drop one. If there are more caption lines than moments, make them fit: give each less time, put two on screen at once, or join two short neighbouring lines into one caption ("Im Not" and "Fixing" become "Im Not Fixing"), list both numbers in "lines", say what you did in that caption's note and give it status "shortened".`,
+        `6. Check before answering: every caption line is there, each starts on its moment (a phrase start or an entrance), none overlap without reason, and none sits on a face.`,
+        `Placement: "box" is the subject's area as [x, y, width, height] in fractions of the full frame (0 to 1), from the frame where the caption starts, so the text can sit beside them instead of on their face (null when it has no subject). "place" is "top" or "bottom", whichever side has more empty space near the subject.`,
         `Keep each caption's words and spelling exactly as written, extra letters and all. Only drop leftovers of copying and pasting: a trailing backslash, markdown link brackets, stray quote marks.`,
-        `"line" is the number of the message line the caption's text came from.`,
-        `"status": "ok"; "ambiguous" when more than one person fits (pick the likeliest, and list each candidate in "choices" with its box, the time you saw it and a short label like "left" or "red cap"); "not_found" when nothing fits (put your closest guess in "note" with its time, and still give your best start and end); "shortened" when the shot is shorter than the caption needs; "ask" only when the message really doesn't say whether a line is meant to be on screen: time it as a caption anyway and put a short question in "note" ("Show the song credit as a caption?"). Decide yourself whenever the message makes it clear, and don't flag anything you're sure of. "note": one short plain sentence for the person, empty when status is ok. Write notes without "I".`,
-        `Reply with JSON only and nothing else, shaped like this:`,
-        JSON.stringify({ captions: [{ line: 3, who: 'top hat, dancing', text: '...', start: .8, end: 2.4, box: [.1, .2, .3, .7], place: 'top', status: 'ok', note: '', choices: [] }], skipped: [{ line: 1, why: 'description' }] }),
+        `"line" is the number of the message line the caption's text came from, and "lines" every line it covers.`,
+        `"status": "ok"; "ambiguous" when more than one person fits (pick the likeliest, and list each candidate in "choices" with its box, the time you saw it and a short label like "left" or "red cap"); "not_found" when nothing fits (put your closest guess in "note" with its time, and still give your best start and end); "shortened" as in step 5, or when the shot is shorter than the caption needs; "ask" only when the message really doesn't say whether a line belongs on screen: time it anyway and put a short question in "note" ("Show the song credit as a caption?"). Don't flag anything you're sure of. "note": one short plain sentence for the person, empty when status is ok. Write notes without "I".`,
+        `Answer with a short timed plan first, one line per caption (its start and end, its line number, its text and the moment it's on, like "2.78 to 5.06, line 11, WEB GP-UUUUUU on 'rearranging furniture'"), then the JSON in a json code block, shaped like this:`,
+        JSON.stringify({ captions: [{ line: 3, lines: [3], who: 'top hat, dancing', text: '...', start: .8, end: 2.4, box: [.1, .2, .3, .7], place: 'top', status: 'ok', note: '', choices: [] }], skipped: [{ line: 1, why: 'description' }] }),
     ].join('\n');
 
     function jpeg(canvas) { return canvas.toDataURL('image/jpeg', .72).split(',')[1]; }
@@ -489,9 +524,9 @@
         const bars = job.bars[0] + job.bars[1] > .02 ? `\nThe picture has black bars: ${Math.round(job.bars[0] * 100)}% of the height at the top and ${Math.round(job.bars[1] * 100)}% at the bottom.` : '';
         return `Clip: ${job.duration.toFixed(1)} s, ${job.width}×${job.height}, ${Math.round(job.fps)} fps.${bars}
 Scene cuts at: ${data.cuts.length ? data.cuts.join(', ') + ' s' : 'none found'}.
-Loud speech at: ${data.beats.length ? data.beats.join(', ') + ' s' : 'none found'}.
+Sung or spoken phrases from the audio, start to end in seconds: ${data.phrases.length ? data.phrases.map(([s, e]) => s + '–' + e).join(', ') : 'none found (no clear voice)'}.
 The person's message, line by line:
-${lines.map((l, i) => `${i + 1}. ${l.text}`).join('\n')}${only ? `\nOnly answer for line ${only}; the others are done.` : ''}`;
+${lines.map((l, i) => `${i + 1}. ${l.text}`).join('\n')}${only ? `\nOnly answer for ${only.length === 1 ? 'line ' + only[0] : 'lines ' + only.join(', ')}; the others are done.` : ''}`;
     }
     const wantsLookup = lines => S.settings.lookup && lines.some(l => /https?:\/\/|\b(quote|show|song|movie|film|series|episode|release|lyric|parody|video)/i.test(l.text));
     function buildRequest(job, data, lines, only) {
@@ -503,7 +538,7 @@ ${lines.map((l, i) => `${i + 1}. ${l.text}`).join('\n')}${only ? `\nOnly answer 
         content.push({ type: 'text', text: clipText(job, data, lines, only) });
         const tools = wantsLookup(lines)
             ? [{ type: 'web_search_20260318', name: 'web_search', max_uses: 3, allowed_callers: ['direct'] }, { type: 'web_fetch_20260318', name: 'web_fetch', max_uses: 3, max_content_tokens: 12000 }] : null;
-        const body = { model: MODELS[S.settings.model] || MODELS.sonnet, max_tokens: 4000, system: SYSTEM, messages: [{ role: 'user', content }] };
+        const body = { model: MODELS[S.settings.model] || MODELS.sonnet, max_tokens: 8000, system: SYSTEM, messages: [{ role: 'user', content }] };
         if (tools) body.tools = tools;
         return body;
     }
@@ -552,7 +587,8 @@ ${lines.map((l, i) => `${i + 1}. ${l.text}`).join('\n')}${only ? `\nOnly answer 
         return caps.sort((x, y) => x.start - y.start);
     }
 
-    async function sync(only) {
+    async function sync(pick) {
+        const only = Array.isArray(pick) && pick.length ? [...new Set(pick)].sort((a, b) => a - b) : null;
         const job = WORK.job, key = readKey(), lines = parseLines(job && job.lines);
         WORK.err = ''; WORK.ask = null;
         if (!job || !WORK.file) { WORK.err = 'Pick a clip first.'; return ui.render(); }
@@ -563,9 +599,12 @@ ${lines.map((l, i) => `${i + 1}. ${l.text}`).join('\n')}${only ? `\nOnly answer 
         if (key && tokens > +S.settings.warn * 1000 && !(WORK.ask && WORK.ask.ok)) { WORK.ask = { tokens, only }; return ui.render(); }
         WORK.busy = 'sync'; WORK.stop = false; WORK.progress = 0; WORK.stage = 'Looking through the clip'; ui.render(); DOCK.state('working', 'Looking through the clip.');
         try {
-            // one line again: a single sheet of frames around that caption, not the whole clip
-            const had = only && job.captions.find(c => c.line === only && c.status !== 'not_found');
-            const data = await analyze(job, had ? [Math.max(0, had.start - 1), Math.min(job.duration, had.end + 1)] : null);
+            // some lines again: one sheet of frames around each of their captions, not the whole clip (the whole clip for a
+            // line with nothing to go on yet, or more than 4 of them)
+            const wins = only && only.map(l => job.captions.find(c => (c.lines || [c.line]).includes(l) && c.status !== 'not_found'))
+                .map(c => c && [Math.max(0, c.start - 1), Math.min(job.duration, c.end + 1)]);
+            job.n = (job.n || 0) + 1; saveJob(); WORK.sel = new Set();
+            const data = await analyze(job, wins && wins.length <= 4 && wins.every(Boolean) ? wins : null);
             WORK.stage = key ? 'Matching your lines to the clip' : 'Claude is matching your lines in a background tab'; WORK.progress = .9; ui.render();
             DOCK.state('working', key ? 'Matching your lines to the clip.' : 'Claude is matching your lines in a background tab.');
             const ans = key ? readAnswer(await post(buildRequest(job, data, lines, only), key)) : await viaTab(job, data, lines, only);
@@ -577,11 +616,15 @@ ${lines.map((l, i) => `${i + 1}. ${l.text}`).join('\n')}${only ? `\nOnly answer 
     }
     // captions that came back: kept with the clip, and the button says how it went
     function took(job, caps, only, skipped) {
-        job.captions = only ? job.captions.filter(c => c.line !== only).concat(caps.filter(c => c.line === only)).sort((x, y) => x.start - y.start) : caps;
+        const mine = c => (c.lines || [c.line]).some(l => only.includes(l));
+        job.captions = only ? job.captions.filter(c => !mine(c)).concat(caps.filter(mine)).sort((x, y) => x.start - y.start) : caps;
         if (!only) job.skipped = skipped || [];
         job.phase = 'synced'; WORK.out = null; WORK.preview = {}; saveJob();
         const asks = job.captions.filter(c => c.status === 'ask');
         if (asks.length) return DOCK.say('warn', asks.length === 1 ? 'One question' : asks.length + ' questions', asks[0].note || 'Should one line be a caption?', [['Captions', () => ui.show(1)]]);
+        const gone = missingLines(job);
+        if (gone.length) return DOCK.say('warn', gone.length === 1 ? 'A line came back empty' : gone.length + ' lines came back empty',
+            `Line ${gone[0]} isn't a caption or context. Sync it from the Captions tab.`, [['Captions', () => ui.show(1)]]);
         const bad = job.captions.filter(c => c.status !== 'ok');
         if (!bad.length) DOCK.say('done', 'Synced', `${job.captions.length} ${job.captions.length === 1 ? 'caption' : 'captions'} timed. Render when you're ready.`, [['Captions', () => ui.show(1)], ['Render', () => render()]]);
         else DOCK.say(bad.some(c => c.status === 'not_found') ? 'error' : 'warn', bad.some(c => c.status === 'not_found') ? 'Not found' : 'Check this', bad[0].note || 'One caption needs a look.', [['Captions', () => ui.show(1)]]);
@@ -599,6 +642,8 @@ ${lines.map((l, i) => `${i + 1}. ${l.text}`).join('\n')}${only ? `\nOnly answer 
     function handoffOk(d) {
         return isObj(d) && isId(d.tab) && isId(d.job) && typeof d.text === 'string' && d.text.length > 0 && d.text.length < 60000
             && typeof d.ts === 'number' && isFinite(d.ts) && d.ts <= Date.now() + 60000
+            && (d.title === undefined || (typeof d.title === 'string' && d.title.length <= 140))
+            && (d.clip === undefined || (isObj(d.clip) && typeof d.clip.name === 'string' && typeof d.clip.size === 'number'))
             && Array.isArray(d.sheets) && d.sheets.length >= 1 && d.sheets.length <= 8
             && d.sheets.every(s => typeof s === 'string' && s.length > 100 && s.length < 3e6 && /^[A-Za-z0-9+/]+=*$/.test(s));
     }
@@ -610,7 +655,8 @@ ${lines.map((l, i) => `${i + 1}. ${l.text}`).join('\n')}${only ? `\nOnly answer 
     }
     function cleanWaiting(v) {
         if (!isObj(v) || !isId(v.id) || typeof v.ts !== 'number' || !(Date.now() - v.ts < HAND.WAIT) || typeof v.name !== 'string' || typeof v.size !== 'number') return null;
-        return { id: v.id, ts: v.ts, name: v.name, size: v.size, only: Number.isInteger(v.only) && v.only > 0 ? v.only : 0 };
+        const only = (Array.isArray(v.only) ? v.only : [v.only]).filter(l => Number.isInteger(l) && l > 0).slice(0, 60);
+        return { id: v.id, ts: v.ts, name: v.name, size: v.size, only: only.length ? only : null };
     }
     function viaTab(job, data, lines, only) {
         return new Promise((resolve, reject) => {
@@ -618,11 +664,11 @@ ${lines.map((l, i) => `${i + 1}. ${l.text}`).join('\n')}${only ? `\nOnly answer 
             const text = [SYSTEM, wantsLookup(lines) ? '' : 'Don\'t search the web for this one.', '',
                 `The ${sheets.length} attached ${sheets.length === 1 ? 'image is the contact sheet' : 'images are the contact sheets, in order'}:`,
                 ...data.sheets.map((s, i) => `Sheet ${i + 1}: frames from ${s.from.toFixed(1)}s to ${s.to.toFixed(1)}s.`), '', clipText(job, data, lines, only)].filter((l, i) => l || i).join('\n');
-            set('handoff', { tab, job: id, ts: Date.now(), text, sheets });
+            set('handoff', { tab, job: id, ts: Date.now(), text, sheets, clip: { name: job.name, size: job.size }, title: `Etch · ${job.name.slice(0, 80)} · sync ${job.n || 1}` });
             let t = null;
             try { t = GM_openInTab('https://claude.ai/new#etch-tab=' + tab, { active: false, insert: true, setParent: true }); } catch { t = null; }
             if (!t) { del('handoff'); return reject(new Error('Claude couldn\'t be opened, so nothing was sent. Try again.')); }
-            set('waiting', { id, ts: Date.now(), name: job.name, size: job.size, only: only || 0 });
+            set('waiting', { id, ts: Date.now(), name: job.name, size: job.size, only: only || [] });
             const end = (err, caps) => {
                 const p = WORK.pending; if (!p || p.id !== id) return;
                 clearInterval(p.timer); WORK.pending = null; del('waiting');
@@ -759,14 +805,39 @@ ${lines.map((l, i) => `${i + 1}. ${l.text}`).join('\n')}${only ? `\nOnly answer 
                 this.note('working', 'Etch', 'Matching your lines to the clip. The captions go back to Etch on their own.');
                 const ans = await this.answer();
                 report({ ok: true, captions: ans.captions.slice(0, 40), skipped: ans.skipped.slice(0, 60) });
+                await this.tidy(ans.org, ans.conv, data);   // a name you can spot in your recents, and Etch's older chats for this clip deleted
                 this.note('done', 'Sent to Etch', 'The captions are back in Etch. This chat stays in your recents, and you can close this tab.');
             } catch (e) { fail(String(e && e.message || 'Something went wrong.').slice(0, 300), e && e.limit ? { limit: true } : undefined); }
+        },
+        async send(method, url, body) {
+            const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 15000);
+            try { const r = await fetch(url, { method, credentials: 'include', headers: { 'content-type': 'application/json', Accept: 'application/json' }, body: body ? JSON.stringify(body) : undefined, signal: ac.signal }); return r.ok || r.status === 404; }
+            catch { return false; } finally { clearTimeout(tm); }
+        },
+        // Names the chat ("Etch · clip · sync 2"), keeps a record of the chats Etch made, and (Delete older Etch chats, on by
+        // default) deletes Etch's own older chats for the same clip, keeping this one. Chats Etch didn't make are never touched.
+        async tidy(org, conv, data) {
+            const at = id => '/api/organizations/' + org + '/chat_conversations/' + id;
+            if (data.title) {
+                await this.send('PUT', at(conv), { name: data.title });
+                await sleep(6000);   // Claude names a new chat itself shortly after its first answer: name it again if that won
+                const j = await this.json(at(conv));
+                if (j && typeof j.name === 'string' && j.name !== data.title) await this.send('PUT', at(conv), { name: data.title });
+            }
+            if (!data.clip) return;
+            const same = c => c.name === data.clip.name && c.size === data.clip.size, chats = readChats(), keep = [];
+            for (const c of chats) {
+                if (c.conv === conv) continue;
+                if (same(c) && c.org === org && S.settings.tidy && await this.send('DELETE', at(c.conv))) { log('deleted an older Etch chat'); continue; }
+                keep.push(c);
+            }
+            set('chats', keep.concat({ conv, org, name: data.clip.name, size: data.clip.size, ts: Date.now() }).slice(-50));
         },
         // waits for Claude's finished answer in the new chat and finds the captions in it
         async answer() {
             const conv = await waitFor(() => (location.pathname.match(/^\/chat\/([0-9a-f-]{36})/) || [])[1], 90000, 500);
             if (!conv) throw new Error('The chat never started. Press Sync again.');
-            const url = '/api/organizations/' + await this.org() + '/chat_conversations/' + conv + '?tree=True&rendering_mode=messages&render_all_tools=true';
+            const org = await this.org(), url = '/api/organizations/' + org + '/chat_conversations/' + conv + '?tree=True&rendering_mode=messages&render_all_tools=true';
             let sig = '', same = 0;
             for (let i = HAND.WAIT / HAND.POLL; i > 0; i--) {
                 await sleep(HAND.POLL);
@@ -776,14 +847,24 @@ ${lines.map((l, i) => `${i + 1}. ${l.text}`).join('\n')}${only ? `\nOnly answer 
                 if (s === sig) same++; else { sig = s; same = 0; }
                 // only the answer's text, never its thinking (which can hold drafts)
                 const text = Array.isArray(last.content) ? last.content.filter(b => b && b.type === 'text' && typeof b.text === 'string').map(b => b.text).join('\n') : typeof last.text === 'string' ? last.text : '';
-                const ans = captionsIn(text);
-                if (ans && same >= 1) return ans;
+                // ...or, when Claude put it in an artifact, in what it wrote there (still never the thinking)
+                const strings = []; const walk = v => { if (typeof v === 'string') strings.push(v); else if (v && typeof v === 'object') for (const k in v) walk(v[k]); };
+                if (Array.isArray(last.content)) last.content.filter(b => b && b.type !== 'text' && b.type !== 'thinking' && b.type !== 'redacted_thinking').forEach(walk);
+                const ans = captionsIn(text) || strings.map(captionsIn).find(Boolean) || null;
+                if (ans && same >= 1) return Object.assign(ans, { org, conv });
                 if (!ans && same >= 10) throw new Error('Claude answered without captions. Its answer is in this chat.');
             }
             throw new Error('Claude didn\'t answer within 12 minutes. The chat is in your recents.');
         },
     };
     const sleep = ms => new Promise(r => setTimeout(r, ms));
+    // the chats Etch made on claude.ai, read back through a checker: only real chat ids, each with the clip it was for
+    const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+    function readChats() {
+        const v = get('chats', []);
+        return Array.isArray(v) ? v.filter(c => isObj(c) && UUID.test(c.conv || '') && UUID.test(c.org || '') && typeof c.name === 'string' && typeof c.size === 'number')
+            .map(c => ({ conv: c.conv, org: c.org, name: c.name.slice(0, 200), size: c.size, ts: +c.ts || 0 })).slice(-50) : [];
+    }
     async function waitFor(fn, timeout = 10000, step = 200) {
         for (let i = Math.ceil(timeout / step); i >= 0; i--) { let v = null; try { v = fn(); } catch {} if (v) return v; if (i) await sleep(step); }
         return null;
@@ -893,35 +974,79 @@ ${lines.map((l, i) => `${i + 1}. ${l.text}`).join('\n')}${only ? `\nOnly answer 
         const a = document.createElement('a'), url = URL.createObjectURL(WORK.out.blob);
         a.href = url; a.download = (WORK.job ? WORK.job.name.replace(/\.[^.]+$/, '') : 'clip') + '-etched.' + WORK.out.ext;
         document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+        WORK.after = true; ui.render();
+        if (!ui.host) DOCK.say('done', 'Downloaded', 'Start a new clip?', [['Keep editing', () => { WORK.after = false; }], ['New clip', () => newClip()]]);
     }
-    // One frame with its caption drawn, so placement can be checked before rendering.
-    async function previewFrame(i) {
-        const job = WORK.job, c = job && job.captions[i];
-        if (!c || !WORK.file || !MB()) return;
-        try {
-            const vt = await (await openInput(WORK.file)).getPrimaryVideoTrack();
-            const w = 360, hgt = even(w * job.height / job.width), sink = new (MB().CanvasSink)(vt, { width: w, height: hgt, fit: 'fill' });
-            const t = Math.min(c.end - .05, c.start + Math.min(1, (c.end - c.start) / 2));
-            for await (const wc of sink.canvasesAtTimestamps([t])) {
-                const cv = document.createElement('canvas'); cv.width = w; cv.height = hgt; const g = cv.getContext('2d');
-                if (wc) g.drawImage(wc.canvas, 0, 0, w, hgt);
-                drawCaptions(g, w, hgt, t, { bars: job.bars, captions: [Object.assign({}, c, { status: 'ok' })] }, { color: COLORS[S.settings.color] || '#fff', size: S.settings.size });   // only this card's caption
-                WORK.preview[i] = cv.toDataURL('image/jpeg', .8);
+    // clears the clip, the message and the captions, ready for the next one (only after asking)
+    function newClip() {
+        WORK.job = null; WORK.file = null; WORK.out = null; WORK.preview = {}; WORK.sel = new Set(); WORK.after = WORK.fresh = false; WORK.err = '';
+        saveJob(); set('draft', ''); ui.tab = 0; ui.render();
+    }
+    // The Captions tab's player: the clip with its captions drawn live over it, sound and all. One video element for the
+    // session, moved into each redraw of the panel (a redraw takes it out of the page, which pauses it, so it's resumed);
+    // the timeline is its scrubber. Its drawing loop runs only while it plays.
+    const PLAYER = {
+        el: null, video: null, canvas: null, url: '', file: null, raf: 0, head: null, time: null, btn: null,
+        build() {
+            if (this.file !== WORK.file) this.drop();
+            if (!WORK.file || !WORK.job) return null;
+            if (!this.el) {
+                this.file = WORK.file; this.url = URL.createObjectURL(WORK.file);
+                this.video = h('video', { class: 'pv', playsinline: '', preload: 'auto', 'aria-label': 'Your clip with its captions' }); this.video.src = this.url;
+                this.canvas = h('canvas', { class: 'pc', 'aria-hidden': 'true' });
+                this.el = h('div', { class: 'stage', style: `aspect-ratio:${WORK.job.width || 16}/${WORK.job.height || 9}` }, this.video, this.canvas);
+                for (const ev of ['play', 'pause', 'seeked', 'loadeddata', 'ended']) this.video.addEventListener(ev, () => this.tick());
+                // it opens on the first caption's moment, so there's something to see before pressing Play
+                this.video.addEventListener('loadedmetadata', () => { const c = WORK.job && WORK.job.captions.find(x => x.status !== 'ask'); if (c && !this.video.currentTime) this.video.currentTime = Math.min(c.start + .4, c.end); }, { once: true });
+                this.el.addEventListener('click', () => this.toggle());
             }
-        } catch (e) { log('preview failed', e.message); }
-        ui.render();
-    }
+            return this.el;
+        },
+        drop() {
+            this.stop();
+            if (this.video) { this.video.pause(); this.video.removeAttribute('src'); this.video.load(); }
+            if (this.url) URL.revokeObjectURL(this.url);
+            this.el = this.video = this.canvas = null; this.url = ''; this.file = null;
+        },
+        playing() { return !!this.video && !this.video.paused && !this.video.ended; },
+        toggle() { if (!this.video) return; if (this.playing()) this.video.pause(); else this.video.play().catch(() => {}); },
+        seek(t, play) {
+            if (!this.video || !WORK.job) return;
+            this.video.currentTime = clamp(t, 0, WORK.job.duration); this.draw();
+            if (play) this.video.play().catch(() => {});
+        },
+        stop() { cancelAnimationFrame(this.raf); this.raf = 0; },
+        tick() {
+            this.draw();
+            if (this.btn) this.btn.textContent = this.playing() ? 'Pause' : 'Play';
+            if (this.playing() && !this.raf) { const loop = () => { this.draw(); this.raf = this.playing() ? requestAnimationFrame(loop) : 0; }; this.raf = requestAnimationFrame(loop); }
+        },
+        draw() {
+            const v = this.video, cv = this.canvas, job = WORK.job; if (!v || !cv || !job) return;
+            const t = v.currentTime || 0, r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+            if (r.width) {
+                const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
+                if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+                const g = cv.getContext('2d'); g.clearRect(0, 0, W, H);
+                drawCaptions(g, W, H, t, job, { color: COLORS[S.settings.color] || '#fff', size: S.settings.size });
+            }
+            if (this.head) this.head.style.left = (t / job.duration * 100).toFixed(2) + '%';
+            if (this.time) this.time.textContent = clock(t) + ' of ' + clock(job.duration);
+        },
+    };
     function answer(i, show) {
         const job = WORK.job, c = job && job.captions[i]; if (!c) return;
         if (show) { c.status = 'ok'; c.note = ''; }
         else { job.captions.splice(i, 1); job.skipped = cleanSkipped((job.skipped || []).concat({ line: c.line, why: 'skipped by you' }), 60); WORK.preview = {}; }
-        WORK.out = null; saveJob(); ui.render();
+        WORK.out = null; saveJob(); ui.render(); settled();
     }
+    // the alert asking about it goes once nothing is left to answer
+    function settled() { const j = WORK.job; if (j && !j.captions.some(c => c.status === 'ask' || c.status === 'ambiguous') && !missingLines(j).length) DOCK.state('idle'); }
     function pickChoice(i, k) {
         const c = WORK.job && WORK.job.captions[i], ch = c && c.choices[k];
         if (!ch) return;
-        c.box = ch.box; c.status = 'ok'; c.note = ''; c.choices = []; WORK.out = null; delete WORK.preview[i];
-        saveJob(); ui.render(); previewFrame(i);
+        c.box = ch.box; c.status = 'ok'; c.note = ''; c.choices = []; WORK.out = null;
+        saveJob(); ui.render(); settled(); PLAYER.seek(c.start, false);   // show the pick on the player
     }
 
     /* ───────────────────────── the Etch button and its alerts ───────────────────────── */
@@ -975,7 +1100,14 @@ ${lines.map((l, i) => `${i + 1}. ${l.text}`).join('\n')}${only ? `\nOnly answer 
             if (this.site() === 'reddit') {
                 const el = ['#header-action-item-chat-button', 'header a[href*="/chat"]', 'header [aria-label*="chat" i]', '#notifications-inbox-button', 'header [aria-label*="inbox" i]']
                     .map(s => { try { return [...document.querySelectorAll(s)].find(near); } catch { return null; } }).find(Boolean);
-                const item = el && lift(el); return item ? { before: item } : null;
+                // Reddit's top bar places its items through named slots: climb to the one in a slot (or the bar's own child)
+                // and take its slot, or the button lands outside the bar's layout where other parts of the bar cover it
+                let item = el;
+                for (let i = 0; item && i < 4 && !item.hasAttribute('slot') && item.parentElement; i++) {
+                    if (/flex|grid/.test(getComputedStyle(item.parentElement).display)) break;
+                    item = item.parentElement;
+                }
+                return item && item.parentElement ? { before: item, slot: item.getAttribute('slot') || '' } : null;
             }
             return null;
         },
@@ -989,8 +1121,8 @@ ${lines.map((l, i) => `${i + 1}. ${l.text}`).join('\n')}${only ? `\nOnly answer 
                 b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); this.hide(); if (this.mode !== 'working') this.state('idle'); ui.toggle(); });
             }
             const a = this.site() === 'float' ? null : this.anchor();
-            if (a && a.after) { if (b.previousElementSibling !== a.after) a.after.after(b); }
-            else if (a && a.before) { if (b.nextElementSibling !== a.before) a.before.parentElement.insertBefore(b, a.before); }
+            if (a && a.after) { b.removeAttribute('slot'); if (b.previousElementSibling !== a.after) a.after.after(b); }
+            else if (a && a.before) { if (a.slot) b.setAttribute('slot', a.slot); else b.removeAttribute('slot'); if (b.nextElementSibling !== a.before) a.before.parentElement.insertBefore(b, a.before); }
             else if (document.body && b.parentElement !== document.body) document.body.append(b);
             b.classList.toggle('float', !a); b.classList.toggle('open', !!ui.host);
             if (this.host) this.place();
@@ -1025,7 +1157,7 @@ ${lines.map((l, i) => `${i + 1}. ${l.text}`).join('\n')}${only ? `\nOnly answer 
   box-shadow:0 0 0 .5px ${tone}66,0 24px 56px -18px ${dark ? 'rgba(0,0,0,.6)' : 'rgba(0,0,0,.34)'},inset 0 1px 0 ${dark ? 'rgba(255,255,255,.1)' : '#fff'};
   transform-origin:92% 0;animation:drip .6s cubic-bezier(.3,1.4,.5,1) both}
 .t.up{transform-origin:92% 100%;animation-name:rise}
-.blob{position:absolute;inset:0;background:radial-gradient(110px 110px at calc(100% - 25px) 5px,${tone},transparent 70%) no-repeat;opacity:.3;animation:float 5s ease-in-out infinite;pointer-events:none}
+.blob{position:absolute;inset:0;background:radial-gradient(110px 110px at calc(100% - 45px) 25px,${tone},transparent 70%) no-repeat;background-size:calc(100% + 40px) calc(100% + 40px);background-position:-20px -20px;opacity:.3;animation:float 5s ease-in-out infinite;pointer-events:none}
 .hd{position:relative;display:flex;align-items:center;gap:8px}
 .dot{width:9px;height:9px;border-radius:50%;background:${tone};box-shadow:0 0 8px ${tone}}
 .ti{flex:1;font:600 10.5px/1 "SF Mono",ui-monospace,"Cascadia Code",Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:${ink}}
@@ -1038,7 +1170,7 @@ ${lines.map((l, i) => `${i + 1}. ${l.text}`).join('\n')}${only ? `\nOnly answer 
 .ac button.go{background:${tone};color:${kind === 'warn' ? '#1d1d1f' : '#fff'};font-weight:600}
 @keyframes drip{0%{opacity:0;transform:translateY(-28px) scale(.2);border-radius:50%}40%{opacity:1;transform:translateY(-8px) scale(.5);border-radius:40%}100%{transform:none}}
 @keyframes rise{0%{opacity:0;transform:translateY(28px) scale(.2);border-radius:50%}40%{opacity:1;transform:translateY(8px) scale(.5);border-radius:40%}100%{transform:none}}
-@keyframes float{0%,100%{background-position:0 0}50%{background-position:-12px 9px}}` }));
+@keyframes float{0%,100%{background-position:-20px -20px}50%{background-position:-32px -11px}}` }));
             const card = h('div', { class: 't', role: kind === 'error' || kind === 'warn' ? 'alert' : 'status' },
                 h('div', { class: 'blob' }),
                 h('div', { class: 'hd' }, h('span', { class: 'dot' }), h('span', { class: 'ti', text: title }), h('button', { class: 'cl', 'aria-label': 'Dismiss', onclick: () => this.hide() }, icon(['M6 6l12 12', 'M18 6 6 18'], 12, 2.2))),
@@ -1073,6 +1205,7 @@ ${lines.map((l, i) => `${i + 1}. ${l.text}`).join('\n')}${only ? `\nOnly answer 
     }
     const LABEL = { ok: 'Synced', ambiguous: 'Matches', not_found: 'Not found', shortened: 'Shortened', unsure: 'Check', ask: 'Question' };
     const KEYED = ['model', 'warn'];   // only used when a sync goes to the API
+    const NOKEY = ['tidy'];   // only used when a sync goes through a Claude tab
     const PAGES = {
         create() {
             const j = WORK.job, f = WORK.file;
@@ -1107,7 +1240,7 @@ ${lines.map((l, i) => `${i + 1}. ${l.text}`).join('\n')}${only ? `\nOnly answer 
             return h('div', { class: 'sec' }, h('div', { class: 'label', text: 'Sync' }), chips, this.doing(), WORK.err ? h('div', { class: 'err', role: 'alert', text: WORK.err }) : null);
         },
         // progress, the cost question, or the buttons
-        doing() {
+        doing(where) {
             const j = WORK.job;
             if (WORK.busy) return h('div', { class: 'prog' }, h('div', { class: 'ro stage', text: this.stage() }),
                 h('div', { class: 'bar' }, h('i', { style: 'width:' + Math.round(WORK.progress * 100) + '%' })),
@@ -1116,11 +1249,23 @@ ${lines.map((l, i) => `${i + 1}. ${l.text}`).join('\n')}${only ? `\nOnly answer 
                 h('div', { class: 'd', text: `This sync may use about ${kTok(WORK.ask.tokens)} tokens, more than your ${S.settings.warn}k setting.` }),
                 h('div', { class: 'acts' }, h('button', { class: 'btn', text: 'Cancel', onclick: () => { WORK.ask = null; ui.render(); } }),
                     h('button', { class: 'btn go', text: 'Sync anyway', onclick: () => { WORK.ask.ok = true; sync(WORK.ask.only); } })));
-            const synced = j && j.captions.length;
-            return h('div', { class: 'acts' },
-                h('button', { class: 'btn' + (synced ? '' : ' go'), text: synced ? 'Sync again' : 'Sync captions', onclick: () => sync() }),
-                synced ? h('button', { class: 'btn' + (WORK.out ? '' : ' go'), text: WORK.out ? 'Render again' : 'Render', onclick: () => render() }) : null,
-                WORK.out ? h('button', { class: 'btn go', text: 'Download ' + mb(WORK.out.size), onclick: () => download() }) : null);
+            const keep = () => { WORK.after = WORK.fresh = false; ui.render(); };
+            if (WORK.after || WORK.fresh) return h('div', { class: 'ask' },
+                h('div', { class: 'd', text: WORK.after ? 'Downloaded. Start a new clip?' : j ? `Start a new clip? Your message and the captions for ${j.name} are cleared.` : 'Start a new clip? Your message is cleared.' }),
+                h('div', { class: 'acts' }, h('button', { class: 'btn', text: 'Keep editing', onclick: keep }), h('button', { class: 'btn go', text: 'New clip', onclick: () => newClip() })));
+            const synced = !!(j && j.captions.length), open = synced ? j.captions.filter(c => c.status === 'ask').length + missingLines(j).length : 0;
+            const out = WORK.out ? h('div', { class: 'acts' }, h('button', { class: 'btn', text: 'Render again', onclick: () => render() }),
+                h('button', { class: 'btn go', text: 'Download ' + mb(WORK.out.size), onclick: () => download() })) : null;
+            if (where === 'captions') return out || h('div', { class: 'acts' }, h('button', { class: 'btn go', text: 'Render', onclick: () => render() }));
+            // 1 Sync, 2 Check captions, 3 Render: the next one is the bright one
+            const next = !synced ? 1 : open ? 2 : 3;
+            return h('div', {},
+                out || h('div', { class: 'steps' },
+                    h('button', { class: 'btn' + (next === 1 ? ' go' : ''), text: synced ? '1. Synced' : '1. Sync', disabled: synced, onclick: () => sync() }),
+                    h('button', { class: 'btn' + (next === 2 ? ' go' : ''), text: '2. Check captions', disabled: !synced, onclick: () => ui.show(1) }),
+                    h('button', { class: 'btn' + (next === 3 ? ' go' : ''), text: '3. Render', disabled: !synced, onclick: () => render() })),
+                j ? h('div', { class: 'acts' }, synced ? h('button', { class: 'btn', text: 'Sync everything again', onclick: () => sync() }) : null,
+                    h('button', { class: 'btn', text: 'New clip', onclick: () => { WORK.fresh = true; ui.render(); } })) : null);
         },
         stage() {
             const p = Math.round(WORK.progress * 100), eta = WORK.busy === 'render' && WORK.eta > 1500 ? ' · about ' + Math.ceil(WORK.eta / 1000) + ' s left' : '';
@@ -1130,33 +1275,56 @@ ${lines.map((l, i) => `${i + 1}. ${l.text}`).join('\n')}${only ? `\nOnly answer 
             const j = WORK.job;
             if (!j || !j.captions.length) return [h('div', { class: 'sec' }, h('div', { class: 'label', text: 'Timeline' }),
                 h('div', { class: 'empty', text: j ? 'Nothing synced yet. Write who\'s who on the Create tab, then sync.' : 'No captions yet. Pick a clip on the Create tab and sync it.' }))];
-            const tl = h('div', { class: 'tl', role: 'img', 'aria-label': `${j.captions.length} captions across ${clock(j.duration)}` },
-                j.captions.map(c => h('i', { class: 'k-' + c.status, style: `left:${c.start / j.duration * 100}%;width:${Math.max(1, (c.end - c.start) / j.duration * 100)}%` })));
+            const stage = PLAYER.build();
+            const tl = h('div', { class: 'tl' + (stage ? ' scrub' : ''), role: stage ? 'slider' : 'img', 'aria-label': stage ? 'Where the clip is' : `${j.captions.length} captions across ${clock(j.duration)}`,
+                'aria-valuemin': '0', 'aria-valuemax': String(j.duration) },
+                j.captions.map(c => h('i', { class: 'k-' + c.status, style: `left:${c.start / j.duration * 100}%;width:${Math.max(1, (c.end - c.start) / j.duration * 100)}%` })),
+                stage ? (PLAYER.head = h('b', { class: 'ph' })) : null);
+            if (stage) {
+                const at = e => { const r = tl.getBoundingClientRect(); PLAYER.seek((e.clientX - r.left) / r.width * j.duration); };
+                tl.addEventListener('pointerdown', e => { tl.setPointerCapture(e.pointerId); at(e); });
+                tl.addEventListener('pointermove', e => { if (e.buttons) at(e); });
+            }
+            const player = stage ? h('div', { class: 'player' }, stage, h('div', { class: 'pbar' },
+                PLAYER.btn = h('button', { class: 'btn go', text: PLAYER.playing() ? 'Pause' : 'Play', onclick: () => PLAYER.toggle() }),
+                PLAYER.time = h('span', { class: 'ro', text: clock(PLAYER.video.currentTime || 0) + ' of ' + clock(j.duration) }))) : null;
             const cards = j.captions.map((c, i) => {
                 const who = c.who || 'Placed where it fits';
                 const fix = c.status === 'not_found' || c.status === 'unsure' || c.status === 'shortened';
                 return h('div', { class: 'cap k-' + c.status },
-                    h('div', { class: 'row1' }, h('span', { class: 'ro', text: `${clock(c.start)} to ${clock(c.end)}` }),
+                    h('div', { class: 'row1' }, h('span', { class: 'lt' },
+                        h('button', { class: 'selb' + (WORK.sel.has(c.line) ? ' on' : ''), role: 'checkbox', 'aria-checked': String(WORK.sel.has(c.line)), 'aria-label': 'Pick line ' + c.line + ' to sync again',
+                            onclick: () => { WORK.sel.has(c.line) ? WORK.sel.delete(c.line) : WORK.sel.add(c.line); ui.render(); } }, WORK.sel.has(c.line) ? icon(['M5.5 12.5l4 4L18.5 7.5'], 12, 2.6) : null),
+                        h('span', { class: 'ro', text: `${clock(c.start)} to ${clock(c.end)}` })),
                         h('span', { class: 'st k-' + c.status, text: c.status === 'ambiguous' ? (c.choices.length || 2) + ' matches' : LABEL[c.status] })),
                     h('div', { class: 't', text: c.text }), h('div', { class: 'd', text: who }),
                     c.note ? h('div', { class: 'note', text: c.note }) : null,
                     c.status === 'ask' ? h('div', { class: 'acts' }, h('button', { class: 'btn', text: 'Skip it', onclick: () => answer(i, false) }),
                         h('button', { class: 'btn go', text: 'Show it', onclick: () => answer(i, true) })) : null,
                     c.status === 'ambiguous' && c.choices.length ? h('div', { class: 'acts' }, c.choices.map((ch, k) => h('button', { class: 'btn', text: (ch.label || 'Choice ' + (k + 1)) + ' · ' + clock(ch.time), onclick: () => pickChoice(i, k) }))) : null,
-                    WORK.preview[i] ? h('img', { class: 'prev', src: WORK.preview[i], alt: 'Frame at ' + clock(c.start) + ' with the caption' }) : null,
                     h('div', { class: 'acts' },
-                        h('button', { class: 'btn', text: WORK.preview[i] ? 'Refresh preview' : 'Preview', disabled: !WORK.file || !!WORK.busy, onclick: () => previewFrame(i) }),
-                        fix ? h('button', { class: 'btn', text: 'Sync this line', disabled: !WORK.file || !!WORK.busy, onclick: () => sync(c.line) }) : null));
+                        h('button', { class: 'btn', text: 'Play from here', disabled: !WORK.file, onclick: () => PLAYER.seek(Math.max(0, c.start - .3), true) }),
+                        fix ? h('button', { class: 'btn', text: 'Sync this line', disabled: !WORK.file || !!WORK.busy, onclick: () => sync([c.line]) }) : null));
             });
-            const foot = h('div', { class: 'sec' }, WORK.busy ? this.doing() : h('div', { class: 'acts' },
-                h('button', { class: 'btn' + (WORK.out ? '' : ' go'), text: WORK.out ? 'Render again' : 'Render', onclick: () => render() }),
-                WORK.out ? h('button', { class: 'btn go', text: 'Download ' + mb(WORK.out.size), onclick: () => download() }) : null),
-                !WORK.file ? h('div', { class: 'hint', text: `Pick ${j.name} on the Create tab to preview or render.` }) : null,
+            const n = WORK.sel.size, picked = n && !WORK.busy ? h('div', { class: 'acts' }, h('button', { class: 'btn', text: 'Clear the picks', onclick: () => { WORK.sel = new Set(); ui.render(); } }),
+                h('button', { class: 'btn go', text: n === 1 ? 'Sync the picked line' : `Sync ${n} picked lines`, disabled: !WORK.file, onclick: () => sync([...WORK.sel]) })) : null;
+            const foot = h('div', { class: 'sec' }, picked || this.doing('captions'),
+                !WORK.file ? h('div', { class: 'hint', text: `Pick ${j.name} on the Create tab to play it with the captions or render it.` }) : null,
                 WORK.err ? h('div', { class: 'err', role: 'alert', text: WORK.err }) : null);
-            return [h('div', { class: 'sec' }, h('div', { class: 'label', text: 'Timeline · ' + clock(j.duration) }), tl,
+            requestAnimationFrame(() => PLAYER.draw());
+            return [h('div', { class: 'sec' }, h('div', { class: 'label', text: 'Timeline · ' + clock(j.duration) }), player, tl,
                 h('div', { class: 'axis' }, h('span', { text: '0:00.0' }), h('span', { text: clock(j.duration) })),
                 j.skipped && j.skipped.length ? h('div', { class: 'hint skipped', text: (j.skipped.length === 1 ? 'Line ' : 'Lines ') + 'used as context only: '
-                    + j.skipped.map(s => s.line + (s.why ? ` (${s.why})` : '')).join(', ') + '.' }) : null, cards), foot];
+                    + j.skipped.map(s => s.line + (s.why ? ` (${s.why})` : '')).join(', ') + '.' }) : null, this.gone(j), cards), foot];
+        },
+        // caption lines that came back as neither a caption nor context
+        gone(j) {
+            const gone = missingLines(j), all = parseLines(j.lines);
+            if (!gone.length) return null;
+            const quote = l => '"' + ((all[l - 1] || {}).text || '').replace(/\\+$/, '').slice(0, 60) + '"';
+            return h('div', { class: 'ask' }, h('div', { class: 'd', text: (gone.length === 1 ? `Line ${gone[0]} came back with nothing: ${quote(gone[0])}.`
+                : `Lines ${gone.join(', ')} came back with nothing, starting with ${quote(gone[0])}.`) }),
+                h('div', { class: 'acts' }, h('button', { class: 'btn go', text: gone.length === 1 ? `Sync line ${gone[0]}` : `Sync these ${gone.length} lines`, disabled: !WORK.file || !!WORK.busy, onclick: () => sync(gone) })));
         },
         key() {
             const has = !!readKey();
@@ -1415,11 +1583,24 @@ button{cursor:pointer}
 .cap.k-ask{border-color:rgba(var(--a-rgb),.55)}
 .row1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
 .row1 .ro{margin:0}
+.row1 .lt{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.selb{flex:none;display:grid;place-items:center;width:20px;height:20px;padding:0;border-radius:50%;border:1.5px solid var(--sub);background:transparent;color:#fff;cursor:pointer}
+.selb.on{background:var(--a);border-color:var(--a)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.steps+.acts{margin-top:8px}
 .st{font:600 9.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:4px 7px;border-radius:6px;background:rgba(var(--a-rgb),.16);color:var(--ink);white-space:nowrap}
 .st.k-ambiguous,.st.k-shortened,.st.k-unsure{background:rgba(240,178,50,.18);color:var(--warn)}
 .st.k-not_found{background:rgba(242,63,67,.16);color:var(--bad)}
 .note{margin-top:6px;font-size:12px;color:var(--text)}
-.prev{display:block;width:100%;margin-top:10px;border-radius:8px}
+.player{margin:2px 0 10px}
+.stage{position:relative;width:100%;border-radius:10px;overflow:hidden;background:#000;cursor:pointer}
+.stage .pv,.stage .pc{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage .pc{pointer-events:none}
+.pbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+.pbar .btn{flex:0 0 auto;min-width:86px}
+.pbar .ro{margin:0}
+.tl.scrub{cursor:ew-resize;touch-action:none}
+.tl .ph{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:2px;background:var(--text);pointer-events:none}
 .keyrow{display:flex;gap:8px;margin-top:10px}
 .key{flex:1;min-width:0;height:30px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--field);font:12px var(--mono);color:var(--text)}
 .sec>.d{margin-top:0}
@@ -1482,8 +1663,10 @@ button{cursor:pointer}
                     h('button', { class: i === this.tab ? 'on' : null, role: 'tab', 'aria-selected': String(i === this.tab), text: t, onclick: () => { this.tab = i; this.render(); } }))) : null);
             const body = h('div', { class: 'body' }, this.page());
             const foot = h('div', { class: 'foot', text: `Open from the Etch button or the Tampermonkey menu · v${VERSION} · every tab updates live` });
+            const resume = PLAYER.playing();
             this.panel.replaceChildren(top, body, foot);
             body.scrollTop = scroll;
+            if (resume && PLAYER.el && PLAYER.el.isConnected) PLAYER.video.play().catch(() => {});
             const again = keep && [...body.querySelectorAll('textarea,input')].find(e => e.tagName === was.tagName && key(e) === keep.key);
             if (again) {
                 if (again.value !== keep.value) again.value = keep.value;
@@ -1518,7 +1701,8 @@ button{cursor:pointer}
                 if (APP.tabs.length && sec.tab !== tabName) continue;
                 out.push(h('div', { class: 'sec' }, h('div', { class: 'label', text: sec.title }), sec.rows.map(r => {
                     const c = this.control(r);
-                    if (c && KEYED.includes(r.key)) { c.dataset.fold = 'far'; c.hidden = !readKey(); }   // on the row itself, so the rows around it keep their spacing
+                    if (c && KEYED.includes(r.key)) { c.dataset.fold = 'far'; c.hidden = !readKey(); }
+                    if (c && NOKEY.includes(r.key)) { c.dataset.fold = 'far'; c.hidden = !!readKey(); }   // on the row itself, so the rows around it keep their spacing
                     return c;
                 })));
             }

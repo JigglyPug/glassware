@@ -6,7 +6,8 @@
 //   noinput   the same without the upload button's file input: images only go in by pasting
 //   limit     the usage-limit notice under the message box, and no answer
 //   signedout no message box, only a "Log in" button
-// window.__sent holds what was sent: the text and the names and sizes of the images.
+// window.__sent holds what was sent: the text and the names and sizes of the images; window.__api every rename (PUT)
+// and delete (DELETE) of a chat, with the chat's id.
 (() => {
   if (location.hostname !== 'claude.ai') return;
   const MODE = window.__CLAUDE_MODE || 'ok';
@@ -17,9 +18,14 @@
   let polls = 0;
   window.__sent = null;
   const _fetch = window.fetch.bind(window);
+  let name = '';
   window.fetch = async (url, o) => {
-    const u = String(url && url.url || url);
+    const u = String(url && url.url || url), method = (o && o.method) || 'GET';
     const json = v => new Response(JSON.stringify(v), { status: 200, headers: { 'content-type': 'application/json' } });
+    if (u.includes('/chat_conversations/')) (window.__api = window.__api || []).push([method, u.split('/chat_conversations/')[1].split('?')[0], o && o.body ? JSON.parse(o.body) : null]);
+    if (method === 'DELETE') return new Response(null, { status: 204 });
+    if (method === 'PUT') { if (u.includes(CONV)) name = JSON.parse(o.body).name; return json({}); }
+    if (u.endsWith('/chat_conversations/' + CONV)) return json({ uuid: CONV, name: name || 'A name Claude picked' });
     if (/\/api\/organizations$/.test(u)) return json([{ uuid: ORG, capabilities: ['chat'] }]);
     if (u.includes('/api/organizations/' + ORG + '/chat_conversations/' + CONV)) {
       polls++;

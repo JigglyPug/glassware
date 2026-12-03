@@ -28,7 +28,7 @@ ANI = 'https://anilist.co/user/JigglyPug/animelist'
 
 # folder: (url, menu command prefix, extra flags, [tabs]); lead image is the first capture
 JOBS = {
-    'desktop/etch': ('https://discord.com/channels/@me', 'Open Etch', ['--seed', f'{HERE}/seeds/etch.json'], ['Captions', 'Settings']),
+    'desktop/etch': ('https://discord.com/channels/@me', 'Open Etch', ['--seed', f'{HERE}/seeds/etch.json', '--pick', f'{HERE}/seeds/etch/group_dance.mp4'], ['Captions', 'Settings']),
     'desktop/molten-for-discord': ('https://discord.com/channels/@me', 'Open Molten for Discord', ['--seed', f'{HERE}/seeds/molten-for-discord.json'], ['Lava', 'Favorites', 'Messages', 'Reminders', 'Trash', 'Activity', 'Privacy']),
     'desktop/prism':          ('https://example.com/', 'Open Prism', [], []),
     'desktop/hourglass':      ('https://www.youtube.com/', 'Open', ['--seed', f'{HERE}/seeds/hourglass.json'], ['Schedule', 'Sites', 'Settings']),

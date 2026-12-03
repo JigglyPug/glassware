@@ -336,6 +336,53 @@ def etch_claude(url, handoff, mode='ok', wait=40000):
     try: return shot(url, {} if handoff is None else {'handoff': handoff}, ETCH_READ.replace('WAIT', str(wait)), ['--init', init.name], ETCH)
     finally: os.unlink(init.name)
 
+TIDY_READ = """(async () => { const sleep = ms => new Promise(r => setTimeout(r, ms));
+  for (let i = 0; i < 160 && !(window.__gm.chats || []).some(c => c.conv === CONV); i++) await sleep(250);
+  return { result: window.__gm.result || null, api: window.__api || [], chats: (window.__gm.chats || []).map(c => c.conv), errs: window.__errs }; })()"""
+
+def run_etch_tidy():
+    """The chat gets its name, and only Etch's older chats for the same clip are deleted (never the newest, never another
+    clip's, never with the setting off)."""
+    bad = []
+    ORG, NEW = '5d0c1b2a-3e4f-4a5b-8c6d-7e8f9a0b1c2d', '0b7f3c2e-1d4a-4c55-9e1f-6a2b8c9d0e11'
+    OLD, OTHER, ELSE = '11111111-2222-4333-8444-555555555555', '66666666-7777-4888-9999-aaaaaaaaaaaa', '77777777-7777-4777-8777-777777777777'
+    sheet = etch_sheet()
+    hand = {'tab': 'abc123', 'job': 'j1', 'ts': NOW, 'sheets': [sheet], 'text': 'Caption lines:\n1. US WATCHING IN HORROR\n2. USER2',
+            'clip': {'name': 'carter.mp4', 'size': 1234}, 'title': 'Etch · carter.mp4 · sync 2'}
+    chats = [{'conv': OLD, 'org': ORG, 'name': 'carter.mp4', 'size': 1234, 'ts': NOW - 9e5}, {'conv': OTHER, 'org': ORG, 'name': 'other.mp4', 'size': 99, 'ts': NOW - 9e5},
+             {'conv': ELSE, 'org': '99999999-9999-4999-8999-999999999999', 'name': 'carter.mp4', 'size': 1234, 'ts': NOW - 9e5}]
+    def go(settings):
+        init = tempfile.NamedTemporaryFile('w', suffix='.js', delete=False)
+        init.write("window.__CLAUDE_MODE = 'ok';\n" + open(STANDIN, encoding='utf-8').read()); init.close()
+        gm = {'handoff': hand, 'chats': chats}
+        if settings: gm['settings'] = settings
+        try: return shot('https://claude.ai/new#etch-tab=abc123', gm, TIDY_READ.replace('CONV', json.dumps(NEW)), ['--init', init.name], ETCH)
+        finally: os.unlink(init.name)
+    from par import ptry
+    on, off = ptry([lambda: go(None), lambda: go({'tidy': False})])
+    for name, v, deletes in (('deleting older chats on', on, [OLD]), ('deleting older chats off', off, [])):
+        if isinstance(v, RuntimeError): bad.append(f'{name}: could not run: {v}'); continue
+        puts = [a for a in v['api'] if a[0] == 'PUT']
+        if not puts or puts[0][1] != NEW or (puts[0][2] or {}).get('name') != hand['title']: bad.append(f'{name}: the chat wasn\'t named {hand["title"]!r} ({puts})')
+        dels = [a[1] for a in v['api'] if a[0] == 'DELETE']
+        if dels != deletes: bad.append(f'{name}: deleted {dels}, expected {deletes} (only Etch\'s older chats for this clip, in this account)')
+        if NEW not in v['chats']: bad.append(f'{name}: the new chat wasn\'t recorded')
+        left = [c for c in [OLD, OTHER, ELSE] if c not in deletes]
+        if any(c not in v['chats'] for c in left): bad.append(f'{name}: a chat that wasn\'t deleted dropped out of the record ({v["chats"]})')
+        bad += [f'{name}: uncaught: {e[:120]}' for e in v['errs']]
+    return bad
+
+def run_etch_button():
+    """Etch's button opens the panel on Reddit's top bar, clicked with the real mouse where it sits."""
+    r = subprocess.run(['node', f'{HERE}/lib/shot.js', ETCH, 'https://www.reddit.com/', '/dev/null', '--cmd', 'none', '--clock', CLOCK,
+                        '--init', f'{HERE}/tests/fixtures/reddit-header.js', '--drive', f'{HERE}/tests/etch_button_drive.js'], capture_output=True, text=True, timeout=120)
+    line = next((l for l in r.stdout.splitlines() if l.startswith('EVAL ')), None)
+    if not line: return ['the button on Reddit: could not run: ' + (r.stderr or r.stdout)[-200:]]
+    v = json.loads(line[5:])
+    if not v.get('shown'): return ['the button on Reddit: it never showed in the top bar']
+    if not v.get('opened'): return [f'the button on Reddit: a click on it landed on {v.get("top")!r}, and the panel didn\'t open']
+    return []
+
 def run_etch_claude():
     bad = []
     sheet = etch_sheet()
@@ -441,7 +488,7 @@ def run_etch_side():
 
 if __name__ == '__main__':
     if '--etch' in sys.argv:
-        for title, fn in (('etch hand-off, the claude.ai side', run_etch_claude), ('etch hand-off, the chat site\'s side', run_etch_side)):
+        for title, fn in (('etch hand-off, the claude.ai side', run_etch_claude), ('etch hand-off, the chat site\'s side', run_etch_side), ('etch chat names and tidying', run_etch_tidy), ('etch button on reddit', run_etch_button)):
             bad = fn()
             print(f'== {title}: ' + ('clean' if not bad else f'{len(bad)} problem' + 's' * (len(bad) > 1)))
             for b in bad: print('  ' + b)

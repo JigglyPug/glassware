@@ -9,11 +9,11 @@ module.exports = async (page) => {
   await page.locator('textarea.who').first().waitFor({ timeout: 20000 });
   await page.locator('textarea.who').first().fill('Girl in the brown shirt: US WATCHING IN HORROR\nGirl in green: USER2\nIt\'s a dance clip from the group chat');
   await sleep(800);
-  await page.locator('button', { hasText: /^Sync captions$/ }).first().click();
+  await page.locator('button', { hasText: /^1\. Sync$/ }).first().click();
   const panelText = () => page.evaluate(() => { const p = document.querySelector('etch-panel'); return p && p.shadowRoot ? p.shadowRoot.textContent : ''; });
   for (let i = 0; i < 120; i++) { if (await page.evaluate(() => (window.__opened || []).length)) break; if (/couldn't be opened/.test(await panelText())) break; await sleep(250); }
   await sleep(400);
-  const at = await page.evaluate(() => { const h = window.__gm.handoff; return { opened: window.__opened || [], handoff: !!h, sheets: h && h.sheets ? h.sheets.length : 0, job: h && h.job, textLen: h && h.text ? h.text.length : 0, lines: h && h.text ? (h.text.match(/^\d\. .*$/gm) || []) : [], waiting: 'waiting' in window.__gm }; });
+  const at = await page.evaluate(() => { const h = window.__gm.handoff; return { opened: window.__opened || [], handoff: !!h, sheets: h && h.sheets ? h.sheets.length : 0, job: h && h.job, textLen: h && h.text ? h.text.length : 0, lines: h && h.text ? ((h.text.split("The person's message, line by line:")[1] || '').match(/^\d+\. .*$/gm) || []) : [], waiting: 'waiting' in window.__gm }; });
   if (CASE === 'result') await page.evaluate(j => GM_setValue('result', { job: j, ts: Date.now(), ok: true, captions: [
     { line: 1, who: 'brown shirt', text: 'US WATCHING IN HORROR', start: 0.4, end: 2.6, box: [0.1, 0.2, 0.3, 0.7], place: 'top', status: 'ok', note: '', choices: [] },
     { line: 2, who: 'green shirt', text: 'USER2', start: 2.7, end: 5.5, box: [0.5, 0.2, 0.3, 0.7], place: 'bottom', status: 'ask', note: 'Show USER2 as a caption?', choices: [] }],

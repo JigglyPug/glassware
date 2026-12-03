@@ -281,6 +281,11 @@ function stubPage() {
     await page.evaluate(n => { const c = window.__cmds.find(c => c.n.startsWith(n)); if (c) c.f(); else console.error('no cmd ' + n); }, cmdName);
   }
   await page.waitForTimeout(waitMs);
+  // --pick <file>: hands a file to the panel's file picker, as if picked (Etch's demo clip, so its player shows in captures)
+  if (opt('--pick', '')) {
+    const inp = page.locator('input[type=file]').first();
+    await inp.setInputFiles(require('path').resolve(opt('--pick', ''))); await page.waitForTimeout(2500);
+  }
   const helpers = `
     window.__all = (root = document) => { const out = []; const walk = r => { r.querySelectorAll('*').forEach(e => { out.push(e); if (e.shadowRoot) walk(e.shadowRoot); }); }; walk(root); return out; };
     // Settings that belong to a switch fold away while it's off (CLAUDE.md, the panel frame): a [data-fold]

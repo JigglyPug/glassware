@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kaleidoscope
 // @namespace    jigglypug.anime.clipboard
-// @version      2.10.15
+// @version      2.10.16
 // @description  AI recommendations from your AniList list. Pick a mode (recent, top rated, wildcard, airing now, backlog) and Kaleidoscope has Claude build a recommendation board in the background, then opens it for you. Also finds sequels you haven't watched. Click the ✦ button on AniList.
 // @match        https://anilist.co/*
 // @match        https://claude.ai/*
@@ -781,6 +781,8 @@
       const key = asStr(data.timeKey) || asStr(data.mode) || 'recent';
       times[key] = (times[key] || []).concat(Date.now() - t0).slice(-5);
       GM_setValue(TIMES_KEY, times);
+      // A name you can spot in your recents: "Kaleidoscope · Recommend · Dec 2" (a new board's chat; an update keeps its name).
+      if (!data.update && org) await nameChat(org, conv, 'Kaleidoscope · ' + data.label + ' · ' + new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
       // Only close if you're still on this chat; if you've moved to another one in this tab, leave it be.
       const stillHere = location.pathname.startsWith('/chat/' + conv);
       report({ ok: true, conv: convUrl, ms: Date.now() - t0, closeTab: stillHere, updated: !!data.update });
@@ -856,6 +858,21 @@
         kToast(msg, false);
         console.log('[Kaleidoscope] follow-up: board updated (' + html.length + ' chars)');
       }
+    }
+
+    // Renames a chat Kaleidoscope made. Claude names a new chat itself shortly after its first answer, so the name is
+    // checked once more a moment later. A failure only leaves Claude's own name.
+    async function nameChat(org, conv, name) {
+      const url = '/api/organizations/' + org + '/chat_conversations/' + conv;
+      const put = async () => {
+        const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 8000);
+        try { await fetch(url, { method: 'PUT', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: name.slice(0, 120) }), signal: ac.signal }); }
+        catch (e) { /* the chat keeps Claude's name */ } finally { clearTimeout(tm); }
+      };
+      await put();
+      await sleep(4000);
+      const j = await getJson(url);
+      if (j && typeof j.name === 'string' && j.name !== name) await put();
     }
 
     async function getOrg() {

@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 2.10.16 · 2026-12-03
+
+- A new board's Claude chat is named after Kaleidoscope, the mode you used and the date, so it's easy to find in your recents.
+
 ## 2.10.15 · 2026-11-21
 
 - Follow-up now keeps your board in step. Ask Claude for changes in the board's chat, and when it edits the board or sends a new one, your saved board updates and the open board page shows it. Plain answers leave it alone.
