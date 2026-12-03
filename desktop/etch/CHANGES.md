@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 1.2.0 · 2026-12-02
+
+- Write it like a message. Etch works out which lines are captions and which are context (a description, a header, a song credit, a link), and lists the context lines under the timeline. Given original and changed lyrics, only the changed ones go on screen, timed where the originals are.
+- When it can't tell whether a line belongs on screen, the caption's card asks: Show it or Skip it. Answering doesn't need another sync, and Render waits until you have.
+- Each card's preview shows only its own caption, and captions on screen at the same moment stack instead of drawing over each other.
+- Sync this line sends one sheet of frames around that caption instead of the whole clip, so it costs much less.
+
 ## 1.1.1 · 2026-12-02
 
 - Typing in the who's-who box no longer stops a moment after you pause. Before, the next key you pressed (often Shift for a capital) went nowhere.

@@ -152,12 +152,12 @@ S['desktop/molten-for-discord'] = dict(name='Molten for Discord', tag='Molten gl
  shots=[('main', 'Settings panel'), ('lava', 'Lava'), ('favorites', 'Favorites'), ('quick-favorites', 'Favorites on hover'), ('messages', 'Saved messages'), ('reminders', 'Reminders'), ('trash', 'Trash'), ('activity', 'Activity'), ('privacy', 'Privacy')])
 
 S['desktop/etch'] = dict(name='Etch', tag="Captions timed to who's on screen.", sites='Discord, Reddit and web chat apps',
- intro="Drop in a clip and write who's who in plain words. Etch finds each person in the video, times your captions to them and renders a copy sized for Discord. It syncs through your Claude account, or your own API key.",
+ intro="Drop in a clip and say what the captions are in your own words. Etch finds each person in the video, times your captions to them and renders a copy sized for Discord. It syncs through your Claude account, or your own API key.",
  features=[
-  '**Say who\'s who in plain words**: One line per caption: who to look for, a colon, then the caption. "Girl in the green shirt: me at the party."',
+  '**Write it like a message**: Say what each caption is and who or when it goes with, the way you\'d tell a friend. Descriptions, credits and links are used as context, and only the captions go on the video.',
   '**Timed to the moment they show up**: Each caption appears when its person or moment is on screen and makes way for the next one.',
   '**Links and quotes looked up**: Paste a link or name a show, song or release, and Etch looks it up to get the caption right.',
-  "**Says what it wasn't sure about**: When two people match or someone never shows up, the button flashes and says so. Pick the right person and only that caption syncs again.",
+  "**Asks instead of guessing**: When two people match, or a line might not be meant for the screen, the caption's card asks. Answering takes a click and no new sync. If someone never shows up, the button flashes and says so.",
   "**Sized for where it's going**: Export at 20 MB, 50 MB or 500 MB for Discord, or at the original size. The frame rate and the sound stay as they were.",
   '**Works with your Claude account**: With no API key, Sync opens Claude in a background tab and uses your own account, free or paid. The captions come back on their own, and the chat stays in your recents.',
   '**An API key if you want one**: A key syncs without a tab and is billed to your API account. Etch shows the tokens a sync will use before it runs and stops at the daily limit you set.',

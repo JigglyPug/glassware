@@ -11,12 +11,12 @@
    0,
    0
   ],
-  "lines": "Girl in the brown shirt, watching: US WATCHING IN HORROR\nGirl in green, dancing: USER2\nWide shot of everyone: ALL OF US CRYING",
+  "lines": "The end of a dance show, everyone's on stage\nThe girl in the brown shirt watching says US WATCHING IN HORROR\nThe girl dancing in green is USER2\nWhen it cuts to everyone: ALL OF US CRYING\nCredit: clip from the group chat",
   "phase": "synced",
   "savedAt": 1793660400000,
   "captions": [
    {
-    "line": 1,
+    "line": 2,
     "who": "brown shirt, watching",
     "text": "US WATCHING IN HORROR",
     "start": 0.8,
@@ -33,7 +33,7 @@
     "choices": []
    },
    {
-    "line": 2,
+    "line": 3,
     "who": "green shirt, dancing",
     "text": "USER2",
     "start": 7.1,
@@ -71,7 +71,7 @@
     ]
    },
    {
-    "line": 3,
+    "line": 4,
     "who": "whole group",
     "text": "ALL OF US CRYING",
     "start": 12.1,
@@ -81,6 +81,24 @@
     "status": "shortened",
     "note": "The group shot ends at 17.4 s, so this caption ends there too.",
     "choices": []
+   },
+   {
+    "line": 5,
+    "who": "",
+    "text": "Credit: clip from the group chat",
+    "start": 17.5,
+    "end": 18.4,
+    "box": null,
+    "place": "bottom",
+    "status": "ask",
+    "note": "Show the credit as a caption?",
+    "choices": []
+   }
+  ],
+  "skipped": [
+   {
+    "line": 1,
+    "why": "description"
    }
   ]
  },
@@ -100,7 +118,7 @@
   "ok": true,
   "captions": [
    {
-    "line": 1,
+    "line": 2,
     "who": "brown shirt, watching",
     "text": "US WATCHING IN HORROR",
     "start": 0.8,
@@ -117,7 +135,7 @@
     "choices": []
    },
    {
-    "line": 2,
+    "line": 3,
     "who": "green shirt, dancing",
     "text": "USER2",
     "start": 7.1,
@@ -134,7 +152,7 @@
     "choices": []
    },
    {
-    "line": 3,
+    "line": 4,
     "who": "whole group",
     "text": "ALL OF US CRYING",
     "start": 12.1,
@@ -144,6 +162,16 @@
     "status": "shortened",
     "note": "The group shot ends at 17.4 s, so this caption ends there too.",
     "choices": []
+   }
+  ],
+  "skipped": [
+   {
+    "line": 1,
+    "why": "description"
+   },
+   {
+    "line": 5,
+    "why": "credit"
    }
   ]
  }

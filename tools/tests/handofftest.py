@@ -419,10 +419,16 @@ def run_etch_side():
             if a['busy'] or 'couldn\'t be opened' not in a['err']: bad.append(f'{name}: the panel says {a["err"]!r}, not that Claude couldn\'t be opened')
             continue
         if not v['opened'] or not v['opened'][0].startswith('https://claude.ai/new#etch-tab='): bad.append(f'{name}: Claude wasn\'t opened with a one-time id ({v["opened"]})'); continue
-        if v['sheets'] < 1 or len(v['lines']) != 2: bad.append(f'{name}: the waiting sync has {v["sheets"]} frame sheets and {len(v["lines"])} of 2 lines')
+        if v['sheets'] < 1 or len(v['lines']) != 3: bad.append(f'{name}: the waiting sync has {v["sheets"]} frame sheets and {len(v["lines"])} of 3 lines')
         if case == 'result':
-            if a['captions'] != 2 or a['busy'] or a['err']: bad.append(f'{name}: the captions weren\'t kept ({a["captions"]} kept, error {a["err"]!r})')
+            if a['captions'] != 2 or a['busy'] or (a['err'] and 'Answer the question' not in a['err']): bad.append(f'{name}: the captions weren\'t kept ({a["captions"]} kept, error {a["err"]!r})')
             if a['handoff'] or a['waiting']: bad.append(f'{name}: the finished sync was left in storage')
+            q = v.get('asked') or {}
+            if 'Show USER2 as a caption?' not in (q.get('card') or ''): bad.append(f'{name}: the question didn\'t show on its card ({q.get("card")!r})')
+            if '3 (description)' not in (q.get('skipped') or ''): bad.append(f'{name}: the line used as context isn\'t listed ({q.get("skipped")!r})')
+            if 'Answer the question' not in (q.get('renderErr') or ''): bad.append(f'{name}: Render didn\'t wait for the question ({q.get("renderErr")!r})')
+            if not q.get('show') or (q.get('after') or {}).get('asks') != 0 or 'ask' in (q.get('after') or {}).get('statuses', ['ask']):
+                bad.append(f'{name}: Show it didn\'t answer the question ({q.get("after")})')
         if case == 'close':
             if a['busy'] or 'closed' not in a['err']: bad.append(f'{name}: the sync didn\'t end with a sentence saying the tab was closed ({a["err"]!r})')
             if a['handoff'] or a['waiting']: bad.append(f'{name}: the sync was left waiting in storage')

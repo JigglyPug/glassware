@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Etch
 // @namespace    jigglypug
-// @version      1.1.1
-// @description  Meme captions synced to who's in the clip. Write who's who in plain words, and Etch times each caption and renders a video sized for Discord. Syncs through your Claude account, or your own API key.
+// @version      1.2.0
+// @description  Meme captions synced to who's in the clip. Say what the captions are in your own words, and Etch times each one and renders a video sized for Discord. Syncs through your Claude account, or your own API key.
 // @match        *://discord.com/*
 // @match        *://*.discord.com/*
 // @match        *://www.reddit.com/*
@@ -247,7 +247,7 @@
         ]
     };
     const ICON_SRC = 'data:image/webp;base64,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'; // app icon (assets/icons), embedded by tools/panel_icons.py
-    const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '1.1.1';
+    const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '1.2.0';
     const HOST = location.hostname;
 
     /* ───────────────────────── storage ───────────────────────── */
@@ -301,7 +301,7 @@
     const SIZES = { s: .055, m: .07, l: .09 };
     const LIMITS = { '20': 20e6, '50': 50e6, '500': 500e6 };
     const KEEP_DAYS = 7, MAX_SECONDS = 180, SHEET = { cols: 4, rows: 4, w: 320 };
-    const STATUS = ['ok', 'ambiguous', 'not_found', 'shortened', 'unsure'];
+    const STATUS = ['ok', 'ambiguous', 'not_found', 'shortened', 'unsure', 'ask'];
     const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
     const even = v => Math.max(2, Math.round(v / 2) * 2);
     const clock = t => { t = Math.max(0, +t || 0); const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); };
@@ -339,7 +339,7 @@
         const lines = typeof o.lines === 'string' ? o.lines.slice(0, 4000) : '';
         const n = parseLines(lines).length;
         const caps = Array.isArray(o.captions) ? o.captions.slice(0, 40).map(c => cleanCaption(c, n, dur)).filter(Boolean) : [];
-        return { v: 1, name: o.name.slice(0, 200), size: +o.size, duration: dur, width: +o.width || 0, height: +o.height || 0, fps: +o.fps || 30,
+        return { v: 1, name: o.name.slice(0, 200), size: +o.size, duration: dur, width: +o.width || 0, height: +o.height || 0, fps: +o.fps || 30, skipped: cleanSkipped(o.skipped, n),
             bars: Array.isArray(o.bars) && o.bars.length === 2 ? o.bars.map(v => clamp(+v || 0, 0, .3)) : [0, 0],
             lines, captions: caps, phase: ['new', 'synced', 'done'].includes(o.phase) ? o.phase : 'new', savedAt: +o.savedAt || Date.now() };
     }
@@ -347,12 +347,16 @@
     const readDraft = () => { const d = get('draft', ''); return typeof d === 'string' ? d.slice(0, 4000) : ''; };
     const syncsToday = () => { const d = get('syncs', null); return d && d.day === today() && Number.isInteger(d.n) ? d.n : 0; };
 
-    // "who to look for: the caption". A line without a colon is a caption placed where it fits best.
+    // The message, numbered line by line as written. Claude works out which lines are captions and which are context.
     function parseLines(text) {
-        return String(text || '').split('\n').map(l => l.trim()).filter(Boolean).slice(0, 20).map(l => {
-            const m = /^(.*?[^\s:]):(?!\/\/)\s*(\S.*)$/.exec(l);   // the first colon that isn't part of a link
-            return m ? { who: m[1].trim(), text: m[2].trim() } : { who: '', text: l };
-        });
+        return String(text || '').split('\n').map(l => l.trim()).filter(Boolean).slice(0, 60).map(l => ({ text: l.slice(0, 400) }));
+    }
+    // lines Claude used as context only (a description, a header, a credit, a link): line number and a word or two on why
+    function cleanSkipped(list, n) {
+        if (!Array.isArray(list)) return [];
+        const seen = new Set();
+        return list.slice(0, 60).map(s => s && Number.isInteger(s.line) && s.line >= 1 && s.line <= n && !seen.has(s.line) && seen.add(s.line)
+            ? { line: s.line, why: String(s.why ?? '').replace(/\s+/g, ' ').trim().slice(0, 30) } : null).filter(Boolean).sort((x, y) => x.line - y.line);
     }
 
     // What the panel and the button show. The clip itself (WORK.file) only ever lives in memory.
@@ -400,9 +404,10 @@
 
     // Frames for the contact sheets, a fast low-res pass for cuts and black bars, and loud moments in the
     // voice range of the sound (where lines of dialogue are).
-    async function analyze(job) {
+    async function analyze(job, win) {
         const { input, vt } = await probe(WORK.file);
-        const n = frameCount(job.duration), times = Array.from({ length: n }, (_, i) => +(job.duration * (i + .5) / n).toFixed(2));
+        const [w0, w1] = win || [0, job.duration], n = win ? SHEET.cols * SHEET.rows : frameCount(job.duration);
+        const times = Array.from({ length: n }, (_, i) => +(w0 + (w1 - w0) * (i + .5) / n).toFixed(2));
         const th = even(SHEET.w * job.height / job.width), per = SHEET.cols * SHEET.rows, sheets = [];
         const sink = new (MB().CanvasSink)(vt, { width: SHEET.w, height: th, fit: 'fill' });
         let i = 0, sheet = null, g = null;
@@ -464,15 +469,18 @@
     /* asking the model */
     const SYSTEM = [
         `You time meme captions to a video clip.`,
-        `You get contact sheets of the clip's frames, each frame labelled with its time in seconds (top-left, yellow), read left to right and top to bottom. You also get the scene cuts, loud moments of speech, and numbered caption lines. A line is "who or what to look for: the caption". A line with no description is a caption you place where it fits the clip best.`,
-        `For each line, find when that person, thing or moment is on screen and recognizable, matching by what they look like, wear, do or where they are. Never identify real people by their face or name a person who isn't named in the line.`,
-        `If a line mentions a link, a show, a song, a quote or a release, look it up with your tools when that helps you write or place the caption, and say in the note what you used.`,
-        `Timing: a caption starts when its subject first becomes recognizable and ends before the next caption's subject arrives or the shot changes to something else. At least 1.2 seconds on screen when the footage allows. Captions shouldn't overlap unless two subjects are on screen at once.`,
-        `For each caption give "box": the subject's area as [x, y, width, height] in fractions of the full frame (0 to 1), from the frame where the caption starts, so the text can sit beside them instead of on their face. Give "place": "top" or "bottom", whichever side of the frame has more empty space near the subject. Keep text off faces.`,
-        `"status": "ok"; "ambiguous" when more than one person fits (pick the likeliest, and list each candidate in "choices" with its box, the time you saw it and a short label like "left" or "red cap"); "not_found" when nothing fits (put your closest guess in "note" with its time, and still give your best start and end); "shortened" when the shot is shorter than the caption needs; "unsure" for anything else you'd want checked. "note": one short plain sentence for the person, empty when status is ok. Write notes without "I" ("Two people in green. The one on the left was used.").`,
-        `Keep each caption's text exactly as written unless the line asks you to fill something in.`,
+        `You get contact sheets of the clip's frames, each frame labelled with its time in seconds (top-left, yellow), read left to right and top to bottom. You also get the scene cuts, loud moments of speech, and the person's message, numbered line by line.`,
+        `The message is written the way a person would explain it to a friend. Some lines are captions to put on screen. Others are context: a description of the clip or who is in it, headers like "Original caption:", what the clip parodies, a song credit, a link. Work out which is which yourself. Only caption text goes on screen. Context lines go in "skipped" with a word or two on what they were ("description", "header", "credit", "link", "original lyric").`,
+        `When the message gives original text and replacements (lyrics, subtitles, "original" and "changed" captions), show only the replacements, each timed to when its original is sung, said or shown, in order. Leave the originals in "skipped".`,
+        `Use descriptions to find who or what each caption belongs to, matching by what they look like, wear, do or where they are. Never identify real people by their face or name a person who isn't named in the message. A caption with no subject goes where it fits the clip best.`,
+        `If the message mentions a link, a show, a song, a quote or a release, look it up with your tools when that helps you time or place the captions (the lyrics' timing, say), and mention what you used in the first caption's note.`,
+        `Timing: a caption starts when its subject or its line becomes recognizable and ends before the next caption starts or the shot changes to something else. At least 1.2 seconds on screen when the footage allows. Captions shouldn't overlap unless two subjects are on screen at once.`,
+        `For each caption give "box": the subject's area as [x, y, width, height] in fractions of the full frame (0 to 1), from the frame where the caption starts, so the text can sit beside them instead of on their face (null when it has no subject). Give "place": "top" or "bottom", whichever side of the frame has more empty space near the subject. Keep text off faces.`,
+        `Keep each caption's words and spelling exactly as written, extra letters and all. Only drop leftovers of copying and pasting: a trailing backslash, markdown link brackets, stray quote marks.`,
+        `"line" is the number of the message line the caption's text came from.`,
+        `"status": "ok"; "ambiguous" when more than one person fits (pick the likeliest, and list each candidate in "choices" with its box, the time you saw it and a short label like "left" or "red cap"); "not_found" when nothing fits (put your closest guess in "note" with its time, and still give your best start and end); "shortened" when the shot is shorter than the caption needs; "ask" only when the message really doesn't say whether a line is meant to be on screen: time it as a caption anyway and put a short question in "note" ("Show the song credit as a caption?"). Decide yourself whenever the message makes it clear, and don't flag anything you're sure of. "note": one short plain sentence for the person, empty when status is ok. Write notes without "I".`,
         `Reply with JSON only and nothing else, shaped like this:`,
-        JSON.stringify({ captions: [{ line: 1, who: 'brown shirt, watching', text: '...', start: .8, end: 7, box: [.1, .2, .3, .7], place: 'top', status: 'ok', note: '', choices: [] }] }),
+        JSON.stringify({ captions: [{ line: 3, who: 'top hat, dancing', text: '...', start: .8, end: 2.4, box: [.1, .2, .3, .7], place: 'top', status: 'ok', note: '', choices: [] }], skipped: [{ line: 1, why: 'description' }] }),
     ].join('\n');
 
     function jpeg(canvas) { return canvas.toDataURL('image/jpeg', .72).split(',')[1]; }
@@ -482,10 +490,10 @@
         return `Clip: ${job.duration.toFixed(1)} s, ${job.width}×${job.height}, ${Math.round(job.fps)} fps.${bars}
 Scene cuts at: ${data.cuts.length ? data.cuts.join(', ') + ' s' : 'none found'}.
 Loud speech at: ${data.beats.length ? data.beats.join(', ') + ' s' : 'none found'}.
-Caption lines:
-${lines.map((l, i) => `${i + 1}. ${l.who ? l.who + ': ' : ''}${l.text}`).join('\n')}${only ? `\nOnly answer for line ${only}; the others are done.` : ''}`;
+The person's message, line by line:
+${lines.map((l, i) => `${i + 1}. ${l.text}`).join('\n')}${only ? `\nOnly answer for line ${only}; the others are done.` : ''}`;
     }
-    const wantsLookup = lines => S.settings.lookup && lines.some(l => /https?:\/\/|\b(quote|show|song|movie|film|series|episode|release|lyric)/i.test(l.who + ' ' + l.text));
+    const wantsLookup = lines => S.settings.lookup && lines.some(l => /https?:\/\/|\b(quote|show|song|movie|film|series|episode|release|lyric|parody|video)/i.test(l.text));
     function buildRequest(job, data, lines, only) {
         const content = [];
         data.sheets.forEach((s, i) => {
@@ -530,17 +538,17 @@ ${lines.map((l, i) => `${i + 1}. ${l.who ? l.who + ': ' : ''}${l.text}`).join('\
         const tries = [...String(text).matchAll(/```(?:json)?\s*([\s\S]*?)```/g)].map(m => m[1]);
         const a = text.indexOf('{'), b = text.lastIndexOf('}');
         if (a >= 0 && b > a) tries.push(text.slice(a, b + 1));
-        for (const s of tries) { try { const o = JSON.parse(s); if (o && Array.isArray(o.captions)) return o.captions; } catch {} }
+        for (const s of tries) { try { const o = JSON.parse(s); if (o && Array.isArray(o.captions)) return { captions: o.captions, skipped: Array.isArray(o.skipped) ? o.skipped : [] }; } catch {} }
         return null;
     }
     function readAnswer(j) {
-        const caps = captionsIn(j.content.filter(b => b && b.type === 'text' && typeof b.text === 'string').map(b => b.text).join(''));
-        if (!caps) throw new Error(j.stop_reason === 'max_tokens' ? 'The answer was cut off. Try fewer lines at once.' : 'The answer came back broken. Try again.');
-        return caps;
+        const ans = captionsIn(j.content.filter(b => b && b.type === 'text' && typeof b.text === 'string').map(b => b.text).join(''));
+        if (!ans) throw new Error(j.stop_reason === 'max_tokens' ? 'The answer was cut off. Try fewer lines at once.' : 'The answer came back broken. Try again.');
+        return ans;
     }
     function readCaptions(raw, n, dur) {
         const caps = (Array.isArray(raw) ? raw.slice(0, 40) : []).map(c => cleanCaption(c, n, dur)).filter(Boolean);
-        if (!caps.length) throw new Error('No captions came back. Check that each line says who to look for, then the caption.');
+        if (!caps.length) throw new Error('No captions came back. Say which words go on screen, and who or what they go with.');
         return caps.sort((x, y) => x.start - y.start);
     }
 
@@ -548,27 +556,32 @@ ${lines.map((l, i) => `${i + 1}. ${l.who ? l.who + ': ' : ''}${l.text}`).join('\
         const job = WORK.job, key = readKey(), lines = parseLines(job && job.lines);
         WORK.err = ''; WORK.ask = null;
         if (!job || !WORK.file) { WORK.err = 'Pick a clip first.'; return ui.render(); }
-        if (!lines.length) { WORK.err = 'Write at least one line: who to look for, a colon, then the caption.'; return ui.render(); }
+        if (!lines.length) { WORK.err = 'Write what the captions should say first, and who or what each one goes with.'; return ui.render(); }
         const limit = +S.settings.daily, used = syncsToday();
         if (limit && used >= limit) { WORK.err = `That's ${used} syncs today, your limit. It resets at midnight UTC.`; return ui.render(); }
         const tokens = estimate(job, job.lines);
         if (key && tokens > +S.settings.warn * 1000 && !(WORK.ask && WORK.ask.ok)) { WORK.ask = { tokens, only }; return ui.render(); }
         WORK.busy = 'sync'; WORK.stop = false; WORK.progress = 0; WORK.stage = 'Looking through the clip'; ui.render(); DOCK.state('working', 'Looking through the clip.');
         try {
-            const data = await analyze(job);
+            // one line again: a single sheet of frames around that caption, not the whole clip
+            const had = only && job.captions.find(c => c.line === only && c.status !== 'not_found');
+            const data = await analyze(job, had ? [Math.max(0, had.start - 1), Math.min(job.duration, had.end + 1)] : null);
             WORK.stage = key ? 'Matching your lines to the clip' : 'Claude is matching your lines in a background tab'; WORK.progress = .9; ui.render();
             DOCK.state('working', key ? 'Matching your lines to the clip.' : 'Claude is matching your lines in a background tab.');
-            const raw = key ? readAnswer(await post(buildRequest(job, data, lines, only), key)) : await viaTab(job, data, lines, only);
+            const ans = key ? readAnswer(await post(buildRequest(job, data, lines, only), key)) : await viaTab(job, data, lines, only);
             set('syncs', { day: today(), n: syncsToday() + 1 });
-            took(job, readCaptions(raw, lines.length, job.duration), only);
+            took(job, readCaptions(ans.captions, lines.length, job.duration), only, cleanSkipped(ans.skipped, lines.length));
             if (!only) ui.tab = 1;
         } catch (e) { if (e.message !== 'stopped') { WORK.err = say(e); DOCK.say('error', 'Sync stopped', WORK.err, [['Open', () => ui.show(0)]]); } else DOCK.state('idle'); }
         WORK.busy = ''; WORK.ask = null; ui.render();
     }
     // captions that came back: kept with the clip, and the button says how it went
-    function took(job, caps, only) {
+    function took(job, caps, only, skipped) {
         job.captions = only ? job.captions.filter(c => c.line !== only).concat(caps.filter(c => c.line === only)).sort((x, y) => x.start - y.start) : caps;
-        job.phase = 'synced'; WORK.out = null; saveJob();
+        if (!only) job.skipped = skipped || [];
+        job.phase = 'synced'; WORK.out = null; WORK.preview = {}; saveJob();
+        const asks = job.captions.filter(c => c.status === 'ask');
+        if (asks.length) return DOCK.say('warn', asks.length === 1 ? 'One question' : asks.length + ' questions', asks[0].note || 'Should one line be a caption?', [['Captions', () => ui.show(1)]]);
         const bad = job.captions.filter(c => c.status !== 'ok');
         if (!bad.length) DOCK.say('done', 'Synced', `${job.captions.length} ${job.captions.length === 1 ? 'caption' : 'captions'} timed. Render when you're ready.`, [['Captions', () => ui.show(1)], ['Render', () => render()]]);
         else DOCK.say(bad.some(c => c.status === 'not_found') ? 'error' : 'warn', bad.some(c => c.status === 'not_found') ? 'Not found' : 'Check this', bad[0].note || 'One caption needs a look.', [['Captions', () => ui.show(1)]]);
@@ -592,7 +605,8 @@ ${lines.map((l, i) => `${i + 1}. ${l.who ? l.who + ': ' : ''}${l.text}`).join('\
     function cleanResult(v) {
         if (!isObj(v) || !isId(v.job)) return null;
         return { job: v.job, ok: v.ok === true, signin: v.signin === true, limit: v.limit === true,
-            error: typeof v.error === 'string' ? v.error.replace(/\s+/g, ' ').trim().slice(0, 300) : '', captions: Array.isArray(v.captions) ? v.captions.slice(0, 40) : [] };
+            error: typeof v.error === 'string' ? v.error.replace(/\s+/g, ' ').trim().slice(0, 300) : '', captions: Array.isArray(v.captions) ? v.captions.slice(0, 40) : [],
+            skipped: Array.isArray(v.skipped) ? v.skipped.slice(0, 60) : [] };
     }
     function cleanWaiting(v) {
         if (!isObj(v) || !isId(v.id) || typeof v.ts !== 'number' || !(Date.now() - v.ts < HAND.WAIT) || typeof v.name !== 'string' || typeof v.size !== 'number') return null;
@@ -632,7 +646,7 @@ ${lines.map((l, i) => `${i + 1}. ${l.who ? l.who + ': ' : ''}${l.text}`).join('\
         if (p && p.id === r.job) {
             if (r.signin) { p.started = Date.now(); WORK.stage = 'Sign in to Claude in the tab Etch opened, and the sync carries on'; ui.tick(true); DOCK.state('warn'); DOCK.say('warn', 'Sign in to Claude', 'Sign in to Claude in the tab Etch opened, and the sync carries on from there.', [['Open', () => ui.show(0)]]); return; }
             del('result');
-            if (r.ok) p.end('', r.captions);
+            if (r.ok) p.end('', { captions: r.captions, skipped: r.skipped });
             else p.end(r.limit ? 'Claude\'s usage limit was reached: ' + (r.error || 'try again later.') : r.error || 'Claude didn\'t send captions back. The chat is in your recent chats.');
             return;
         }
@@ -640,7 +654,7 @@ ${lines.map((l, i) => `${i + 1}. ${l.who ? l.who + ': ' : ''}${l.text}`).join('\
         if (!w || w.id !== r.job || r.signin || WORK.busy) return;
         del('result'); del('waiting');
         if (!r.ok || !job || job.name !== w.name || job.size !== w.size) return;
-        try { set('syncs', { day: today(), n: syncsToday() + 1 }); took(job, readCaptions(r.captions, parseLines(job.lines).length, job.duration), w.only); ui.render(); } catch (e) { log('late captions skipped', e.message); }
+        try { const n = parseLines(job.lines).length; set('syncs', { day: today(), n: syncsToday() + 1 }); took(job, readCaptions(r.captions, n, job.duration), w.only, cleanSkipped(r.skipped, n)); ui.render(); } catch (e) { log('late captions skipped', e.message); }
     }
 
     // On claude.ai: the tab Etch opened takes the sync, sends it and brings the captions back. Any other claude.ai tab is left alone.
@@ -743,8 +757,8 @@ ${lines.map((l, i) => `${i + 1}. ${l.who ? l.who + ': ' : ''}${l.text}`).join('\
                 if (!send) { const lim = this.limit(); return lim ? fail(lim, { limit: true }) : fail('Claude\'s send button never came on. The message is ready in this tab, so press Enter to send it.'); }
                 await sleep(800); (this.sendButton() || send).click();
                 this.note('working', 'Etch', 'Matching your lines to the clip. The captions go back to Etch on their own.');
-                const caps = await this.answer();
-                report({ ok: true, captions: caps });
+                const ans = await this.answer();
+                report({ ok: true, captions: ans.captions.slice(0, 40), skipped: ans.skipped.slice(0, 60) });
                 this.note('done', 'Sent to Etch', 'The captions are back in Etch. This chat stays in your recents, and you can close this tab.');
             } catch (e) { fail(String(e && e.message || 'Something went wrong.').slice(0, 300), e && e.limit ? { limit: true } : undefined); }
         },
@@ -762,9 +776,9 @@ ${lines.map((l, i) => `${i + 1}. ${l.who ? l.who + ': ' : ''}${l.text}`).join('\
                 if (s === sig) same++; else { sig = s; same = 0; }
                 // only the answer's text, never its thinking (which can hold drafts)
                 const text = Array.isArray(last.content) ? last.content.filter(b => b && b.type === 'text' && typeof b.text === 'string').map(b => b.text).join('\n') : typeof last.text === 'string' ? last.text : '';
-                const caps = captionsIn(text);
-                if (caps && same >= 1) return caps;
-                if (!caps && same >= 10) throw new Error('Claude answered without captions. Its answer is in this chat.');
+                const ans = captionsIn(text);
+                if (ans && same >= 1) return ans;
+                if (!ans && same >= 10) throw new Error('Claude answered without captions. Its answer is in this chat.');
             }
             throw new Error('Claude didn\'t answer within 12 minutes. The chat is in your recents.');
         },
@@ -785,20 +799,28 @@ ${lines.map((l, i) => `${i + 1}. ${l.who ? l.who + ': ' : ''}${l.text}`).join('\
     }
     function drawCaptions(g, W, H, t, job, style) {
         const top = job.bars[0] * H, bot = H - job.bars[1] * H, pic = bot - top;
-        const px = Math.round(pic * (SIZES[style.size] || SIZES.m)), lh = px * 1.08, pad = px * .35, used = { top: top + pad, bottom: bot - pad };
+        const px = Math.round(pic * (SIZES[style.size] || SIZES.m)), lh = px * 1.08, pad = px * .35, used = { top: top + pad, bottom: bot - pad }, placed = [];
         g.save(); g.font = `${px}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; g.miterLimit = 2;
         for (const c of job.captions) {
-            if (t < c.start || t > c.end || !c.text) continue;
+            if (t < c.start || t > c.end || !c.text || c.status === 'ask') continue;   // a question isn't on screen until it's answered
             const fade = Math.min(1, (t - c.start) / .12, (c.end - t) / .12);
-            const lines = wrap(g, c.text, W * .9), bh = lines.length * lh;
+            const lines = wrap(g, c.text, W * .9), bh = lines.length * lh, wid = Math.max(...lines.map(l => g.measureText(l).width));
             let cx = W / 2, y0;
             if (c.box) {
-                const [bx, by, bw, bhh] = c.box, wid = Math.max(...lines.map(l => g.measureText(l).width));
+                const [bx, by, bw, bhh] = c.box;
                 cx = clamp((bx + bw / 2) * W, wid / 2 + W * .03, W - wid / 2 - W * .03);
                 y0 = c.place === 'top' ? Math.max(used.top, by * H - pad - bh) : Math.min(used.bottom - bh, (by + bhh) * H + pad);
-                y0 = clamp(y0, top + pad * .5, bot - bh - pad * .5);
-            } else if (c.place === 'top') { y0 = used.top; used.top += bh + pad * .5; }
-            else { y0 = used.bottom - bh; used.bottom -= bh + pad * .5; }
+            } else if (c.place === 'top') y0 = used.top;
+            else y0 = used.bottom - bh;
+            // two captions on screen at once never draw over each other: the later one moves away from the earlier
+            for (let k = 0; k < 8; k++) {
+                const hit = placed.find(r => Math.abs(r.cx - cx) < (r.w + wid) / 2 && y0 < r.y + r.h + pad * .4 && y0 + bh > r.y - pad * .4);
+                if (!hit) break;
+                y0 = c.place === 'top' ? hit.y + hit.h + pad * .4 : hit.y - bh - pad * .4;
+            }
+            y0 = clamp(y0, top + pad * .5, bot - bh - pad * .5);
+            placed.push({ cx, w: wid, y: y0, h: bh });
+            if (!c.box) { if (c.place === 'top') used.top = Math.max(used.top, y0 + bh + pad * .5); else used.bottom = Math.min(used.bottom, y0 - pad * .5); }
             g.globalAlpha = clamp(fade, 0, 1);
             lines.forEach((l, i) => {
                 const y = y0 + (i + 1) * lh - lh * .16;
@@ -814,6 +836,8 @@ ${lines.map((l, i) => `${i + 1}. ${l.who ? l.who + ': ' : ''}${l.text}`).join('\
         const job = WORK.job, M = MB();
         WORK.err = '';
         if (!job || !job.captions.length) { WORK.err = 'Sync the captions first.'; return ui.render(); }
+        const asks = job.captions.filter(c => c.status === 'ask').length;
+        if (asks) { WORK.err = asks === 1 ? 'Answer the question on the Captions tab first.' : `Answer the ${asks} questions on the Captions tab first.`; ui.show(1); return; }
         if (!WORK.file) { WORK.err = `Pick ${job.name} again to render it. Clips aren't kept between visits.`; ui.show(0); return; }
         if (!M) { WORK.err = 'The video tools did not load. Update Tampermonkey, then reinstall Etch.'; return ui.render(); }
         WORK.busy = 'render'; WORK.stop = false; WORK.progress = 0; WORK.stage = 'Rendering'; WORK.out = null; ui.render(); DOCK.state('working', 'Rendering.');
@@ -881,11 +905,17 @@ ${lines.map((l, i) => `${i + 1}. ${l.who ? l.who + ': ' : ''}${l.text}`).join('\
             for await (const wc of sink.canvasesAtTimestamps([t])) {
                 const cv = document.createElement('canvas'); cv.width = w; cv.height = hgt; const g = cv.getContext('2d');
                 if (wc) g.drawImage(wc.canvas, 0, 0, w, hgt);
-                drawCaptions(g, w, hgt, t, job, { color: COLORS[S.settings.color] || '#fff', size: S.settings.size });
+                drawCaptions(g, w, hgt, t, { bars: job.bars, captions: [Object.assign({}, c, { status: 'ok' })] }, { color: COLORS[S.settings.color] || '#fff', size: S.settings.size });   // only this card's caption
                 WORK.preview[i] = cv.toDataURL('image/jpeg', .8);
             }
         } catch (e) { log('preview failed', e.message); }
         ui.render();
+    }
+    function answer(i, show) {
+        const job = WORK.job, c = job && job.captions[i]; if (!c) return;
+        if (show) { c.status = 'ok'; c.note = ''; }
+        else { job.captions.splice(i, 1); job.skipped = cleanSkipped((job.skipped || []).concat({ line: c.line, why: 'skipped by you' }), 60); WORK.preview = {}; }
+        WORK.out = null; saveJob(); ui.render();
     }
     function pickChoice(i, k) {
         const c = WORK.job && WORK.job.captions[i], ch = c && c.choices[k];
@@ -1041,7 +1071,7 @@ ${lines.map((l, i) => `${i + 1}. ${l.who ? l.who + ': ' : ''}${l.text}`).join('\
         clearTimeout(draftT);
         draftT = setTimeout(() => { if (WORK.job) { WORK.job.lines = text.slice(0, 4000); saveJob(); } else set('draft', text.slice(0, 4000)); ui.tick(true); }, 400);
     }
-    const LABEL = { ok: 'Synced', ambiguous: 'Matches', not_found: 'Not found', shortened: 'Shortened', unsure: 'Check' };
+    const LABEL = { ok: 'Synced', ambiguous: 'Matches', not_found: 'Not found', shortened: 'Shortened', unsure: 'Check', ask: 'Question' };
     const KEYED = ['model', 'warn'];   // only used when a sync goes to the API
     const PAGES = {
         create() {
@@ -1056,12 +1086,15 @@ ${lines.map((l, i) => `${i + 1}. ${l.who ? l.who + ': ' : ''}${l.text}`).join('\
                     h('div', { class: 'tx' }, h('div', { class: 't nm1', text: j ? 'Pick ' + j.name + ' again' : 'Drop a clip here' }),
                         h('div', { class: 'd', text: j && j.captions.length ? `Its captions from ${ago(j.savedAt)} are kept. Clips aren't, so pick the same file to finish it.` : 'MP4, MOV, WebM or MKV, up to 3 minutes' })),
                     h('button', { class: 'btn', text: 'Pick a clip', onclick: pick, disabled: !!WORK.busy }));
-            const ta = h('textarea', { class: 'who', 'aria-label': 'Who\'s who', spellcheck: 'false', placeholder: 'Girl in the brown shirt, watching: US WATCHING IN HORROR\nGirl in green, dancing: USER2\nWide shot of everyone: ALL OF US CRYING', oninput: e => draft(e.target.value) });
+            const ta = h('textarea', { class: 'who', 'aria-label': 'Who\'s who', spellcheck: 'false', placeholder: 'The girl in the brown shirt watching says US WATCHING IN HORROR\nThe girl dancing in green is USER2\nWhen it cuts to everyone: ALL OF US CRYING', oninput: e => draft(e.target.value) });
             ta.value = j ? j.lines : readDraft();
+            // the box grows with what's written (up to 320px, then it scrolls), so a whole message shows at once
+            const fit = () => { ta.style.height = 'auto'; ta.style.height = Math.min(320, Math.max(96, ta.scrollHeight + 2)) + 'px'; };
+            ta.addEventListener('input', fit); requestAnimationFrame(fit);
             return [
                 h('div', { class: 'sec' }, h('div', { class: 'label', text: 'Clip' }), clip, input),
                 h('div', { class: 'sec' }, h('div', { class: 'label', text: 'Who\'s who' }), ta,
-                    h('div', { class: 'hint', text: 'One line each: who or what to look for, a colon, then the caption. Paste a link or name a show, song or quote, and Etch looks it up for the caption.' })),
+                    h('div', { class: 'hint', text: 'Explain it the way you would to a friend: what each caption says and who or when it goes with. Add the song, show or a link if it helps. Only the captions end up on the video.' })),
             ];
         },
         // the sync controls close the Create tab, after Text and Export
@@ -1097,17 +1130,18 @@ ${lines.map((l, i) => `${i + 1}. ${l.who ? l.who + ': ' : ''}${l.text}`).join('\
             const j = WORK.job;
             if (!j || !j.captions.length) return [h('div', { class: 'sec' }, h('div', { class: 'label', text: 'Timeline' }),
                 h('div', { class: 'empty', text: j ? 'Nothing synced yet. Write who\'s who on the Create tab, then sync.' : 'No captions yet. Pick a clip on the Create tab and sync it.' }))];
-            const lines = parseLines(j.lines);
             const tl = h('div', { class: 'tl', role: 'img', 'aria-label': `${j.captions.length} captions across ${clock(j.duration)}` },
                 j.captions.map(c => h('i', { class: 'k-' + c.status, style: `left:${c.start / j.duration * 100}%;width:${Math.max(1, (c.end - c.start) / j.duration * 100)}%` })));
             const cards = j.captions.map((c, i) => {
-                const line = lines[c.line - 1], who = c.who || (line && line.who) || 'Placed where it fits';
+                const who = c.who || 'Placed where it fits';
                 const fix = c.status === 'not_found' || c.status === 'unsure' || c.status === 'shortened';
                 return h('div', { class: 'cap k-' + c.status },
                     h('div', { class: 'row1' }, h('span', { class: 'ro', text: `${clock(c.start)} to ${clock(c.end)}` }),
                         h('span', { class: 'st k-' + c.status, text: c.status === 'ambiguous' ? (c.choices.length || 2) + ' matches' : LABEL[c.status] })),
                     h('div', { class: 't', text: c.text }), h('div', { class: 'd', text: who }),
                     c.note ? h('div', { class: 'note', text: c.note }) : null,
+                    c.status === 'ask' ? h('div', { class: 'acts' }, h('button', { class: 'btn', text: 'Skip it', onclick: () => answer(i, false) }),
+                        h('button', { class: 'btn go', text: 'Show it', onclick: () => answer(i, true) })) : null,
                     c.status === 'ambiguous' && c.choices.length ? h('div', { class: 'acts' }, c.choices.map((ch, k) => h('button', { class: 'btn', text: (ch.label || 'Choice ' + (k + 1)) + ' · ' + clock(ch.time), onclick: () => pickChoice(i, k) }))) : null,
                     WORK.preview[i] ? h('img', { class: 'prev', src: WORK.preview[i], alt: 'Frame at ' + clock(c.start) + ' with the caption' }) : null,
                     h('div', { class: 'acts' },
@@ -1120,7 +1154,9 @@ ${lines.map((l, i) => `${i + 1}. ${l.who ? l.who + ': ' : ''}${l.text}`).join('\
                 !WORK.file ? h('div', { class: 'hint', text: `Pick ${j.name} on the Create tab to preview or render.` }) : null,
                 WORK.err ? h('div', { class: 'err', role: 'alert', text: WORK.err }) : null);
             return [h('div', { class: 'sec' }, h('div', { class: 'label', text: 'Timeline · ' + clock(j.duration) }), tl,
-                h('div', { class: 'axis' }, h('span', { text: '0:00.0' }), h('span', { text: clock(j.duration) })), cards), foot];
+                h('div', { class: 'axis' }, h('span', { text: '0:00.0' }), h('span', { text: clock(j.duration) })),
+                j.skipped && j.skipped.length ? h('div', { class: 'hint skipped', text: (j.skipped.length === 1 ? 'Line ' : 'Lines ') + 'used as context only: '
+                    + j.skipped.map(s => s.line + (s.why ? ` (${s.why})` : '')).join(', ') + '.' }) : null, cards), foot];
         },
         key() {
             const has = !!readKey();
@@ -1356,7 +1392,7 @@ button{cursor:pointer}
 .btn:focus-visible,.who:focus-visible,.key:focus-visible{outline:2px solid var(--a);outline-offset:2px}
 .acts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:10px}
 .acts .btn{height:34px;padding:0 8px;overflow:hidden;text-overflow:ellipsis}
-.who{display:block;width:100%;min-height:96px;resize:vertical;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--text);font-family:inherit;font-size:12.5px;line-height:1.5;white-space:pre-wrap}
+.who{display:block;width:100%;min-height:96px;resize:none;overflow-y:auto;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--text);font-family:inherit;font-size:12.5px;line-height:1.5;white-space:pre-wrap}
 .who::placeholder,.key::placeholder{color:var(--sub);opacity:1}
 .hint{font-size:11.5px;color:var(--sub);margin-top:6px}
 .chips{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
@@ -1371,10 +1407,12 @@ button{cursor:pointer}
 .tl i{position:absolute;top:4px;bottom:4px;border-radius:4px;background:var(--a)}
 .tl i.k-ambiguous,.tl i.k-shortened,.tl i.k-unsure{background:#f0b232}
 .tl i.k-not_found{background:#f23f43}
+.tl i.k-ask{background:transparent;border:1.5px dashed var(--a)}
 .axis{display:flex;justify-content:space-between;margin-top:4px;font:10.5px var(--mono);color:var(--sub)}
 .cap{margin-top:10px;padding:11px 12px;border-radius:12px;background:var(--field);border:1px solid var(--line)}
 .cap.k-ambiguous,.cap.k-shortened,.cap.k-unsure{border-color:rgba(240,178,50,.55)}
 .cap.k-not_found{border-color:rgba(242,63,67,.55)}
+.cap.k-ask{border-color:rgba(var(--a-rgb),.55)}
 .row1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
 .row1 .ro{margin:0}
 .st{font:600 9.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:4px 7px;border-radius:6px;background:rgba(var(--a-rgb),.16);color:var(--ink);white-space:nowrap}
