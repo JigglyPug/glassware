@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Etch
 // @namespace    jigglypug
-// @version      1.0.2
-// @description  Meme captions synced to who's in the clip. Write who's who in plain words, and Etch times each caption and renders a video sized for Discord. Uses your own Claude API key.
+// @version      1.1.0
+// @description  Meme captions synced to who's in the clip. Write who's who in plain words, and Etch times each caption and renders a video sized for Discord. Syncs through your Claude account, or your own API key.
 // @match        *://discord.com/*
 // @match        *://*.discord.com/*
 // @match        *://www.reddit.com/*
@@ -14,10 +14,13 @@
 // @match        *://teams.microsoft.com/*
 // @match        *://teams.live.com/*
 // @match        *://chat.google.com/*
+// @match        https://claude.ai/*
 // @grant        GM_getValue
 // @grant        GM_setValue
+// @grant        GM_deleteValue
 // @grant        GM_addValueChangeListener
 // @grant        GM_registerMenuCommand
+// @grant        GM_openInTab
 // @grant        GM_xmlhttpRequest
 // @connect      api.anthropic.com
 // @require      https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/lib/mediabunny-1.66.5.min.js#sha256=36c271a0888166ea2109668d0ae83eadf1494a84bd7cd30aa06d415054e0b71f
@@ -244,7 +247,7 @@
         ]
     };
     const ICON_SRC = 'data:image/webp;base64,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'; // app icon (assets/icons), embedded by tools/panel_icons.py
-    const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '1.0.2';
+    const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '1.1.0';
     const HOST = location.hostname;
 
     /* ───────────────────────── storage ───────────────────────── */
@@ -252,6 +255,7 @@
     const clone = o => JSON.parse(JSON.stringify(o));
     const get = (k, d) => { try { const v = GM_getValue(k); return v === undefined ? clone(d) : v; } catch { return clone(d); } };
     const set = (k, v) => { try { GM_setValue(k, v); } catch {} };
+    const del = k => { try { GM_deleteValue(k); } catch {} };
 
     const ROWS = APP.sections.flatMap(s => s.rows);
     const DEFAULTS = Object.assign({ enabled: true, log: false, appearance: 'auto' }, Object.fromEntries(ROWS.map(r => [r.key, r.default])));
@@ -472,19 +476,24 @@
     ].join('\n');
 
     function jpeg(canvas) { return canvas.toDataURL('image/jpeg', .72).split(',')[1]; }
+    // the clip's facts and the numbered lines, the same for the API and for a Claude tab
+    function clipText(job, data, lines, only) {
+        const bars = job.bars[0] + job.bars[1] > .02 ? `\nThe picture has black bars: ${Math.round(job.bars[0] * 100)}% of the height at the top and ${Math.round(job.bars[1] * 100)}% at the bottom.` : '';
+        return `Clip: ${job.duration.toFixed(1)} s, ${job.width}×${job.height}, ${Math.round(job.fps)} fps.${bars}
+Scene cuts at: ${data.cuts.length ? data.cuts.join(', ') + ' s' : 'none found'}.
+Loud speech at: ${data.beats.length ? data.beats.join(', ') + ' s' : 'none found'}.
+Caption lines:
+${lines.map((l, i) => `${i + 1}. ${l.who ? l.who + ': ' : ''}${l.text}`).join('\n')}${only ? `\nOnly answer for line ${only}; the others are done.` : ''}`;
+    }
+    const wantsLookup = lines => S.settings.lookup && lines.some(l => /https?:\/\/|\b(quote|show|song|movie|film|series|episode|release|lyric)/i.test(l.who + ' ' + l.text));
     function buildRequest(job, data, lines, only) {
         const content = [];
         data.sheets.forEach((s, i) => {
             content.push({ type: 'text', text: `Sheet ${i + 1}: frames from ${s.from.toFixed(1)}s to ${s.to.toFixed(1)}s.` });
             content.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: jpeg(s.canvas) } });
         });
-        const bars = job.bars[0] + job.bars[1] > .02 ? `\nThe picture has black bars: ${Math.round(job.bars[0] * 100)}% of the height at the top and ${Math.round(job.bars[1] * 100)}% at the bottom.` : '';
-        content.push({ type: 'text', text: `Clip: ${job.duration.toFixed(1)} s, ${job.width}×${job.height}, ${Math.round(job.fps)} fps.${bars}
-Scene cuts at: ${data.cuts.length ? data.cuts.join(', ') + ' s' : 'none found'}.
-Loud speech at: ${data.beats.length ? data.beats.join(', ') + ' s' : 'none found'}.
-Caption lines:
-${lines.map((l, i) => `${i + 1}. ${l.who ? l.who + ': ' : ''}${l.text}`).join('\n')}${only ? `\nOnly answer for line ${only}; the others are done.` : ''}` });
-        const tools = S.settings.lookup && lines.some(l => /https?:\/\/|\b(quote|show|song|movie|film|series|episode|release|lyric)/i.test(l.who + ' ' + l.text))
+        content.push({ type: 'text', text: clipText(job, data, lines, only) });
+        const tools = wantsLookup(lines)
             ? [{ type: 'web_search_20260318', name: 'web_search', max_uses: 3, allowed_callers: ['direct'] }, { type: 'web_fetch_20260318', name: 'web_fetch', max_uses: 3, max_content_tokens: 12000 }] : null;
         const body = { model: MODELS[S.settings.model] || MODELS.sonnet, max_tokens: 4000, system: SYSTEM, messages: [{ role: 'user', content }] };
         if (tools) body.tools = tools;
@@ -516,12 +525,21 @@ ${lines.map((l, i) => `${i + 1}. ${l.who ? l.who + ': ' : ''}${l.text}`).join('\
             });
         });
     }
-    function readAnswer(j, n, dur) {
-        const text = j.content.filter(b => b && b.type === 'text' && typeof b.text === 'string').map(b => b.text).join('');
+    // the captions in an answer's text: the JSON object with a "captions" list (in a code block or not)
+    function captionsIn(text) {
+        const tries = [...String(text).matchAll(/```(?:json)?\s*([\s\S]*?)```/g)].map(m => m[1]);
         const a = text.indexOf('{'), b = text.lastIndexOf('}');
-        let o = null; try { o = JSON.parse(text.slice(a, b + 1)); } catch {}
-        if (!o || !Array.isArray(o.captions)) throw new Error(j.stop_reason === 'max_tokens' ? 'The answer was cut off. Try fewer lines at once.' : 'The answer came back broken. Try again.');
-        const caps = o.captions.map(c => cleanCaption(c, n, dur)).filter(Boolean);
+        if (a >= 0 && b > a) tries.push(text.slice(a, b + 1));
+        for (const s of tries) { try { const o = JSON.parse(s); if (o && Array.isArray(o.captions)) return o.captions; } catch {} }
+        return null;
+    }
+    function readAnswer(j) {
+        const caps = captionsIn(j.content.filter(b => b && b.type === 'text' && typeof b.text === 'string').map(b => b.text).join(''));
+        if (!caps) throw new Error(j.stop_reason === 'max_tokens' ? 'The answer was cut off. Try fewer lines at once.' : 'The answer came back broken. Try again.');
+        return caps;
+    }
+    function readCaptions(raw, n, dur) {
+        const caps = (Array.isArray(raw) ? raw.slice(0, 40) : []).map(c => cleanCaption(c, n, dur)).filter(Boolean);
         if (!caps.length) throw new Error('No captions came back. Check that each line says who to look for, then the caption.');
         return caps.sort((x, y) => x.start - y.start);
     }
@@ -530,27 +548,231 @@ ${lines.map((l, i) => `${i + 1}. ${l.who ? l.who + ': ' : ''}${l.text}`).join('\
         const job = WORK.job, key = readKey(), lines = parseLines(job && job.lines);
         WORK.err = ''; WORK.ask = null;
         if (!job || !WORK.file) { WORK.err = 'Pick a clip first.'; return ui.render(); }
-        if (!key) { WORK.err = 'Add your API key in Settings first.'; return ui.render(); }
         if (!lines.length) { WORK.err = 'Write at least one line: who to look for, a colon, then the caption.'; return ui.render(); }
         const limit = +S.settings.daily, used = syncsToday();
         if (limit && used >= limit) { WORK.err = `That's ${used} syncs today, your limit. It resets at midnight UTC.`; return ui.render(); }
         const tokens = estimate(job, job.lines);
-        if (tokens > +S.settings.warn * 1000 && !(WORK.ask && WORK.ask.ok)) { WORK.ask = { tokens, only }; return ui.render(); }
+        if (key && tokens > +S.settings.warn * 1000 && !(WORK.ask && WORK.ask.ok)) { WORK.ask = { tokens, only }; return ui.render(); }
         WORK.busy = 'sync'; WORK.stop = false; WORK.progress = 0; WORK.stage = 'Looking through the clip'; ui.render(); DOCK.state('working', 'Looking through the clip.');
         try {
             const data = await analyze(job);
-            WORK.stage = 'Matching your lines to the clip'; WORK.progress = .9; ui.render(); DOCK.state('working', 'Matching your lines to the clip.');
-            const ans = await post(buildRequest(job, data, lines, only), key);
+            WORK.stage = key ? 'Matching your lines to the clip' : 'Claude is matching your lines in a background tab'; WORK.progress = .9; ui.render();
+            DOCK.state('working', key ? 'Matching your lines to the clip.' : 'Claude is matching your lines in a background tab.');
+            const raw = key ? readAnswer(await post(buildRequest(job, data, lines, only), key)) : await viaTab(job, data, lines, only);
             set('syncs', { day: today(), n: syncsToday() + 1 });
-            const caps = readAnswer(ans, lines.length, job.duration);
-            job.captions = only ? job.captions.filter(c => c.line !== only).concat(caps.filter(c => c.line === only)).sort((x, y) => x.start - y.start) : caps;
-            job.phase = 'synced'; WORK.out = null; saveJob();
-            const bad = job.captions.filter(c => c.status !== 'ok');
-            if (!bad.length) DOCK.say('done', 'Synced', `${job.captions.length} ${job.captions.length === 1 ? 'caption' : 'captions'} timed. Render when you're ready.`, [['Captions', () => ui.show(1)], ['Render', () => render()]]);
-            else DOCK.say(bad.some(c => c.status === 'not_found') ? 'error' : 'warn', bad.some(c => c.status === 'not_found') ? 'Not found' : 'Check this', bad[0].note || 'One caption needs a look.', [['Captions', () => ui.show(1)]]);
+            took(job, readCaptions(raw, lines.length, job.duration), only);
             if (!only) ui.tab = 1;
         } catch (e) { if (e.message !== 'stopped') { WORK.err = say(e); DOCK.say('error', 'Sync stopped', WORK.err, [['Open', () => ui.show(0)]]); } else DOCK.state('idle'); }
         WORK.busy = ''; WORK.ask = null; ui.render();
+    }
+    // captions that came back: kept with the clip, and the button says how it went
+    function took(job, caps, only) {
+        job.captions = only ? job.captions.filter(c => c.line !== only).concat(caps.filter(c => c.line === only)).sort((x, y) => x.start - y.start) : caps;
+        job.phase = 'synced'; WORK.out = null; saveJob();
+        const bad = job.captions.filter(c => c.status !== 'ok');
+        if (!bad.length) DOCK.say('done', 'Synced', `${job.captions.length} ${job.captions.length === 1 ? 'caption' : 'captions'} timed. Render when you're ready.`, [['Captions', () => ui.show(1)], ['Render', () => render()]]);
+        else DOCK.say(bad.some(c => c.status === 'not_found') ? 'error' : 'warn', bad.some(c => c.status === 'not_found') ? 'Not found' : 'Check this', bad[0].note || 'One caption needs a look.', [['Captions', () => ui.show(1)]]);
+    }
+
+    /* syncing through a Claude tab, when there's no API key */
+    // Etch saves the sync (its words and frame sheets) and opens claude.ai/new in a background tab with a one-time
+    // id in the address. Only that tab takes it (it remembers the id through signing in), sends it in a new chat,
+    // reads the answer and hands the captions back. The chat stays in your recents.
+    const HAND = { TTL: 10 * 60 * 1000, WAIT: 12 * 60 * 1000, POLL: 3000, TAB: 'etch.tab' };
+    const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+    const isId = v => typeof v === 'string' && /^[\w-]{1,40}$/.test(v);
+    const newTabId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    // Everything the hand-off keeps in storage is read back through these: a value of the wrong shape is cleared or skipped.
+    function handoffOk(d) {
+        return isObj(d) && isId(d.tab) && isId(d.job) && typeof d.text === 'string' && d.text.length > 0 && d.text.length < 60000
+            && typeof d.ts === 'number' && isFinite(d.ts) && d.ts <= Date.now() + 60000
+            && Array.isArray(d.sheets) && d.sheets.length >= 1 && d.sheets.length <= 8
+            && d.sheets.every(s => typeof s === 'string' && s.length > 100 && s.length < 3e6 && /^[A-Za-z0-9+/]+=*$/.test(s));
+    }
+    function cleanResult(v) {
+        if (!isObj(v) || !isId(v.job)) return null;
+        return { job: v.job, ok: v.ok === true, signin: v.signin === true, limit: v.limit === true,
+            error: typeof v.error === 'string' ? v.error.replace(/\s+/g, ' ').trim().slice(0, 300) : '', captions: Array.isArray(v.captions) ? v.captions.slice(0, 40) : [] };
+    }
+    function cleanWaiting(v) {
+        if (!isObj(v) || !isId(v.id) || typeof v.ts !== 'number' || !(Date.now() - v.ts < HAND.WAIT) || typeof v.name !== 'string' || typeof v.size !== 'number') return null;
+        return { id: v.id, ts: v.ts, name: v.name, size: v.size, only: Number.isInteger(v.only) && v.only > 0 ? v.only : 0 };
+    }
+    function viaTab(job, data, lines, only) {
+        return new Promise((resolve, reject) => {
+            const id = Date.now().toString(36), tab = newTabId(), sheets = data.sheets.map(s => jpeg(s.canvas));
+            const text = [SYSTEM, wantsLookup(lines) ? '' : 'Don\'t search the web for this one.', '',
+                `The ${sheets.length} attached ${sheets.length === 1 ? 'image is the contact sheet' : 'images are the contact sheets, in order'}:`,
+                ...data.sheets.map((s, i) => `Sheet ${i + 1}: frames from ${s.from.toFixed(1)}s to ${s.to.toFixed(1)}s.`), '', clipText(job, data, lines, only)].filter((l, i) => l || i).join('\n');
+            set('handoff', { tab, job: id, ts: Date.now(), text, sheets });
+            let t = null;
+            try { t = GM_openInTab('https://claude.ai/new#etch-tab=' + tab, { active: false, insert: true, setParent: true }); } catch { t = null; }
+            if (!t) { del('handoff'); return reject(new Error('Claude couldn\'t be opened, so nothing was sent. Try again.')); }
+            set('waiting', { id, ts: Date.now(), name: job.name, size: job.size, only: only || 0 });
+            const end = (err, caps) => {
+                const p = WORK.pending; if (!p || p.id !== id) return;
+                clearInterval(p.timer); WORK.pending = null; del('waiting');
+                const h = get('handoff', null); if (isObj(h) && h.job === id) del('handoff');
+                if (err) reject(new Error(err)); else resolve(caps);
+            };
+            WORK.pending = { id, tab: t, end, started: Date.now() };
+            WORK.pending.timer = setInterval(() => {
+                const p = WORK.pending; if (!p || p.id !== id) return;
+                if (WORK.stop) { try { t.close(); } catch {} end('stopped'); }
+                else if (Date.now() - p.started > HAND.WAIT) end('Claude didn\'t answer within 12 minutes. The chat is in your recent chats on claude.ai.');
+            }, 1000);
+            // the tab was closed before the captions came back: end now, not when the wait runs out
+            try { t.onclose = () => setTimeout(() => end('The Claude tab was closed before the captions came back. If Claude had started, the chat is in your recent chats.'), 1500); } catch {}
+        });
+    }
+    // what the Claude tab sends back (it can arrive after this page reloaded; then it's kept for the clip it was for)
+    function onResult(raw) {
+        const r = cleanResult(raw); if (!r) return;
+        const p = WORK.pending;
+        if (p && p.id === r.job) {
+            if (r.signin) { p.started = Date.now(); WORK.stage = 'Sign in to Claude in the tab Etch opened, and the sync carries on'; ui.tick(true); DOCK.state('warn'); DOCK.say('warn', 'Sign in to Claude', 'Sign in to Claude in the tab Etch opened, and the sync carries on from there.', [['Open', () => ui.show(0)]]); return; }
+            del('result');
+            if (r.ok) p.end('', r.captions);
+            else p.end(r.limit ? 'Claude\'s usage limit was reached: ' + (r.error || 'try again later.') : r.error || 'Claude didn\'t send captions back. The chat is in your recent chats.');
+            return;
+        }
+        const w = cleanWaiting(get('waiting', null)), job = WORK.job;
+        if (!w || w.id !== r.job || r.signin || WORK.busy) return;
+        del('result'); del('waiting');
+        if (!r.ok || !job || job.name !== w.name || job.size !== w.size) return;
+        try { set('syncs', { day: today(), n: syncsToday() + 1 }); took(job, readCaptions(r.captions, parseLines(job.lines).length, job.duration), w.only); ui.render(); } catch (e) { log('late captions skipped', e.message); }
+    }
+
+    // On claude.ai: the tab Etch opened takes the sync, sends it and brings the captions back. Any other claude.ai tab is left alone.
+    const CLAUDE = {
+        start() {
+            const tagged = (location.hash.match(/(?:^#|&)etch-tab=([\w-]+)/) || [])[1];
+            if (tagged) {
+                try { sessionStorage.setItem(HAND.TAB, tagged); } catch {}
+                try { history.replaceState(history.state, '', location.pathname + location.search); } catch {}
+            }
+            let mine = tagged || null;
+            try { mine = mine || sessionStorage.getItem(HAND.TAB); } catch {}
+            if (!mine) return;
+            const data = get('handoff', null);
+            if (data === null || data === undefined) return;
+            const report = (job, r) => set('result', Object.assign({ job, ts: Date.now() }, r));
+            if (!handoffOk(data)) {
+                del('handoff'); try { sessionStorage.removeItem(HAND.TAB); } catch {}
+                const msg = 'Etch couldn\'t read the sync it saved for this tab, so nothing was sent. Go back and press Sync again.';
+                if (isObj(data) && isId(data.job) && data.tab === mine) report(data.job, { ok: false, error: msg });
+                return this.note('error', 'Nothing sent', msg);
+            }
+            if (data.tab !== mine || Date.now() - data.ts > HAND.TTL) return;
+            if (/^\/(login|logout|signin|sign-in|signup|sign-up|auth)(\/|$)/i.test(location.pathname)) {
+                if (!data.told) { set('handoff', Object.assign({}, data, { ts: Date.now(), told: true })); report(data.job, { signin: true }); }
+                return;
+            }
+            if (!location.pathname.startsWith('/new')) return;   // some other page: leave it waiting
+            del('handoff'); try { sessionStorage.removeItem(HAND.TAB); } catch {}   // one use only, so a refresh doesn't send it again
+            this.run(data, r => report(data.job, r));
+        },
+        note(kind, title, body) { DOCK.free = true; DOCK.say(kind, title, body); },
+        composer: () => document.querySelector('div.ProseMirror[contenteditable="true"]') || document.querySelector('[contenteditable="true"][role="textbox"]') || document.querySelector('fieldset [contenteditable="true"]'),
+        sendButton() {
+            const b = document.querySelector('button[aria-label="Send message"]') || document.querySelector('button[aria-label*="Send" i]:not([aria-label*="feedback" i])');
+            return b && !b.disabled ? b : null;
+        },
+        signedOut() { return !this.composer() && [...document.querySelectorAll('a,button')].some(e => /^(log ?in|sign ?in|continue with (google|email|apple))/i.test((e.textContent || '').trim())); },
+        // Claude's "out of messages" notice, read only around the chat box (and alerts), so text in the chat can't trigger it
+        limit() {
+            const box = this.composer(), areas = [...document.querySelectorAll('[role="alert"],[role="status"]')].filter(a => !a.closest('etch-alert'));
+            const near = box && (box.closest('fieldset') || box.closest('form'));
+            if (near && near.parentElement) areas.push(near.parentElement.parentElement || near.parentElement);
+            const texts = areas.map(a => a.innerText || '');
+            if (!box && document.body) texts.push((document.body.innerText || '').slice(-1500));
+            for (const tx of texts) for (const line of tx.split('\n'))
+                if (/out of (free )?messages|usage limit|reached (your|the) (message |usage )?limit|message limit/i.test(line) && !/approach|remaining|left this/i.test(line)) return line.trim().slice(0, 160);
+            return '';
+        },
+        // the frame sheets go in the way a person adds them: the upload button's file input, then a paste, then a drop
+        async attach(box, files) {
+            const area = () => { const n = box.closest('fieldset') || box.closest('form'); return (n && n.parentElement) || document.body; };
+            const count = () => area().querySelectorAll('*').length, before = count();
+            const took = () => waitFor(() => count() > before, 6000, 250);   // a preview showed up
+            const dt = () => { const d = new DataTransfer(); files.forEach(f => d.items.add(f)); return d; };
+            const input = [...document.querySelectorAll('input[type="file"]')].find(i => !i.disabled && (!i.accept || /image|\*/.test(i.accept)));
+            if (input) { try { input.files = dt().files; input.dispatchEvent(new Event('change', { bubbles: true })); } catch {} if (await took()) return true; }
+            try { box.focus(); box.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt(), bubbles: true, cancelable: true })); } catch {}
+            if (await took()) return true;
+            try { const d = dt(), at = box.closest('fieldset') || box; for (const ty of ['dragenter', 'dragover', 'drop']) at.dispatchEvent(new DragEvent(ty, { dataTransfer: d, bubbles: true, cancelable: true })); } catch {}
+            return !!(await took());
+        },
+        type(el, text) {
+            el.focus();
+            try {
+                const d = new DataTransfer(); d.setData('text/plain', text);
+                const ev = new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true });
+                if (ev.clipboardData) { el.dispatchEvent(ev); if (ev.defaultPrevented) return true; }
+            } catch {}
+            try { return document.execCommand('insertText', false, text); } catch { return false; }
+        },
+        async json(url) {
+            const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 15000);
+            try { const r = await fetch(url, { credentials: 'include', headers: { Accept: 'application/json' }, signal: ac.signal }); return r.ok ? await r.json() : null; }
+            catch { return null; } finally { clearTimeout(tm); }
+        },
+        async org() {
+            const m = document.cookie.match(/(?:^|;\s*)lastActiveOrg=([0-9a-f-]{36})/);
+            if (m) return m[1];
+            const list = await this.json('/api/organizations');
+            const o = Array.isArray(list) ? list.find(x => x && Array.isArray(x.capabilities) && x.capabilities.includes('chat')) || list[0] : null;
+            if (!o || typeof o.uuid !== 'string' || !/^[0-9a-f-]{36}$/.test(o.uuid)) throw new Error('Etch couldn\'t find your Claude account in this tab. Press Sync again.');
+            return o.uuid;
+        },
+        async run(data, report) {
+            const fail = (msg, extra) => { this.note('error', extra && extra.limit ? 'Usage limit' : 'Sync stopped', msg); report(Object.assign({ ok: false, error: msg }, extra)); };
+            try {
+                const box = await waitFor(() => this.composer(), 20000, 250);
+                if (!box) {
+                    if (this.signedOut()) { set('handoff', Object.assign({}, data, { ts: Date.now(), told: true })); try { sessionStorage.setItem(HAND.TAB, data.tab); } catch {} return report({ signin: true }); }
+                    const lim = this.limit(); return lim ? fail(lim, { limit: true }) : fail('Etch couldn\'t find Claude\'s message box. Press Sync again.');
+                }
+                await sleep(500);   // let the page finish setting up the editor
+                const lim0 = this.limit(); if (lim0) return fail(lim0, { limit: true });
+                const files = data.sheets.map((b, i) => { const s = atob(b), u = new Uint8Array(s.length); for (let k = 0; k < s.length; k++) u[k] = s.charCodeAt(k); return new File([u], `sheet-${i + 1}.jpg`, { type: 'image/jpeg' }); });
+                if (!await this.attach(box, files)) return fail('Claude didn\'t take the frame sheets. Press Sync again, or add an API key in Etch\'s Settings.');
+                if (!this.type(box, data.text)) return fail('Etch couldn\'t write into Claude\'s message box. Press Sync again.');
+                await sleep(1000);
+                const send = await waitFor(() => this.sendButton(), 90000, 400);   // stays off until the sheets finish uploading
+                if (!send) { const lim = this.limit(); return lim ? fail(lim, { limit: true }) : fail('Claude\'s send button never came on. The message is ready in this tab, so press Enter to send it.'); }
+                await sleep(800); (this.sendButton() || send).click();
+                this.note('working', 'Etch', 'Matching your lines to the clip. The captions go back to Etch on their own.');
+                const caps = await this.answer();
+                report({ ok: true, captions: caps });
+                this.note('done', 'Sent to Etch', 'The captions are back in Etch. This chat stays in your recents, and you can close this tab.');
+            } catch (e) { fail(String(e && e.message || 'Something went wrong.').slice(0, 300), e && e.limit ? { limit: true } : undefined); }
+        },
+        // waits for Claude's finished answer in the new chat and finds the captions in it
+        async answer() {
+            const conv = await waitFor(() => (location.pathname.match(/^\/chat\/([0-9a-f-]{36})/) || [])[1], 90000, 500);
+            if (!conv) throw new Error('The chat never started. Press Sync again.');
+            const url = '/api/organizations/' + await this.org() + '/chat_conversations/' + conv + '?tree=True&rendering_mode=messages&render_all_tools=true';
+            let sig = '', same = 0;
+            for (let i = HAND.WAIT / HAND.POLL; i > 0; i--) {
+                await sleep(HAND.POLL);
+                const j = await this.json(url), msgs = j && Array.isArray(j.chat_messages) ? j.chat_messages.filter(m => m && m.sender === 'assistant') : [];
+                if (!msgs.length) { const lim = this.limit(); if (lim) throw Object.assign(new Error(lim), { limit: true }); continue; }
+                const last = msgs[msgs.length - 1], s = JSON.stringify(last);
+                if (s === sig) same++; else { sig = s; same = 0; }
+                // only the answer's text, never its thinking (which can hold drafts)
+                const text = Array.isArray(last.content) ? last.content.filter(b => b && b.type === 'text' && typeof b.text === 'string').map(b => b.text).join('\n') : typeof last.text === 'string' ? last.text : '';
+                const caps = captionsIn(text);
+                if (caps && same >= 1) return caps;
+                if (!caps && same >= 10) throw new Error('Claude answered without captions. Its answer is in this chat.');
+            }
+            throw new Error('Claude didn\'t answer within 12 minutes. The chat is in your recents.');
+        },
+    };
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    async function waitFor(fn, timeout = 10000, step = 200) {
+        for (let i = Math.ceil(timeout / step); i >= 0; i--) { let v = null; try { v = fn(); } catch {} if (v) return v; if (i) await sleep(step); }
+        return null;
     }
     const say = e => String(e && e.message || e || 'Something went wrong.').slice(0, 220);
 
@@ -756,7 +978,7 @@ ${lines.map((l, i) => `${i + 1}. ${l.who ? l.who + ': ' : ''}${l.text}`).join('\
         progress(p) { const i = this.root && this.root.querySelector('.bar i'); if (i) i.style.width = Math.round(p * 100) + '%'; },
         say(kind, title, body, actions) {
             if (kind !== 'working') this.state(kind);
-            if (!this.btn) { if (kind !== 'working' && !ui.host) ui.show(kind === 'done' ? 1 : ui.tab); return; }
+            if (!this.btn && !this.free) { if (kind !== 'working' && !ui.host) ui.show(kind === 'done' ? 1 : ui.tab); return; }
             clearTimeout(this.hideT); this.hide();
             this.host = document.createElement('etch-alert');
             this.root = this.host.attachShadow({ mode: 'closed' });
@@ -773,7 +995,7 @@ ${lines.map((l, i) => `${i + 1}. ${l.who ? l.who + ': ' : ''}${l.text}`).join('\
   box-shadow:0 0 0 .5px ${tone}66,0 24px 56px -18px ${dark ? 'rgba(0,0,0,.6)' : 'rgba(0,0,0,.34)'},inset 0 1px 0 ${dark ? 'rgba(255,255,255,.1)' : '#fff'};
   transform-origin:92% 0;animation:drip .6s cubic-bezier(.3,1.4,.5,1) both}
 .t.up{transform-origin:92% 100%;animation-name:rise}
-.blob{position:absolute;width:150px;height:150px;right:-50px;top:-70px;border-radius:50%;background:${tone};opacity:.22;filter:blur(22px);animation:float 5s ease-in-out infinite;pointer-events:none}
+.blob{position:absolute;inset:0;background:radial-gradient(110px 110px at calc(100% - 25px) 5px,${tone},transparent 70%) no-repeat;opacity:.3;animation:float 5s ease-in-out infinite;pointer-events:none}
 .hd{position:relative;display:flex;align-items:center;gap:8px}
 .dot{width:9px;height:9px;border-radius:50%;background:${tone};box-shadow:0 0 8px ${tone}}
 .ti{flex:1;font:600 10.5px/1 "SF Mono",ui-monospace,"Cascadia Code",Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:${ink}}
@@ -786,12 +1008,12 @@ ${lines.map((l, i) => `${i + 1}. ${l.who ? l.who + ': ' : ''}${l.text}`).join('\
 .ac button.go{background:${tone};color:${kind === 'warn' ? '#1d1d1f' : '#fff'};font-weight:600}
 @keyframes drip{0%{opacity:0;transform:translateY(-28px) scale(.2);border-radius:50%}40%{opacity:1;transform:translateY(-8px) scale(.5);border-radius:40%}100%{transform:none}}
 @keyframes rise{0%{opacity:0;transform:translateY(28px) scale(.2);border-radius:50%}40%{opacity:1;transform:translateY(8px) scale(.5);border-radius:40%}100%{transform:none}}
-@keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(-12px,9px)}}` }));
+@keyframes float{0%,100%{background-position:0 0}50%{background-position:-12px 9px}}` }));
             const card = h('div', { class: 't', role: kind === 'error' || kind === 'warn' ? 'alert' : 'status' },
                 h('div', { class: 'blob' }),
                 h('div', { class: 'hd' }, h('span', { class: 'dot' }), h('span', { class: 'ti', text: title }), h('button', { class: 'cl', 'aria-label': 'Dismiss', onclick: () => this.hide() }, icon(['M6 6l12 12', 'M18 6 6 18'], 12, 2.2))),
                 h('div', { class: 'bd', text: body }),
-                kind === 'working' ? h('div', { class: 'bar' }, h('i')) : null,
+                kind === 'working' && !this.free ? h('div', { class: 'bar' }, h('i')) : null,
                 actions && actions.length ? h('div', { class: 'ac' }, actions.map(([label, fn], i) => h('button', { class: i === actions.length - 1 ? 'go' : null, text: label, onclick: () => { this.hide(); fn(); } }))) : null);
             for (const t of ['click', 'mousedown', 'pointerdown', 'keydown', 'wheel']) this.host.addEventListener(t, e => e.stopPropagation());
             card.addEventListener('mouseenter', () => clearTimeout(this.hideT));
@@ -799,7 +1021,9 @@ ${lines.map((l, i) => `${i + 1}. ${l.who ? l.who + ': ' : ''}${l.text}`).join('\
             if (kind === 'done') this.hideT = setTimeout(() => this.hide(), 12000);
         },
         place() {
-            const card = this.root && this.root.querySelector('.t'), b = this.btn; if (!card || !b) return;
+            const card = this.root && this.root.querySelector('.t'), b = this.btn; if (!card) return;
+            // on claude.ai there's no button: the alert sits in the bottom-right corner
+            if (!b) { if (this.free) { card.classList.add('up'); card.style.right = '20px'; card.style.bottom = '20px'; card.style.top = 'auto'; } return; }
             const r = b.getBoundingClientRect(), up = b.classList.contains('float');
             card.classList.toggle('up', up);
             card.style.right = Math.max(8, Math.round(innerWidth - r.right - 4)) + 'px';
@@ -818,6 +1042,7 @@ ${lines.map((l, i) => `${i + 1}. ${l.who ? l.who + ': ' : ''}${l.text}`).join('\
         draftT = setTimeout(() => { if (WORK.job) { WORK.job.lines = text.slice(0, 4000); saveJob(); } else set('draft', text.slice(0, 4000)); ui.tick(true); }, 400);
     }
     const LABEL = { ok: 'Synced', ambiguous: 'Matches', not_found: 'Not found', shortened: 'Shortened', unsure: 'Check' };
+    const KEYED = ['model', 'warn'];   // only used when a sync goes to the API
     const PAGES = {
         create() {
             const j = WORK.job, f = WORK.file;
@@ -903,19 +1128,21 @@ ${lines.map((l, i) => `${i + 1}. ${l.who ? l.who + ': ' : ''}${l.text}`).join('\
             const saveKey = () => {
                 const v = field.value.trim();
                 if (!/^sk-ant-[\w-]{20,200}$/.test(v)) { WORK.keyMsg = 'That doesn\'t look like an API key. It starts with sk-ant-.'; return ui.render(); }
-                set('apikey', v); WORK.keyMsg = 'Saved.'; ui.render();
+                checkKey(v, ok => { if (ok) set('apikey', v); });   // kept only once the API says it works
             };
             return h('div', { class: 'sec' }, h('div', { class: 'label', text: 'API key' }),
-                h('div', { class: 'row' }, h('div', { class: 'tx' }, h('div', { class: 't', text: has ? 'Key saved' : 'No key yet' }),
-                    h('div', { class: 'd', text: 'Kept in Tampermonkey on this device and sent only to api.anthropic.com. Make one at platform.claude.com.' }))),
+                h('div', { class: 'row' }, h('div', { class: 'tx' }, h('div', { class: 't', text: has ? 'Syncs use your API key' : 'Syncs use a Claude tab' }),
+                    h('div', { class: 'd', text: has
+                        ? 'Kept in Tampermonkey on this device and sent only to api.anthropic.com. Forget it to sync through a Claude tab again.'
+                        : 'Sync opens Claude in a background tab and uses your Claude account. An API key syncs here instead, billed to your API account. Make one at platform.claude.com.' }))),
                 h('div', { class: 'keyrow' }, field, h('button', { class: 'btn', text: 'Save', onclick: saveKey }), h('button', { class: 'btn', text: 'Test', disabled: !has, onclick: () => testKey() })),
                 WORK.keyMsg ? h('div', { class: 'hint', role: 'status', text: WORK.keyMsg }) : null);
         },
         data() {
             const ask = WORK.confirm;
             return h('div', { class: 'sec' }, h('div', { class: 'label', text: 'Your data' }),
-                h('div', { class: 'd', text: 'Your API key and your last clip\'s captions stay in Tampermonkey on this device. Clips are never saved. A sync sends still frames and your lines to the API.' }),
-                ask ? h('div', { class: 'ask' }, h('div', { class: 'd', text: ask === 'key' ? 'Forget your API key? Syncing stops until you add it again.' : 'Clear your last clip\'s captions? They can\'t be brought back.' }),
+                h('div', { class: 'd', text: 'Your API key and your last clip\'s captions stay in Tampermonkey on this device. Clips are never saved. A sync sends still frames and your lines to Claude, in a chat of yours or through your key.' }),
+                ask ? h('div', { class: 'ask' }, h('div', { class: 'd', text: ask === 'key' ? 'Forget your API key? Syncs go through a Claude tab until you add one again.' : 'Clear your last clip\'s captions? They can\'t be brought back.' }),
                     h('div', { class: 'acts' }, h('button', { class: 'btn', text: 'Keep', onclick: () => { WORK.confirm = null; ui.render(); } }),
                         h('button', { class: 'btn bad', text: ask === 'key' ? 'Forget key' : 'Clear captions', onclick: () => {
                             if (ask === 'key') set('apikey', ''); else { WORK.job = null; WORK.out = null; WORK.preview = {}; saveJob(); set('draft', ''); }
@@ -925,15 +1152,18 @@ ${lines.map((l, i) => `${i + 1}. ${l.who ? l.who + ': ' : ''}${l.text}`).join('\
                         h('button', { class: 'btn', disabled: !WORK.job, onclick: () => { WORK.confirm = 'job'; ui.render(); } }, icon(['M4 7h16', 'M9 7V4.5h6V7', 'M6.5 7l1 12.5h9l1-12.5'], 13), ' Clear captions')));
         },
     };
-    function testKey() {
-        const key = readKey(); if (!key) return;
+    // asks the API whether a key works; Save keeps a key only after this says yes
+    function checkKey(key, then) {
         WORK.keyMsg = 'Checking…'; ui.render();
-        const done = m => { WORK.keyMsg = m; ui.render(); };
-        if (typeof GM_xmlhttpRequest !== 'function') return done('Etch can\'t reach the API from here. Update Tampermonkey and try again.');
+        const done = (m, ok) => { WORK.keyMsg = m; if (then) then(ok); ui.render(); };
+        const kept = then ? ' Saved.' : '', no = then ? ' It wasn\'t saved.' : '';
+        if (typeof GM_xmlhttpRequest !== 'function') return done('Etch can\'t reach the API from here. Update Tampermonkey and try again.' + no, false);
         GM_xmlhttpRequest({ method: 'GET', url: 'https://api.anthropic.com/v1/models?limit=1', timeout: 15000, headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-            onload: r => done(r.status === 200 ? 'The key works.' : r.status === 401 || r.status === 403 ? 'That key was turned down. Check it and save it again.' : 'The API answered with an error. Try again in a moment.'),
-            onerror: () => done('Couldn\'t reach the API. Check your connection.'), ontimeout: () => done('The API took too long to answer. Try again in a moment.') });
+            onload: r => r.status === 200 ? done('The key works.' + kept, true)
+                : done((r.status === 401 || r.status === 403 ? 'That key was turned down. Check it and try again.' : 'The API answered with an error. Try again in a moment.') + no, false),
+            onerror: () => done('Couldn\'t reach the API. Check your connection.' + no, false), ontimeout: () => done('The API took too long to answer. Try again in a moment.' + no, false) });
     }
+    function testKey() { const key = readKey(); if (key) checkKey(key); }
 
     /* ───────────────────────── features ───────────────────────── */
 
@@ -941,9 +1171,12 @@ ${lines.map((l, i) => `${i + 1}. ${l.who ? l.who + ': ' : ''}${l.text}`).join('\
     // setting changes (in this tab or any other). status() is the chip on the context line.
     const FEATURES = {
         start() {
-            if (document.body) DOCK.start(); else addEventListener('DOMContentLoaded', () => DOCK.start(), { once: true });
+            // the button first, then captions that came back while no chat page was open (their alert sits by the button)
+            const go = () => { DOCK.start(); onResult(get('result', null)); };
+            if (document.body) go(); else addEventListener('DOMContentLoaded', go, { once: true });
             // the saved clip, key and draft changed in another tab: show it, unless someone is typing here
             const typing = () => { const a = ui.root && ui.root.activeElement; return !!a && /^(TEXTAREA|INPUT)$/.test(a.tagName); };
+            GM_addValueChangeListener('result', (k, o, n) => onResult(n));
             for (const k of ['job', 'apikey', 'draft']) GM_addValueChangeListener(k, (key, o, n, remote) => {
                 if (!remote) return;
                 if (key === 'job' && !WORK.busy) { const j = readJob(); if (!j || !WORK.job || j.name !== WORK.job.name || j.size !== WORK.job.size) { WORK.out = null; WORK.preview = {}; if (WORK.file && j && (j.name !== WORK.file.name || j.size !== WORK.file.size)) WORK.file = null; } WORK.job = j; }
@@ -1234,7 +1467,11 @@ button{cursor:pointer}
                 toggle(s.enabled, () => save({ enabled: !s.enabled }), 'Turn ' + APP.name + ' on or off'))));
             for (const sec of APP.sections) {
                 if (APP.tabs.length && sec.tab !== tabName) continue;
-                out.push(h('div', { class: 'sec' }, h('div', { class: 'label', text: sec.title }), sec.rows.map(r => this.control(r))));
+                out.push(h('div', { class: 'sec' }, h('div', { class: 'label', text: sec.title }), sec.rows.map(r => {
+                    const c = this.control(r);
+                    if (c && KEYED.includes(r.key)) { c.dataset.fold = 'far'; c.hidden = !readKey(); }   // on the row itself, so the rows around it keep their spacing
+                    return c;
+                })));
             }
             if (tabName === 'Create') out.push(PAGES.actions());
             if (this.own()) {
@@ -1282,6 +1519,10 @@ button{cursor:pointer}
 
     /* ───────────────────────── start ───────────────────────── */
 
+    if (/^claude\.ai$/.test(HOST)) {   // only the hand-off runs on claude.ai: no button, panel or menu there
+        if (document.body) CLAUDE.start(); else addEventListener('DOMContentLoaded', () => CLAUDE.start(), { once: true });
+        return;
+    }
     GM_registerMenuCommand('Open Etch', () => ui.toggle());
     // settings changed in another tab
     GM_addValueChangeListener('settings', (k, o, n, remote) => { if (!remote) return; S.settings = loadSettings(); FEATURES.apply(S.settings); ui.render(); });

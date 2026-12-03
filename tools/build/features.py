@@ -6,7 +6,8 @@ F = {
  ('Links and quotes looked up', 'Paste a link or name a show, song or release, and Etch looks it up to get the caption right.'),
  ("Says what it wasn't sure about", 'When two people match or someone never shows up, the button flashes and says so. Pick the right person and only that caption syncs again.'),
  ("Sized for where it's going", 'Export at 20 MB, 50 MB or 500 MB for Discord, or at the original size. The frame rate and the sound stay as they were.'),
- ('Your key, your limits', 'Etch uses your own API key, shows the tokens a sync will use before it runs and stops at the daily limit you set.'),
+ ('Works with your Claude account', 'With no API key, Sync opens Claude in a background tab and uses your own account, free or paid. The captions come back on their own, and the chat stays in your recents.'),
+ ('An API key if you want one', 'A key syncs without a tab and is billed to your API account. Etch shows the tokens a sync will use before it runs and stops at the daily limit you set.'),
 ],
 'desktop/molten-for-discord': [
  ("Lava from what you're looking at", "The background comes from the image, video or stream in the middle of the chat, or the profile you open. With nothing on screen it takes the server's icon colors, or Discord purple."),

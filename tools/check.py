@@ -582,6 +582,22 @@ if wants('desktop/kaleidoscope' in changed):
             if l.startswith('== ') and l.endswith('clean'): print('  ✓ ' + (goods[runs.index(l)] if runs.index(l) < len(goods) else l[3:]))
             elif not l.startswith('== '): ok(False, l[3:].split(':')[0] + ': ' + l.strip() if l.startswith('== ') else 'kaleidoscope: ' + l.strip())
 
+# ------------------------------------------------------------------ etch
+# Etch syncs through a Claude tab when there's no key: tools/tests/handofftest.py --etch checks the sync only goes to the
+# tab opened for it, comes back, and ends with a sentence when the tab is blocked, closed or at the usage limit
+etch_tool = git('diff', '--quiet', 'origin/main', '--', 'tools/tests/handofftest.py', 'tools/tests/etch_handoff_drive.js', 'tools/tests/fixtures/claude-standin.js').returncode != 0
+if wants(etch_tool, 'desktop/etch' in changed):
+    head('etch')
+    goods = ["the sync goes only to the claude.ai tab opened for it, and the captions come back",
+             "a blocked or closed Claude tab, a sign-in or the usage limit each end or wait with a sentence"]
+    r = subprocess.run([sys.executable, f'{HERE}/tests/handofftest.py', '--etch'], capture_output=True, text=True)
+    lines = [l for l in r.stdout.splitlines() if l.strip()]
+    runs = [l for l in lines if l.startswith('== ')]
+    ok(len(runs) >= len(goods), f'tools/tests/handofftest.py --etch reported {len(runs)} of {len(goods)} parts: ' + ((r.stderr.strip().splitlines() or ['no output'])[-1]))
+    for l in lines:
+        if l.startswith('== ') and l.endswith('clean'): print('  ✓ ' + (goods[runs.index(l)] if runs.index(l) < len(goods) else l[3:]))
+        elif not l.startswith('== '): ok(False, 'etch hand-off: ' + l.strip())
+
 # ------------------------------------------------------------------ touch
 # tools/tests/touchtest.py: every phone sheet with real touches (taps, a scroll inside, the handle), none reaching the page
 TOUCHES = list(touchtest.PHONE)

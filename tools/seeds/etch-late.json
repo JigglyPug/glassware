@@ -1,0 +1,150 @@
+{
+ "job": {
+  "v": 1,
+  "name": "group_dance.mp4",
+  "size": 24100000,
+  "duration": 18.4,
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "bars": [
+   0,
+   0
+  ],
+  "lines": "Girl in the brown shirt, watching: US WATCHING IN HORROR\nGirl in green, dancing: USER2\nWide shot of everyone: ALL OF US CRYING",
+  "phase": "synced",
+  "savedAt": 1793660400000,
+  "captions": [
+   {
+    "line": 1,
+    "who": "brown shirt, watching",
+    "text": "US WATCHING IN HORROR",
+    "start": 0.8,
+    "end": 7.0,
+    "box": [
+     0.08,
+     0.18,
+     0.3,
+     0.75
+    ],
+    "place": "top",
+    "status": "ok",
+    "note": "",
+    "choices": []
+   },
+   {
+    "line": 2,
+    "who": "green shirt, dancing",
+    "text": "USER2",
+    "start": 7.1,
+    "end": 11.9,
+    "box": [
+     0.18,
+     0.2,
+     0.25,
+     0.7
+    ],
+    "place": "bottom",
+    "status": "ambiguous",
+    "note": "Two people in green. The one on the left was used.",
+    "choices": [
+     {
+      "box": [
+       0.18,
+       0.2,
+       0.25,
+       0.7
+      ],
+      "time": 8.2,
+      "label": "Left"
+     },
+     {
+      "box": [
+       0.6,
+       0.22,
+       0.24,
+       0.7
+      ],
+      "time": 8.2,
+      "label": "Right"
+     }
+    ]
+   },
+   {
+    "line": 3,
+    "who": "whole group",
+    "text": "ALL OF US CRYING",
+    "start": 12.1,
+    "end": 17.4,
+    "box": null,
+    "place": "bottom",
+    "status": "shortened",
+    "note": "The group shot ends at 17.4 s, so this caption ends there too.",
+    "choices": []
+   }
+  ]
+ },
+ "counts": {
+  "clips": 12
+ },
+ "waiting": {
+  "id": "late1",
+  "ts": 1793756340000,
+  "name": "group_dance.mp4",
+  "size": 24100000,
+  "only": 0
+ },
+ "result": {
+  "job": "late1",
+  "ts": 1793756395000,
+  "ok": true,
+  "captions": [
+   {
+    "line": 1,
+    "who": "brown shirt, watching",
+    "text": "US WATCHING IN HORROR",
+    "start": 0.8,
+    "end": 7.0,
+    "box": [
+     0.08,
+     0.18,
+     0.3,
+     0.75
+    ],
+    "place": "top",
+    "status": "ok",
+    "note": "",
+    "choices": []
+   },
+   {
+    "line": 2,
+    "who": "green shirt, dancing",
+    "text": "USER2",
+    "start": 7.1,
+    "end": 11.9,
+    "box": [
+     0.18,
+     0.2,
+     0.25,
+     0.7
+    ],
+    "place": "bottom",
+    "status": "ok",
+    "note": "",
+    "choices": []
+   },
+   {
+    "line": 3,
+    "who": "whole group",
+    "text": "ALL OF US CRYING",
+    "start": 12.1,
+    "end": 17.4,
+    "box": null,
+    "place": "bottom",
+    "status": "shortened",
+    "note": "The group shot ends at 17.4 s, so this caption ends there too.",
+    "choices": []
+   }
+  ]
+ }
+}

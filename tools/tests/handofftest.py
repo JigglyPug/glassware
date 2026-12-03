@@ -1,6 +1,7 @@
-"""Check that Kaleidoscope's prompt only goes to the claude.ai tab it opened.
+"""Check that Kaleidoscope's prompt only goes to the claude.ai tab it opened (and, with --etch, Etch's sync).
 
     python3 tools/tests/handofftest.py
+    python3 tools/tests/handofftest.py --etch
 
 Opens claude.ai pages (stand-ins) with a prompt waiting in Kaleidoscope's storage and checks who takes
 it: the tab opened for it (its one-time id in the address) does; a plain claude.ai/new tab you opened
@@ -31,6 +32,16 @@ And that a follow-up keeps the board in step (Follow-up opens the board's chat i
   leaves it alone; a reply to "Update board" is left to the update; edits that don't fit leave the board as it was
   and say so
 - a tab of the same chat without the follow-up's id watches nothing
+With --etch, the same for Etch's sync through a Claude tab (no API key), on a claude.ai stand-in
+(fixtures/claude-standin.js) and a Discord stand-in with a real clip (seeds/etch-clip.mp4):
+- only the tab opened for it (its one-time id) sends it: each frame sheet goes in once (through the upload button,
+  or pasted when there isn't one), the captions come back from the answer (not from Claude's thinking), and the
+  waiting sync and the id in the address are cleared; a tab Etch didn't open, one for another sync, or a sync over
+  10 minutes old sends nothing; at the usage limit nothing is sent and Etch gets Claude's own words; signed out, the
+  sync keeps waiting for the sign-in; a waiting sync of the wrong shape is cleared and nothing is sent
+- on the chat site: Sync opens claude.ai/new with a one-time id and the frame sheets and lines waiting; captions that
+  come back are kept; a closed tab or the usage limit ends the sync at once with a sentence; signed out, it keeps
+  waiting and says to sign in; a blocked tab leaves nothing waiting and says Claude couldn't be opened
 Prints "clean" or the problems.
 """
 import json, os, subprocess, sys, tempfile
@@ -300,7 +311,135 @@ def run_follow(script=JS):
         bad += [f'the same chat without the follow-up\'s id: uncaught: {e[:120]}' for e in b['errs']]
     return bad
 
+# ---------------------------------------------------------------------------------------------------------- Etch
+# Etch syncs through a Claude tab when there's no API key: it saves the sync (its words and frame sheets) and opens
+# claude.ai/new with a one-time id, and only that tab sends it and hands the captions back. The real claude.ai can't be
+# reached from here, so its page is a stand-in (fixtures/claude-standin.js), and Etch's side runs on a Discord stand-in
+# with a real clip (seeds/etch-clip.mp4).
+ETCH = f'{R}/desktop/etch/etch.user.js'
+STANDIN = f'{HERE}/tests/fixtures/claude-standin.js'
+ETCH_READ = """(async () => { const sleep = ms => new Promise(r => setTimeout(r, ms));
+  for (let i = 0; i < WAIT / 250 && !window.__gm.result; i++) await sleep(250);
+  await sleep(500);
+  return { result: window.__gm.result || null, left: 'handoff' in window.__gm, told: !!(window.__gm.handoff && window.__gm.handoff.told), url: location.href,
+    sent: window.__sent ? { files: window.__sent.files.map(f => f.name), text: window.__sent.text } : null, errs: window.__errs }; })()"""
+
+def etch_sheet():
+    import base64, io
+    from PIL import Image
+    b = io.BytesIO(); Image.new('RGB', (1280, 360), (200, 60, 120)).save(b, 'JPEG', quality=70)
+    return base64.b64encode(b.getvalue()).decode()
+
+def etch_claude(url, handoff, mode='ok', wait=40000):
+    init = tempfile.NamedTemporaryFile('w', suffix='.js', delete=False)
+    init.write(f'window.__CLAUDE_MODE = {json.dumps(mode)};\n' + open(STANDIN, encoding='utf-8').read()); init.close()
+    try: return shot(url, {} if handoff is None else {'handoff': handoff}, ETCH_READ.replace('WAIT', str(wait)), ['--init', init.name], ETCH)
+    finally: os.unlink(init.name)
+
+def run_etch_claude():
+    bad = []
+    sheet = etch_sheet()
+    good = lambda **k: dict({'tab': 'abc123', 'job': 'j1', 'ts': NOW, 'sheets': [sheet, sheet],
+                             'text': 'Caption lines:\n1. Girl in the brown shirt: US WATCHING IN HORROR\n2. Girl in green: USER2'}, **k)
+    tagged, plain = 'https://claude.ai/new#etch-tab=abc123', 'https://claude.ai/new'
+    taken = [('the tab opened for it', tagged, good(), 'ok'), ('the tab opened for it, with no upload button (images pasted)', tagged, good(), 'noinput')]
+    left = [('a claude.ai tab Etch didn\'t open', plain, good()), ('a tab opened for another sync', 'https://claude.ai/new#etch-tab=zzz999', good()),
+            ('a sync that waited over 10 minutes', tagged, good(ts=NOW - 11 * 60 * 1000))]
+    broken = [('not an object', 'garbage'), ('a list', [good()]), ('frame sheets that aren\'t images', good(sheets=['not base64!'])),
+              ('no frame sheets', good(sheets=[])), ('no job id', {k: v for k, v in good().items() if k != 'job'}),
+              ('words that aren\'t text', good(text={'a': 1})), ('a time that isn\'t a number', good(ts=str(NOW))), ('a bad tab id', good(tab={'id': 'abc123'}))]
+    from par import ptry
+    res = ptry([lambda u=u, h=h, m=m: etch_claude(u, h, m) for _, u, h, m in taken]
+               + [lambda u=u, h=h: etch_claude(u, h, 'ok', 5000) for _, u, h in left]
+               + [lambda: etch_claude(tagged, good(), 'limit', 15000), lambda: etch_claude(tagged, good(), 'signedout', 30000)]
+               + [lambda h=h: etch_claude(tagged, h, 'ok', 5000) for _, h in broken])
+    def errs(name, v): return [f'{name}: uncaught: {e[:120]}' for e in v['errs']]
+    for name, *_ in taken:
+        v = res.pop(0)
+        if isinstance(v, RuntimeError): bad.append(f'{name}: could not run: {v}'); continue
+        r = v['result'] or {}
+        if not v['sent']: bad.append(f'{name}: nothing was sent'); continue
+        if v['sent']['files'] != ['sheet-1.jpg', 'sheet-2.jpg']: bad.append(f'{name}: the frame sheets went in as {v["sent"]["files"]}, not once each')
+        if 'US WATCHING IN HORROR' not in v['sent']['text']: bad.append(f'{name}: the caption lines weren\'t in the message')
+        if r.get('ok') is not True or len(r.get('captions') or []) != 2: bad.append(f'{name}: the captions didn\'t come back ({json.dumps(r)[:160]})')
+        elif any(c.get('text') == 'DRAFT' for c in r['captions']): bad.append(f'{name}: it took the draft from Claude\'s thinking, not the answer')
+        if v['left']: bad.append(f'{name}: the sync was left waiting in storage (a refresh would send it again)')
+        if 'etch-tab' in v['url']: bad.append(f'{name}: the one-time id stayed in the address')
+        bad += errs(name, v)
+    for name, *_ in left:
+        v = res.pop(0)
+        if isinstance(v, RuntimeError): bad.append(f'{name}: could not run: {v}'); continue
+        if v['sent']: bad.append(f'{name}: it sent the sync')
+        if v['result']: bad.append(f'{name}: it answered Etch')
+        if not v['left']: bad.append(f'{name}: it took the waiting sync')
+        bad += errs(name, v)
+    lim, out = res.pop(0), res.pop(0)
+    if isinstance(lim, RuntimeError): bad.append(f'the usage limit: could not run: {lim}')
+    else:
+        r = lim['result'] or {}
+        if lim['sent']: bad.append('the usage limit: it sent anyway')
+        if not (r.get('ok') is False and r.get('limit') is True and 'out of free messages' in (r.get('error') or '')):
+            bad.append(f'the usage limit: Etch wasn\'t told, with Claude\'s own words ({json.dumps(r)[:160]})')
+        bad += errs('the usage limit', lim)
+    if isinstance(out, RuntimeError): bad.append(f'signed out: could not run: {out}')
+    else:
+        if out['sent']: bad.append('signed out: it sent something')
+        if (out['result'] or {}).get('signin') is not True: bad.append('signed out: Etch wasn\'t told to wait for a sign-in')
+        if not out['left'] or not out['told']: bad.append('signed out: the sync didn\'t stay waiting for after the sign-in')
+        bad += errs('signed out', out)
+    for name, h in broken:
+        v = res.pop(0); name = 'a waiting sync with ' + name
+        if isinstance(v, RuntimeError): bad.append(f'{name}: could not run: {v}'); continue
+        if v['sent']: bad.append(f'{name}: it sent something')
+        if v['left']: bad.append(f'{name}: it was left in storage, not cleared')
+        r = v['result']
+        if r and (r.get('ok') is not False or r.get('job') != 'j1'): bad.append(f'{name}: Etch was told something wrong ({json.dumps(r)[:160]})')
+        bad += errs(name, v)
+    return bad
+
+def etch_side(case, opentab):
+    r = subprocess.run(['node', f'{HERE}/lib/shot.js', ETCH, 'https://discord.com/channels/@me', '/dev/null', '--clock', CLOCK, '--opentab', opentab,
+                        '--drive', f'{HERE}/tests/etch_handoff_drive.js'], capture_output=True, text=True, timeout=180, env=dict(os.environ, ETCH_CASE=case))
+    line = next((l for l in r.stdout.splitlines() if l.startswith('EVAL ')), None)
+    if not line: raise RuntimeError((r.stderr or r.stdout)[-300:])
+    return json.loads(line[5:])
+
+def run_etch_side():
+    bad = []
+    cases = [('captions come back', 'result', 'watch'), ('the Claude tab closed first', 'close', 'watch'), ('signed out of Claude', 'signin', 'watch'),
+             ('Claude\'s usage limit', 'limit', 'watch'), ('the tab blocked (nothing back)', 'blocked', 'fail'), ('the tab blocked (it throws)', 'blocked', 'throw')]
+    from par import ptry
+    for (name, case, how), v in zip(cases, ptry([lambda c=c, h=h: etch_side(c, h) for _, c, h in cases])):
+        if isinstance(v, RuntimeError): bad.append(f'{name}: could not run: {v}'); continue
+        a = v['after']
+        bad += [f'{name}: uncaught: {e[:120]}' for e in v['errs']]
+        if case == 'blocked':
+            if not v['opened']: bad.append(f'{name}: nothing tried to open Claude (the test didn\'t reach Sync)')
+            if v['handoff'] or a['handoff'] or a['waiting']: bad.append(f'{name}: the sync was left waiting in storage')
+            if a['busy'] or 'couldn\'t be opened' not in a['err']: bad.append(f'{name}: the panel says {a["err"]!r}, not that Claude couldn\'t be opened')
+            continue
+        if not v['opened'] or not v['opened'][0].startswith('https://claude.ai/new#etch-tab='): bad.append(f'{name}: Claude wasn\'t opened with a one-time id ({v["opened"]})'); continue
+        if v['sheets'] < 1 or len(v['lines']) != 2: bad.append(f'{name}: the waiting sync has {v["sheets"]} frame sheets and {len(v["lines"])} of 2 lines')
+        if case == 'result':
+            if a['captions'] != 2 or a['busy'] or a['err']: bad.append(f'{name}: the captions weren\'t kept ({a["captions"]} kept, error {a["err"]!r})')
+            if a['handoff'] or a['waiting']: bad.append(f'{name}: the finished sync was left in storage')
+        if case == 'close':
+            if a['busy'] or 'closed' not in a['err']: bad.append(f'{name}: the sync didn\'t end with a sentence saying the tab was closed ({a["err"]!r})')
+            if a['handoff'] or a['waiting']: bad.append(f'{name}: the sync was left waiting in storage')
+        if case == 'signin' and (not a['busy'] or 'Sign in' not in a['stage'] or not a['handoff']):
+            bad.append(f'{name}: the sync should keep waiting and say to sign in ({a["stage"]!r})')
+        if case == 'limit':
+            if a['busy'] or 'usage limit' not in a['err'] or 'out of free messages' not in a['err']: bad.append(f'{name}: the panel says {a["err"]!r}')
+            if a['handoff'] or a['waiting']: bad.append(f'{name}: the sync was left waiting in storage')
+    return bad
+
 if __name__ == '__main__':
+    if '--etch' in sys.argv:
+        for title, fn in (('etch hand-off, the claude.ai side', run_etch_claude), ('etch hand-off, the chat site\'s side', run_etch_side)):
+            bad = fn()
+            print(f'== {title}: ' + ('clean' if not bad else f'{len(bad)} problem' + 's' * (len(bad) > 1)))
+            for b in bad: print('  ' + b)
+        sys.exit(0)
     for title, fn in (('kaleidoscope hand-off', run), ('kaleidoscope hand-off, the Claude tab blocked or closed', run_send),
                       ('kaleidoscope hand-off, damaged storage', run_malformed), ('kaleidoscope follow-up', run_follow)):
         bad = fn(*sys.argv[1:2])

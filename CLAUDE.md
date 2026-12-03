@@ -130,7 +130,11 @@ tools/seeds/, tools/kit/              demo data for screenshots and tests; the n
   prompt, the result, the job, the saved board, past times) is read back through a checker
   (`handoffOk`, `cleanBoard`, `readBoards`, `readTimes`, `cleanJob`): a value of the wrong shape is
   cleared or skipped, and a link in it is used only if it points where it should. Read new stored
-  values the same way. `tools/tests/handofftest.py` checks all of it (shot.js `--opentab`).
+  values the same way. `tools/tests/handofftest.py` checks all of it (shot.js `--opentab`). Etch hands a sync to Claude
+  the same way when there's no API key: the frame sheets and words wait in storage (`handoffOk`), only the tab opened
+  with its id sends them, the answer comes back through `cleanResult` and every caption through `cleanCaption`, and a
+  blocked or closed tab or the usage limit ends the sync with a sentence. `handofftest.py --etch` checks it on a
+  claude.ai stand-in (`tools/tests/fixtures/claude-standin.js`).
 - **Ask for as little as possible.** Every `@grant` is used. A script that has to reach any site
   (`@connect *`: Prism and Looking-Glass fetch whatever icon or manifest a site points to) sends its
   requests through `gwPublicUrl()`, one shared helper: public `http(s)` addresses only, never this

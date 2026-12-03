@@ -26,7 +26,7 @@ rejection, if the panel doesn't open or shows "undefined"/"NaN"/"[object", or if
 - Etch's Test button (Settings, with a saved API key) ends in a sentence for each failure, never "Checking…" left on screen
 - Molten for Discord's Send a test (Favorites > Reminders, with a saved webhook) ends in a sentence for each failure, never "Sending…"
 """
-import json, os, subprocess, sys
+import json, os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); R = os.path.dirname(HERE)   # HERE is the tools folder
 sys.path[:0] = [HERE] + [os.path.join(HERE, d) for d in ('lib', 'build', 'tests')]
 from screens import JOBS
@@ -81,8 +81,12 @@ def run(name, mode):
     if name == 'prism' and mode == 'hang': wait = 20000            # its own fetch gives up at 8 s, then it falls back
     args = ['node', f'{HERE}/lib/shot.js', f'{R}/{path}/{path.split("/")[1]}.user.js', url, '/dev/null', '--cmd', cmd, '--net', mode,
             '--eval', js.replace('WAIT', str(wait)), '--print'] + [a for a in extra if a in ('--mobile',)]
-    if name in ('etch', 'molten-for-discord'): args += extra[extra.index('--seed'):extra.index('--seed') + 2]   # the demo data holds the saved key (or webhook) the test button needs
+    if name == 'molten-for-discord': args += extra[extra.index('--seed'):extra.index('--seed') + 2]   # the demo data holds the saved webhook the test button needs
+    if name == 'etch':   # Etch's demo data has no key (its pages show syncing through a Claude tab), so the Test button gets a made-up one
+        seed = json.load(open(extra[extra.index('--seed') + 1], encoding='utf-8')); seed['apikey'] = 'sk-ant-api03-' + 'x' * 40
+        tmp = tempfile.NamedTemporaryFile('w', suffix='.json', delete=False); json.dump(seed, tmp); tmp.close(); args += ['--seed', tmp.name]
     r = subprocess.run(args, capture_output=True, text=True, timeout=120)
+    if name == 'etch': os.unlink(tmp.name)
     line = next((l for l in r.stdout.splitlines() if l.startswith('EVAL ')), None)
     if not line: return [f'no result: {(r.stderr or r.stdout).strip()[-200:]}']
     v = json.loads(line[5:]) or {}

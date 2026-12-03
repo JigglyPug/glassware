@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 1.1.0 · 2026-12-02
+
+- No API key needed. Without one, Sync opens Claude in a background tab and uses your Claude account, free or paid. The captions come back on their own, and the chat stays in your recents.
+- If the Claude tab is closed, blocked or hits your usage limit, the sync ends at once and says why. Signed out, it waits for you to sign in.
+- An API key is now checked before it's saved. Model and "Ask first above" only show when a key is saved.
+
 ## 1.0.2 · 2026-12-02
 
 - Etch starts again. In 1.0.1 it never loaded: no Open Etch in the Tampermonkey menu and no button.

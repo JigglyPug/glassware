@@ -15,7 +15,7 @@ selected state, flags groups that don't fill their row ("bunched group": three o
 18% or more of the row empty on one side) and grids whose last column hugs its left edge ("lopsided columns"),
 proving both on tools/tests/fixtures/rows.user.js first, and flags button text that isn't centered (the site CSS gives buttons a fixed
 height with bottom-aligned content, as Reddit does). What a script draws outside its panel (SURFACES below: Hourglass's block screen
-and late-night nudge, Looking-Glass's badge menu) gets the same checks. Every size runs in dark
+and late-night nudge, Looking-Glass's badge menu, Etch's alerts) gets the same checks. Every size runs in dark
 on a plain page and with the global CSS big sites ship ("with site CSS"), which panels outside a
 shadow root inherit, in both themes. The site CSS also colors labels, paragraphs and headings in the
 opposite theme's colors (a dark site under a light panel), and switches are checked for a centered knob. "text cut with …" is usually on purpose (long names), so check those
@@ -53,6 +53,9 @@ MFD_FLY = "(async()=>{const b=document.getElementById('mfd-lava');b.dispatchEven
 SURFACES = {
     'desktop/hourglass': [('block screen', 'https://www.youtube.com/', 'none', ['--seed', f'{HERE}/seeds/hourglass.json', '--clock', '2026-11-03T11:48:00-05:00']),
                           ('late-night nudge', 'https://www.youtube.com/', 'Open', ['--seed', f'{HERE}/seeds/hourglass.json', '--clock', '2026-11-03T23:40:00-05:00', '--eval', NUDGE])],
+    # Etch's alert by its button (captions that came back while the chat page was reloading) and in the corner of the Claude tab
+    'desktop/etch': [('alert by the button', 'https://discord.com/channels/@me', 'none', ['--seed', f'{HERE}/seeds/etch-late.json', '--wait', '1500']),
+                     ('alert in the Claude tab', 'https://claude.ai/new#etch-tab=abc123', 'none', ['--seed', f'{HERE}/seeds/etch-claude-alert.json', '--wait', '1500'])],
     'desktop/looking-glass': [('badge menu', 'https://example.com/', 'none', ['--video', '--wait', '2500', '--eval', LG_MENU])],
     # the favorites that drip out of the lava button, and the popup for reminders that came due while Discord was closed
     'desktop/molten-for-discord': [('favorites flyout', 'https://discord.com/channels/@me', 'none', ['--seed', f'{HERE}/seeds/molten-for-discord.json', '--eval', MFD_FLY]),
