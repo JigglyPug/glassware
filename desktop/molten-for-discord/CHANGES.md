@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 1.0.16 · 2026-12-02
+
+- Your reminders channel is your list. A reminder is posted there the moment you set it, quietly (no notification), with a countdown Discord keeps current, and the post is edited when you change its note or time or snooze it. Connecting the webhook posts the ones you already have.
+- When a reminder goes off, its quiet post is replaced by one at the bottom that notifies your phone. One that came due while Discord was closed is marked missed, without a notification. Done and cancelled ones are struck through as before.
+
 ## 1.0.15 · 2026-12-02
 
 - A reminder is posted to your webhook before its pop-up shows, so a pop-up that can't appear never holds the post back.

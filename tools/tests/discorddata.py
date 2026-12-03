@@ -107,7 +107,7 @@ const at = (h, mi) => { fake = new RealDate(2027, 0, 13, h, mi).getTime(); const
 const times = { afternoon: at(15, 0), evening: at(19, 45), late: at(23, 26), night: at(1, 0) };
 fake = new RealDate(2027, 0, 31, 12).getTime();
 const D = { reminders: [] }, REMIND_CAP = 100, REMIND_MAX = 366 * 864e5; let ids = 0;
-const store = { reminders() {} }, refreshAll = () => {}, cleanSaved = x => Object.assign({}, x), newId = p => p + (ids++);
+const store = { reminders() {} }, refreshAll = () => {}, cleanSaved = x => Object.assign({}, x), newId = p => p + (ids++), HOOK = { schedule() {} };
 """ + REMIND + """
 for (let i = 0; i < 100; i++) remind({ mid: 'm' + i }, fake + (i + 10) * 864e5);     // 100 reminders, 10 to 109 days away
 remind({ mid: 'soon' }, fake + 2 * 864e5);                                            // the 101st, due in 2 days
