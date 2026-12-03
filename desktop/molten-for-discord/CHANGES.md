@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 1.0.17 · 2026-12-03
+
+- Late in the evening, when Tonight isn't offered, the reminder tile you pick is the one that lights up. Before, Tomorrow lit Next week (the reminder itself was always set right).
+
 ## 1.0.16 · 2026-12-02
 
 - Your reminders channel is your list. A reminder is posted there the moment you set it, quietly (no notification), with a countdown Discord keeps current, and the post is edited when you change its note or time or snooze it. Connecting the webhook posts the ones you already have.

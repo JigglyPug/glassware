@@ -12,6 +12,7 @@ end of February, and a new reminder over the limit never pushes out one that's d
 video playing, reminders are still checked every 5 seconds, not at the video's frame rate. And the message
 menu is a form: picking a folder or a reminder time saves nothing and leaves it open; Save does what was picked
 (note, folder and reminder together; only a reminder; or nothing picked, which saves to Unsorted).
+Late in the evening, when Tonight is left out, each reminder tile still lights up as itself.
 Prints "== molten-for-discord your data: clean" or the problems.
 """
 import json, os, re, subprocess, sys, tempfile
@@ -209,6 +210,22 @@ else:
     want(mv['two'] == {'saved': False, 'rems': 1}, f'Save with only a reminder picked: {mv["two"]}')
     want(mv['three'] == {'folder': '', 'rems': 0}, f'Save with nothing picked: {mv["three"]}')
     want(mv['four'] == {'saved': True, 'rems': 0}, f'"No reminder" after a time: {mv["four"]}')
+# late in the evening Tonight is left out, and each tile still lights up as itself (Tomorrow used to light Next week)
+TILES = MENU.split('  // 1: a note')[0] + r"""  out.opened = await open('444444444444444444');
+  if (!out.opened) return out;
+  const tiles = () => __all(menu()).filter(e => e.tagName === 'BUTTON' && e.classList.contains('lp') && e.parentElement && e.parentElement.classList.contains('rp-pre') && e.textContent.trim() !== 'No reminder');
+  out.shown = tiles().map(e => e.textContent.trim()); out.lit = {};
+  for (const t of out.shown) { inMenu(t).click(); await w(200); out.lit[t] = tiles().filter(e => e.getAttribute('aria-pressed') === 'true').map(e => e.textContent.trim()); }
+  return out;
+})()
+"""
+r = subprocess.run(['node', f'{HERE}/lib/shot.js', SCRIPT, 'https://discord.com/channels/101010101010101010/111111111111111111', '/dev/null',
+                    '--seed', f'{HERE}/seeds/molten-for-discord.json', '--clock', '2026-11-03T23:26:00-05:00', '--eval', TILES, '--print'], capture_output=True, text=True)
+tv = next((json.loads(l[5:]) for l in r.stdout.splitlines() if l.startswith('EVAL ')), None)
+if not isinstance(tv, dict) or not tv.get('opened'): bad.append('the late-evening menu didn\'t open in the test page: ' + (json.dumps(tv) if tv else ((r.stderr.strip().splitlines() or ['no output'])[-1])))
+else:
+    want('Tonight' not in tv['shown'] and tv['shown'] == ['20 min', '1 hour', 'Tomorrow', 'Next week'], f'at 11:26 PM the tiles are {tv["shown"]} (Tonight should be left out)')
+    for t in tv['shown']: want(tv['lit'][t] == [t], f'at 11:26 PM, picking {t} lit {tv["lit"][t]}')
 for b in bad: print('molten-for-discord your data: ' + b)
 if not bad: print('== molten-for-discord your data: clean')
 sys.exit(1 if bad else 0)
