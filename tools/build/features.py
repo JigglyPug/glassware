@@ -13,6 +13,7 @@ F = {
 'desktop/molten-for-discord': [
  ("Lava from what you're looking at", "The background comes from the image, video or stream in the middle of the chat, or the profile you open. With nothing on screen it takes the server's icon colors, or Discord purple."),
  ('Glass over the lava', 'The server list, channels, chat and member list turn to frosted glass, with Calm, User and Crazy profiles that each keep their own look.'),
+ ('Wax on your GPU', 'Enhanced lava draws the blobs as glossy wax that merges and pinches apart, clear like glue or solid. It\'s off until you turn it on.'),
  ('Favorites on the lava button', 'Point at the lava button and your favorite channels, threads and DMs drip down from it. Reorder them, color them by server and see Recent in the panel.'),
  ('Saved messages and reminders', 'Point at a message and click its lava drop to save it to a folder of your own, or to be reminded later, with a note saying why. Reminders you missed while Discord was closed show up when it opens. Anything you remove waits in the trash for 30 days, and done reminders stay there crossed off.'),
  ('Reminders on your phone', "Paste a channel webhook once and every reminder shows up there as you set it, so the channel is your list on your phone. When one goes off while Discord is open on your computer, it's posted again with a notification. Changes are kept up to date, and done and cancelled ones get struck through. The webhook's address stays on your computer and is never shown again."),
@@ -55,6 +56,7 @@ F = {
 ],
 'desktop/molten-tools': [
  ('A lava lamp behind every video', 'A living background taken from the video or album art, with Calm, User and Crazy profiles that each keep their own look.'),
+ ('Wax on your GPU', 'Enhanced lava draws the blobs as glossy wax that merges and pinches apart, clear like glue or solid. It\'s off until you turn it on.'),
  ('Never "Still watching?" again', 'Answers "Continue watching?" and "Video paused" prompts so playback keeps going.'),
  ('Colors from the art', 'The title bar and seek bar take their color from what\'s playing.'),
  ('Your quality, every time', 'Pick a resolution once, with separate choices for high-frame-rate videos and YouTube Music, plus theater mode.'),
@@ -66,6 +68,7 @@ F = {
  ('Lava from what you\'re looking at', 'The background comes from the image or video in the middle of the screen, or the subreddit\'s banner when there isn\'t one.'),
  ('Clear-glass posts', 'Frost, blur, roundness and outline you can tune, so the lava shows through without hurting readability.'),
  ('Calm, User or Crazy', 'Three profiles, each with its own blur, brightness, color and motion.'),
+ ('Wax on your GPU', 'Enhanced lava draws the blobs as glossy wax that merges and pinches apart, clear like glue or solid. It\'s off until you turn it on.'),
  ('Sharper video, no black bars', 'The best MP4 quality, glass instead of black bars, and playing videos that take over the lava.'),
  ('Colors from the art', 'The title bar and seek bar match the post.'),
  ('Reddit, tidied up', 'Your default comment sort, replies that expand themselves, and an optional cleaner layout.'),
@@ -90,6 +93,7 @@ F = {
 'mobile/molten-for-reddit-mobile': [
  ('Gentle lava', 'Calm, Balanced or Crazy, made from the post you\'re looking at.'),
  ('Glass to taste', 'Clear, Soft or Frosted posts and top bar.'),
+ ('Wax on your GPU', 'Enhanced lava draws glossy wax over the post\'s colors, clear or solid, in a lighter version made for phones. It\'s off until you turn it on.'),
  ('Colors from the art', 'The seek bar and even the address bar follow the post, where the browser supports it.'),
  ('Pick your quality', 'Best, Auto, 1080p, 720p or 480p, with video shining through the lava.'),
  ('No "Open in app"', 'App banners and pop-ups disappear, and "Continue" gets tapped for you.'),

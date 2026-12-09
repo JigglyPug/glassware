@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2.5.0 · 2026-12-09
+
+- Enhanced lava: the blobs can be drawn as glossy wax on your GPU, merging and pinching apart like a real lava lamp. Turn it on under the blobs switch; it's off until you do.
+- Pick Clear wax, like glue that the picture shows through, or Solid.
+- Glowing rims, on unless you turn them off: a bright edge and a wet shine on each piece of wax, so overlapping wax is easy to tell apart.
+- If your browser can't draw it, the usual blobs stay.
+
 ## 2.4.13 · 2026-11-19
 
 - A new icon in the family style: the speech bubble's tail has melted into a heavy drop.

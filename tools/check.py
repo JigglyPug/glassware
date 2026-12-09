@@ -21,7 +21,8 @@ It checks, in order:
   frame      panel rules from CLAUDE.md: menu wording, on/off wording, no dropdowns, Esc closes,
              footer, Troubleshooting (when the script has logging), static vs live icon tiles; also
              run on a script freshly made by tools/new_script.py from tools/kit/example.json; the
-             shared controls match tools/frame.py in every script and aren't styled anywhere else
+             shared controls match tools/frame.py in every script and aren't styled anywhere else; the Enhanced
+             lava renderer matches tools/lava/lava.js in every script tools/lava.py lists
   theme      light and dark from CLAUDE.md: the sun/moon switch, Appearance and "Match my device",
              appearance defaults to auto and follows the device live, the glass recipe numbers, and
              a -light twin for every screenshot, selection and focus rings in the accent
@@ -164,6 +165,13 @@ head('frame'); n = 0
 r = subprocess.run([sys.executable, f'{HERE}/frame.py', '--check'], capture_output=True, text=True); n += 1
 ok(r.returncode == 0, 'shared panel frame: ' + ('; '.join(l[2:] for l in r.stdout.splitlines() if l.startswith('✗'))[:400] or r.stderr.strip()[-300:]))
 import frame as _frame
+# Enhanced lava: one renderer, tools/lava/lava.js, stamped by tools/lava.py into every script that has the marker
+r = subprocess.run([sys.executable, f'{HERE}/lava.py', '--check'], capture_output=True, text=True); n += 1
+ok(r.returncode == 0, 'Enhanced lava: ' + ('; '.join(l[2:] for l in r.stdout.splitlines() if l.startswith('✗'))[:400] or r.stderr.strip()[-300:]))
+import lava as _lava
+for p in paths:
+    has = 'glassware:lava start' in open(p, encoding='utf-8').read(); listed = f'{info(p)[0]}/{info(p)[1]}' in _lava.LAVA
+    n += 1; ok(has == listed, f"{info(p)[1]}: {'has the lava marker but is missing from' if has else 'is listed in'} LAVA in tools/lava.py" + ('' if has else ' but has no glassware:lava marker'))
 for p in paths:
     n += 1; ok(f'{info(p)[0]}/{info(p)[1]}' in _frame.FRAMES, f'{info(p)[1]}: list it in FRAMES in tools/frame.py so its shared controls are stamped')
 ok(subprocess.run(['node', '--check', _f.name], capture_output=True).returncode == 0, 'tools/kit/template.js makes a script with a syntax error (python3 tools/new_script.py tools/kit/example.json --dry)'); n += 1
@@ -629,6 +637,17 @@ if wants(touch_tool, any(p in changed for p in TOUCHES)):
 # tools/tests/sitelinks.js: every jump link on the site (Desktop, Phone, See the scripts, Watch the trailer, Trouble
 # installing?, the product pages' links back) stops with its target below the floating top bar, in a browser window,
 # a taller installed-app window and on a phone
+# ------------------------------------------------------------------ lava
+# tools/tests/lavatest.js: the Enhanced lava renderer on its own: no WebGL2, a failing shader and a lost GPU context
+# fall back quietly, nothing is drawn while the tab is hidden or after stop, and every look draws cleanly
+lava_tool = git('diff', '--quiet', 'origin/main', '--', 'tools/lava/lava.js', 'tools/tests/lavatest.js').returncode != 0
+if wants(lava_tool):
+    head('lava')
+    r = subprocess.run(['node', f'{HERE}/tests/lavatest.js'], capture_output=True, text=True)
+    line = next((l for l in r.stdout.splitlines() if l.startswith('== lava')), None)
+    if line and ': clean' in line: print('  ✓ ' + line[3:])
+    else: ok(False, 'Enhanced lava renderer: ' + (r.stdout.strip() or (r.stderr.strip().splitlines() or ['no output'])[-1])[:600])
+
 site_tool = git('diff', '--quiet', 'origin/main', '--', 'tools/tests/sitelinks.js', 'tools/build/site.py').returncode != 0
 if wants(site_tool):
     head('site links')

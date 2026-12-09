@@ -4,7 +4,7 @@
 
 <img src="images/banner.svg" alt="Molten Tools: Molten glass and quality-of-life fixes for YouTube." width="100%">
 
-[![Install](https://img.shields.io/badge/Install-v3.8.6-ff0033?style=for-the-badge)](https://raw.githubusercontent.com/JigglyPug/glassware/main/desktop/molten-tools/molten-tools.user.js) [![Website](https://img.shields.io/badge/Website-product%20page-222?style=for-the-badge)](https://jigglypug.github.io/glassware/desktop/molten-tools/)
+[![Install](https://img.shields.io/badge/Install-v3.9.0-ff0033?style=for-the-badge)](https://raw.githubusercontent.com/JigglyPug/glassware/main/desktop/molten-tools/molten-tools.user.js) [![Website](https://img.shields.io/badge/Website-product%20page-222?style=for-the-badge)](https://jigglypug.github.io/glassware/desktop/molten-tools/)
 
 ![Runs on](https://img.shields.io/badge/runs%20on-YouTube%2C%20YouTube%20Music-555?style=flat-square) ![Platform](https://img.shields.io/badge/platform-Desktop-555?style=flat-square)
 
@@ -17,6 +17,7 @@ Molten Tools gives YouTube and YouTube Music a molten-glass lava background, plu
 ## Features
 
 - **A lava lamp behind every video**: A living background taken from the video or album art, with Calm, User and Crazy profiles that each keep their own look.
+- **Wax on your GPU**: Enhanced lava draws the blobs as glossy wax that merges and pinches apart, clear like glue or solid. It's off until you turn it on.
 - **Never "Still watching?" again**: Answers "Continue watching?" and "Video paused" prompts so playback keeps going.
 - **Colors from the art**: The title bar and seek bar take their color from what's playing.
 - **Your quality, every time**: Pick a resolution once, with separate choices for high-frame-rate videos and YouTube Music, plus theater mode.
@@ -33,8 +34,8 @@ Molten Tools gives YouTube and YouTube Music a molten-glass lava background, plu
 
 ## What's new
 
+- **3.9.0** (2026-12-09): Enhanced lava: the blobs can be drawn as glossy wax on your GPU, merging and pinching apart like a real lava lamp. Turn it on under the blobs switch; it's off until you do. Pick Clear wax, like glue that the picture shows through, or Solid. Glowing rims, on unless you turn them off: a bright edge and a wet shine on each piece of wax, so overlapping wax is easy to tell apart. If your browser can't draw it, the usual blobs stay.
 - **3.8.6** (2026-11-19): A new icon in the family style: the play button softens and melts at its lower edge, in the same yellow-to-red as Molten for Discord.
 - **3.8.5** (2026-11-19): Settings descriptions say what happens when a switch is off in a sentence, and the lava's GPU settings say what lower means. The panel's tagline reads "Quality-of-life fixes for YouTube", and Tampermonkey's description says the lava button is red, as it is now.
-- **3.8.4** (2026-11-17): No dark band under the top bar on Shorts in a browser tab. YouTube puts a shade there, and Molten turned it into frosted glass instead of clearing it (it only showed in a tab, where the page is shorter than in the app window). Shades are always cleared now.
 
 [Every change](CHANGES.md)

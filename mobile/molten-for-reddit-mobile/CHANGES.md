@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 1.5.0 · 2026-12-09
+
+- Enhanced lava: the blobs can be drawn as glossy wax on your GPU, in a lighter version made for phones. Turn it on under the lava profiles; it's off until you do.
+- Pick Clear wax, like glue that the picture shows through, or Solid.
+- Glowing rims, on unless you turn them off: a bright edge and a wet shine on each piece of wax, so overlapping wax is easy to tell apart.
+- If your browser can't draw it, the usual blobs stay.
+
 ## 1.4.16 · 2026-11-20
 
 - The vote, comment and share buttons stay drawn after you scroll: when scrolling stops, and when new posts load in, the page restyles itself the way a change in the panel does, so you don't have to tap or change a setting to bring them back.

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Molten for Discord
 // @namespace    jigglypug
-// @version      1.0.17
+// @version      1.1.0
 // @description  Molten glass for Discord: a lava-lamp background made from the image, video, stream or profile you're looking at (or the server's icon), frosted glass over it, favorite channels on the lava button, saved messages and reminders with notes, your own activity at a glance, glowing mentions and keywords, art-colored title bar and seek bar, Screenshot safe and privacy blur. Click the lava button in the top bar for settings.
 // @match        https://discord.com/*
 // @grant        GM_getValue
@@ -65,7 +65,7 @@
         master: true,
     };
     const ICON_SRC = 'data:image/webp;base64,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'; // app icon (assets/icons), embedded by tools/panel_icons.py
-    const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '1.0.17';
+    const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '1.1.0';
     const HOST = location.hostname;
     const PAGE = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
     const PURPLE = [88, 101, 242];
@@ -87,7 +87,7 @@
         lavaOn: B(true), followMedia: B(true), profileLava: B(true), videoLava: B(true), clearMedia: B(true), videoFps: N(15, 1, 60), videoWidth: N(128, 32, 512),
         videoCropBars: B(true), voiceLava: B(true), voiceWhere: CH('call', ['call', 'any']), serverTint: B(true),
         frost: N(0.05, 0, 0.6), blur: N(0, 0, 30), chrome: N(0.45, 0, 1), radius: N(12, 0, 28), edges: B(true), textShadow: B(true),
-        clearVideo: B(true), cleanup: B(true),
+        clearVideo: B(true), cleanup: B(true), enhancedLava: B(false), wax: CH('clear', ['clear', 'solid']), glowRims: B(true),
         mentionGlow: B(true), mentionBlobs: B(true), mentionStrength: CH('medium', ['soft', 'medium', 'bright']), keywords: TX('', 300),
         pauseScroll: B(true), pauseUnfocused: B(true), easeCalls: B(true),
         favHover: B(true), favDrops: B(true), keepRecent: B(true), msgDrops: B(true),
@@ -361,6 +361,7 @@ html[data-mfd-on][data-mfd-viewer] [data-mfd-vbd]::before,html[data-mfd-on][data
 html[data-mfd-on] :is([data-mfd-vclr],[data-mfd-fclr]){background:transparent!important;background-color:transparent!important}
 html[data-mfd-on] div.mfd-blobs{display:block}
 html[data-mfd-noblobs] div.mfd-blobs{display:none!important}
+html[data-mfd-gl] div.mfd-blobs{display:none!important}
 html[data-mfd-still] :is(div.mfd-art,canvas.mfd-video,div.mfd-blobs){animation-play-state:paused!important}
 `);
     const lavaVars = style('');
@@ -373,6 +374,7 @@ html[data-mfd-still] :is(div.mfd-art,canvas.mfd-video,div.mfd-blobs){animation-p
         const p = P();
         lavaVars.textContent = `:root{--mfd-blur:calc(${p.bgBlur} * 100px);--mfd-bright:${p.bgBrightness};--mfd-sat:${p.bgSaturate};--mfd-scale:${p.bgScale};--mfd-steps:${Math.max(1, Math.round(p.blobSteps))}}`;
         attr('data-mfd-noblobs', !p.blobs);
+        glSync();
     }
 
     /* Random motion: its shape is rolled once (and again on Shuffle); speed and amount scale it, so moving
@@ -524,6 +526,7 @@ html[data-mfd-still] :is(div.mfd-art,canvas.mfd-video,div.mfd-blobs){animation-p
         probe.src = src.url;
     }
     function colorFrom(src) {
+        waxColor(src);
         if (vs.on) return;   // a playing video keeps the colors while it plays
         if (src.kind === 'discord') TITLE.release();
         else if (src.color) TITLE.fromColor(src.color);
@@ -682,16 +685,552 @@ html[data-mfd-still] :is(div.mfd-art,canvas.mfd-video,div.mfd-blobs){animation-p
         // the video's own colors for the title bar and seek bar, every couple of seconds (when it lets us read them)
         if (!vs.tainted && now >= vs.colorAt) {
             vs.colorAt = now + 2000;
-            try { const col = pickData(vs.bctx.getImageData(0, 0, bw, bh).data); if (col) TITLE.fromColor(col); } catch (e) { vs.tainted = true; }
+            try { const col = pickData(vs.bctx.getImageData(0, 0, bw, bh).data); if (col) { TITLE.fromColor(col); waxColor(col); } } catch (e) { vs.tainted = true; }
         }
     }
 
     /* ---------- on/off ---------- */
     const lavaActive = () => S.enabled && S.lavaOn;
+
+    /* ---------- Enhanced lava: the blobs drawn as wax on the GPU ---------- */
+    // glassware:lava start: Enhanced lava, stamped by tools/lava.py from tools/lava/lava.js; edit it there
+    // Enhanced lava: wax drawn on the GPU (WebGL2), ported from Glass Arcade's lamp. One source, tools/lava/lava.js,
+    // stamped into every lava script by tools/lava.py; edit it there. The wax replaces a script's CSS blobs and sits
+    // over its media, which stays the liquid: the canvas is see-through except where there's wax.
+    //   gwLava(o) -> { ok, el, start(), stop(), destroy() }   or { ok: false } when it can't run (no WebGL2, a shader
+    //   that won't compile): the script keeps its own blobs. Nothing is ever logged.
+    //   o.z         the canvas's z-index (the blobs' place)
+    //   o.scene(t, W, H)  the wax this frame: [{ x, y, r, layer }] in css px (layer 0 back, 4 far, 1 middle, 2 front)
+    //   o.colors()  { body: [r, g, b] } 0..255: the colour the wax takes (the rest is derived from it)
+    //   o.look()    { clear: 0..1, day: 0..1, rim: true|false }: clear liquid like glue or solid wax; daylight for light
+    //               themes; a glowing rim and wet shine on every shape (eased in and out over a few frames)
+    //   o.light     true on phones: half resolution, 30 fps, one sharp layer, no blur chain
+    //   o.lost()    the GPU dropped the context: show your own blobs until o.back() is called
+    function gwLava(o) {
+      const VS = `#version 300 es
+    in vec2 aPos; out vec2 vUv;
+    void main() { vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }`;
+      // The lava pass: the wax as metaball fields in depth layers, shaded as a glossy translucent material in a
+      // studio of softboxes. Written premultiplied over a clear background, so the page's media shows through.
+      const LAVA = `#version 300 es
+    precision highp float; precision highp int;
+    uniform vec2 uRes; uniform float uTime; uniform float uScale; uniform highp sampler2D uData;
+    uniform vec3 uHot, uBody, uDeep, uRimA, uRimB, uBg0;
+    uniform vec2 uTilt; uniform float uDay; uniform float uClear; uniform float uLayers;
+    uniform float uRim;   // 1 = a glowing rim just inside each shape's edge, and wet white highlights (so shapes read apart)
+    layout(location = 0) out vec4 outColor;
+    float hash(vec2 p) {
+    uvec2 q = uvec2(ivec2(floor(p)));
+    uint h = q.x * 1597334677u ^ q.y * 3812015801u;
+    h ^= h >> 16; h *= 0x7feb352du; h ^= h >> 15; h *= 0x846ca68bu; h ^= h >> 16;
+    return float(h & 0xffffffu) / 16777215.0;
+    }
+    float vnoise(vec2 p) {
+    vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+    }
+    const float REACH = 1.9;
+    const float KS = 2.6462;
+    vec4 F; vec4 RL; vec2 G0; vec2 G1; vec2 G2; vec2 G4; vec4 C0; vec4 C1; vec4 C2; vec4 C4;
+    // data texture (512 x 8): row 0 x, y, r, layer; row 1 x2, y2, kind, 0; row 2 colour, amount;
+    // row 3 the 16 x 32 cells (list start, count); rows 4-7 the lists, four blob indices a texel
+    void fields(vec2 p) {
+    F = vec4(0.0); RL = vec4(0.0); G0 = vec2(0.0); G1 = vec2(0.0); G2 = vec2(0.0); G4 = vec2(0.0);
+    C0 = vec4(0.0); C1 = vec4(0.0); C2 = vec4(0.0); C4 = vec4(0.0);
+    int cx = clamp(int(p.x / uRes.x * 16.0), 0, 15), cy = clamp(int(p.y / uRes.y * 32.0), 0, 31);
+    vec4 cell = texelFetch(uData, ivec2(cy * 16 + cx, 3), 0);
+    int start = int(cell.x + 0.5), count = int(cell.y + 0.5);
+    for (int j = 0; j < 8192; j++) {
+      if (j >= count) break;
+      int kk = start + j;
+      vec4 iv = texelFetch(uData, ivec2((kk >> 2) & 511, 4 + (kk >> 11)), 0);
+      int i = int(iv[kk & 3] + 0.5);
+      vec4 b = texelFetch(uData, ivec2(i, 0), 0);
+      vec4 e = texelFetch(uData, ivec2(i, 1), 0);
+      vec2 d = p - b.xy;
+      if (e.z > 1.5) { float l = length(d); d = d / max(l, 1e-4) * (l - e.x); }
+      else if (e.z > 0.5) { vec2 ab = e.xy - b.xy; float hh = clamp(dot(d, ab) / max(dot(ab, ab), 1e-4), 0.0, 1.0); d -= ab * hh; }
+      float R2 = b.z * b.z * (REACH * REACH);
+      float q = dot(d, d) / R2;
+      if (q >= 1.0) continue;
+      float k = 1.0 - q, w = k * k * k * KS;
+      vec2 gr = (-6.0 * k * k * KS / R2) * d;
+      vec4 bc = texelFetch(uData, ivec2(i, 2), 0);
+      vec4 col = vec4(mix(uBody, bc.rgb, bc.a), bc.a) * w;
+      int L = int(b.w + 0.01);
+      if (L == 0) { F.x += w; RL.x += w * b.z; G0 += gr; C0 += col; }
+      else if (L == 1) { F.y += w; RL.y += w * b.z; G1 += gr; C1 += col; }
+      else if (L == 2) { F.z += w; RL.z += w * b.z; G2 += gr; C2 += col; }
+      else { F.w += w; RL.w += w * b.z; G4 += gr; C4 += col; }
+    }
+    RL /= max(F, vec4(1e-5));
+    }
+    float softbox(vec3 R, vec3 Ld, vec3 T, vec2 hsz, float soft) {
+    float c = dot(R, Ld);
+    if (c <= 0.0) return 0.0;
+    vec3 pr = R / c - Ld; vec3 B = cross(Ld, T);
+    vec2 q = abs(vec2(dot(pr, T), dot(pr, B))) - hsz;
+    float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
+    return 1.0 - smoothstep(-soft, soft, d);
+    }
+    vec3 environment(vec3 R, float soft) {
+    vec2 tl = uTilt * 0.25;
+    vec3 key = normalize(vec3(-0.55 - tl.x, -0.62 - tl.y, 0.56));
+    vec3 fill = normalize(vec3(0.62 - tl.x, -0.42 - tl.y, 0.66));
+    vec3 strip = normalize(vec3(0.9 - tl.x, 0.05, 0.42));
+    vec3 below = normalize(vec3(0.0, 1.0, 0.06));
+    vec3 above = normalize(vec3(-0.1, -1.0, 0.08));
+    vec3 c = vec3(0.0);
+    c += vec3(1.0, 0.96, 0.9) * 26.0 * softbox(R, key, normalize(vec3(1.0, -0.6, 0.0)), vec2(0.2, 0.11), 0.025 + soft);
+    c += vec3(1.0, 0.97, 0.93) * 9.0 * softbox(R, key, normalize(vec3(1.0, -0.6, 0.0)), vec2(0.55, 0.4), 0.2 + soft);
+    c += vec3(1.0, 0.98, 0.95) * 18.0 * softbox(R, fill, normalize(vec3(1.0, 0.9, 0.0)), vec2(0.07, 0.045), 0.015 + soft);
+    c += vec3(1.0) * 9.0 * softbox(R, strip, vec3(0.0, 1.0, 0.0), vec2(0.5, 0.03), 0.015 + soft);
+    c += uRimB * 4.0 * softbox(R, below, vec3(1.0, 0.0, 0.0), vec2(1.4, 0.16), 0.12 + soft);
+    c += uRimA * 1.6 * softbox(R, above, vec3(1.0, 0.0, 0.0), vec2(1.2, 0.12), 0.1 + soft);
+    float up = R.y;
+    c += mix(vec3(0.008, 0.007, 0.01), uBg0 * 0.8 + 0.012, smoothstep(-0.3, 0.9, up));
+    c += uDay * vec3(0.62, 0.63, 0.66) * (0.55 + 0.45 * smoothstep(-0.6, 0.8, up));
+    return c;
+    }
+    vec3 aces(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
+    vec3 grade(vec3 c) {
+    float l = max(max(c.r, c.g), c.b);
+    float m = aces(vec3(l)).r;
+    vec3 o = c * (m / max(l, 1e-4));
+    return mix(o, vec3(m), smoothstep(0.75, 2.5, l) * 0.3);
+    }
+    // one layer, premultiplied (blur in design units: how far out of focus it is)
+    vec4 shadeLayer(int layer, vec2 p, float blur, float dim) {
+    float f = layer == 0 ? F.x : layer == 1 ? F.y : layer == 2 ? F.z : F.w;
+    if (f < 0.02) return vec4(0.0);
+    vec2 g = layer == 0 ? G0 : layer == 1 ? G1 : layer == 2 ? G2 : G4;
+    float rl = layer == 0 ? RL.x : layer == 1 ? RL.y : layer == 2 ? RL.z : RL.w;
+    vec4 cc = (layer == 0 ? C0 : layer == 1 ? C1 : layer == 2 ? C2 : C4) / max(f, 1e-5);
+    vec3 base = cc.rgb;
+    float gl = length(g);
+    float edgeW = clamp((0.8 + blur * uScale) * gl, 0.002, 0.85);
+    float cover = smoothstep(1.0 - edgeW, 1.0 + edgeW, f);
+    float halo = smoothstep(0.02, 1.0, f);
+    vec3 glow = base * halo * halo * 0.1 * dim;
+    float c3 = pow(max(f, 1e-4) / KS, 1.0 / 3.0);
+    float hn = sqrt(max(REACH * REACH * c3 - (REACH * REACH - 1.0), 0.0));
+    float dh = (REACH * REACH / 3.0) * pow(max(f, 1e-4) / KS, -2.0 / 3.0) / KS / (2.0 * max(hn, 0.05));
+    vec2 slope = rl * dh * g;
+    vec2 q = p / uScale;
+    float h = clamp(hn, 0.0, 1.0);
+    slope += (vec2(vnoise(q * 0.09 + uTime * 0.05), vnoise(q * 0.09 + 17.0 - uTime * 0.04)) - 0.5) * 0.35 * h;
+    vec3 n = normalize(vec3(-slope, 1.0));
+    vec3 deep = pow(base, vec3(1.8)) * 0.7;
+    vec3 hot = mix(base, mix(uHot, vec3(1.0, 0.9, 0.6), 0.3), 0.45);
+    float thick = smoothstep(0.0, 0.9, h);
+    vec3 albedo = mix(mix(base, deep, 0.5), mix(base, hot, 0.35), thick);
+    vec3 key = normalize(vec3(-0.55 - uTilt.x * 0.25, -0.62 - uTilt.y * 0.25, 0.56));
+    float wrap = clamp((dot(n, key) + 0.45) / 1.45, 0.0, 1.0);
+    vec3 diffuse = albedo * (0.14 + 0.95 * wrap);
+    float rimThin = pow(1.0 - h, 2.2);
+    float fromBelow = clamp(n.y * 0.8 + 0.4, 0.0, 1.0);
+    vec3 sss = base * base * 1.4 * rimThin * (0.2 + 0.6 * fromBelow);
+    vec3 V = vec3(0.0, 0.0, 1.0);
+    float fres = 0.045 + 0.955 * pow(1.0 - clamp(n.z, 0.0, 1.0), 5.0);
+    float soft = 0.015 + blur * 0.03;
+    vec3 spec = environment(reflect(-V, n), soft) * fres;
+    vec2 gp = q / 1.5; vec2 cell = floor(gp);
+    float gh = hash(cell + float(layer) * 17.0);
+    vec2 gc = cell + vec2(hash(cell + 5.3), hash(cell + 9.1));
+    float sparkle = step(0.991, gh) * smoothstep(0.25, 0.0, length(gp - gc)) * (0.5 + 0.5 * sin(uTime * 2.3 + gh * 50.0)) * h / (1.0 + blur);
+    vec3 c = diffuse * (1.0 - fres) + sss + spec + sparkle * 1.2;
+    float a = 1.0;
+    if (uClear > 0.001) {
+      // clear but milky like glue, lightly tinted, lumpy; what's behind shows through where it's thin
+      vec3 glue = mix(vec3(0.83, 0.85, 0.9), base, min(1.0, 0.66 + 0.12 * uDay));
+      vec2 lump = ((vec2(vnoise(q * 0.055 + uTime * 0.03), vnoise(q * 0.055 + 9.0 - uTime * 0.025)) - 0.5) * 0.7
+                 + (vec2(vnoise(q * 0.12 + 3.0), vnoise(q * 0.12 + 21.0)) - 0.5) * 0.18) * h;
+      vec3 ng = normalize(vec3(-slope - lump, 1.0));
+      float path = h * (2.0 + 2.6 * uDay);
+      vec3 absorb = exp(-(1.0 - clamp(glue, 0.02, 0.98)) * path * 0.7);
+      float wrapG = clamp((dot(ng, key) + 0.6) / 1.6, 0.0, 1.0);
+      vec3 milk = glue * (0.2 + 0.34 * thick) * (0.45 + 0.75 * wrapG) * (1.0 - 0.45 * uDay);
+      float fresG = 0.04 + 0.96 * pow(1.0 - clamp(ng.z, 0.0, 1.0), 4.0);
+      vec3 sheen = environment(reflect(-V, ng), soft + 0.09) * fresG;
+      float rimG = smoothstep(0.55, 0.05, ng.z);
+      float band = smoothstep(0.75, 0.4, ng.z) * (1.0 - rimG);
+      float caustic = pow(clamp(dot(normalize(ng.xy + 1e-4), -normalize(key.xy)), 0.0, 1.0), 3.0) * smoothstep(0.2, 0.9, h);
+      vec3 light = milk + glue * caustic * 0.35 + vec3(0.9, 0.93, 1.0) * rimG * 0.22 + sheen + sparkle * 0.5;
+      vec3 transmit = absorb * (1.0 - band * (0.45 + 0.25 * uDay)) * (1.0 - fresG * (1.0 - 0.5 * uDay)) * mix(0.78, 0.7, uDay);
+      float through = dot(transmit, vec3(0.3333));
+      // the media behind shows through at the transmission; the tint it would take is put back as light
+      vec3 clearC = (light + glue * 0.18 * (1.0 - through)) / max(1.0 - through, 0.05);
+      c = mix(c, clearC, uClear);
+      a = mix(1.0, 1.0 - through, uClear);
+    }
+    c *= mix(1.0, 1.35, uDay);
+    // the rim (a setting, on by default): a bright band just inside every shape's edge, half the wax's own colour and
+    // half the light from below (a cooler step, like a jelly sweet lit from behind), and crisp wet highlights on top.
+    // It's laid on premultiplied, so on clear wax the band is as solid as on solid wax.
+    if (uRim > 0.001) {
+      float dpx = (f - 1.0) / max(gl, 1e-5), wr = uScale;
+      vec3 sb = base / max(max(base.r, max(base.g, base.b)), 1e-3);
+      vec3 tr = uRimB / max(max(uRimB.r, max(uRimB.g, uRimB.b)), 1e-3);
+      vec3 rimC = mix(sb, tr, 0.5) * mix(1.4, 1.2, uDay);   // brighter in the dark, so shapes still read at night
+      float band = (1.0 - smoothstep(wr * 2.0, wr * 7.0, dpx)) * step(-wr, dpx);
+      float rimA = clamp(band * 0.85 + pow(rimThin, 1.6) * 0.12, 0.0, 1.0) * (1.0 - smoothstep(0.5, 4.0, blur));
+      float k = rimA * 0.9 * uRim;
+      vec3 P = c * a * (1.0 - k) + rimC * k;
+      a = a * (1.0 - k) + k;
+      vec3 Rw = reflect(-V, n);
+      float wet = smoothstep(0.86, 0.91, dot(Rw, key)) + 0.8 * smoothstep(0.93, 0.96, dot(Rw, normalize(vec3(0.6, -0.35, 0.72))));
+      P += vec3(1.0) * wet * smoothstep(0.15, 0.6, h) * 1.1 / (1.0 + blur) * uRim;
+      c = P / max(a, 1e-4);
+      glow += sb * halo * halo * 0.1 * dim * uRim;
+    }
+    c = grade(c);
+    // out of focus: in the dark it sinks into shadow, in daylight it fades
+    c *= mix(dim, 1.0, uDay); a *= mix(1.0, dim, uDay);
+    glow = grade(glow) * (1.0 - 0.85 * uClear) * (1.0 - 0.8 * uDay);
+    float A = a * cover;
+    return vec4(c * A + glow * (1.0 - cover), A);
+    }
+    vec4 over(vec4 top, vec4 under) { return top + under * (1.0 - top.a); }
+    void main() {
+    vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
+    vec2 wob = vec2(vnoise(p / uScale * 0.03 + vec2(uTime * 0.11, 0.0)), vnoise(p / uScale * 0.03 + vec2(5.0, uTime * 0.09))) - 0.5;
+    fields(p + wob * 5.0 * uScale);
+    vec4 col = vec4(0.0);
+    if (uLayers > 0.5) {
+      col = shadeLayer(0, p, 11.0, 0.55);
+      col = over(shadeLayer(4, p, 1.6, 0.9), col);
+      col = over(shadeLayer(1, p, 0.0, 1.0), col);
+      col = over(shadeLayer(2, p, 5.0, 1.0), col);
+    } else col = shadeLayer(1, p, 0.0, 1.0);
+    outColor = col;
+    }`;
+      // One step of the blur chain, each half the size of the last (by hand: mipmaps come out blocky on some GPUs).
+      const DOWN = `#version 300 es
+    precision highp float;
+    in vec2 vUv; uniform sampler2D uA; uniform vec2 uTexel;
+    out vec4 oA;
+    void main() {
+    vec2 d = uTexel * 0.75;
+    oA = 0.25 * (textureLod(uA, vUv + vec2(d.x, d.y), 0.0) + textureLod(uA, vUv + vec2(-d.x, d.y), 0.0)
+               + textureLod(uA, vUv + vec2(d.x, -d.y), 0.0) + textureLod(uA, vUv + vec2(-d.x, -d.y), 0.0));
+    }`;
+      // The composite: the lava up to full size with a little lens fringing, and bloom from the blur chain.
+      // (Panels frost themselves with CSS backdrop-filter over this canvas.)
+      const COMP = `#version 300 es
+    precision highp float;
+    in vec2 vUv;
+    uniform sampler2D uLava, uL1, uL2, uL3, uL4, uL5;
+    uniform float uDay; uniform float uBloom;
+    out vec4 outColor;
+    vec4 stepL(int i, vec2 uv) {
+    if (i <= 0) return textureLod(uLava, uv, 0.0);
+    if (i == 1) return textureLod(uL1, uv, 0.0);
+    if (i == 2) return textureLod(uL2, uv, 0.0);
+    if (i == 3) return textureLod(uL3, uv, 0.0);
+    if (i == 4) return textureLod(uL4, uv, 0.0);
+    return textureLod(uL5, uv, 0.0);
+    }
+    vec4 lavaLod(vec2 uv, float lod) {
+    lod = clamp(lod, 0.0, 5.0); float fl = floor(lod); int i = int(fl);
+    vec4 a = stepL(i, uv);
+    return lod - fl < 0.01 ? a : mix(a, stepL(i + 1, uv), lod - fl);
+    }
+    void main() {
+    vec2 cd = vUv - 0.5; float ca = dot(cd, cd) * 0.006;
+    vec4 m = textureLod(uLava, vUv, 0.0);
+    vec4 col = vec4(textureLod(uLava, vUv + cd * ca, 0.0).r, m.g, textureLod(uLava, vUv - cd * ca, 0.0).b, m.a);
+    if (uBloom > 0.5) {
+      vec3 bl = max(lavaLod(vUv, 2.5).rgb - 0.6, 0.0) * 0.6 + max(lavaLod(vUv, 4.0).rgb - 0.5, 0.0) * 0.5
+              + max(lavaLod(vUv, 5.5).rgb - 0.42, 0.0) * 0.4;
+      col.rgb += bl * (1.0 - 0.8 * uDay);
+    }
+    outColor = col;
+    }`;
+      const TW = 512, TH = 8, NB = 512, CX = 16, CY = 32, CELLS = CX * CY, IDX = TW * 4 * 4, STEPS = 5;
+      const cv = document.createElement('canvas');
+      cv.setAttribute('aria-hidden', 'true');
+      cv.style.cssText = 'position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;pointer-events:none!important;' +
+        'z-index:' + o.z + '!important;display:block!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important';
+      let gl = null;
+      try { gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false }); } catch (e) { gl = null; }
+      if (!gl) return { ok: false };
+      let progs, vbo, dataTex, lava = 0, fbo = 0, lw = 0, lh = 0;
+      const stepT = [], stepF = [], stepW = [], stepH = [];
+      const data = new Float32Array(TW * TH * 4);
+      const cellCount = new Int32Array(CELLS), cellStart = new Int32Array(CELLS), cellFill = new Int32Array(CELLS);
+      const bx0 = new Int32Array(NB), bx1 = new Int32Array(NB), by0 = new Int32Array(NB), by1 = new Int32Array(NB);
+      function shader(type, src) {
+        const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+        return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+      }
+      function program(fs) {
+        const v = shader(gl.VERTEX_SHADER, VS), f = shader(gl.FRAGMENT_SHADER, fs);
+        if (!v || !f) return null;
+        const p = gl.createProgram(); gl.attachShader(p, v); gl.attachShader(p, f); gl.bindAttribLocation(p, 0, 'aPos'); gl.linkProgram(p);
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
+        const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+        for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name.replace(/\[0\]$/, '')] = gl.getUniformLocation(p, a.name); }
+        return { p, u };
+      }
+      function texture(w, h, internal, format, type, filter) {
+        const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texStorage2D(gl.TEXTURE_2D, 1, internal, w, h);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        return t;
+      }
+      let half = false;   // RGBA16F targets when the GPU can render to them: smoother wax, no banding in the glow
+      function setup() {
+        const pl = program(LAVA), pd = program(DOWN), pc = program(COMP);
+        if (!pl || !pd || !pc) return false;
+        progs = { lava: pl, down: pd, comp: pc };
+        half = !!gl.getExtension('EXT_color_buffer_float');
+        vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        dataTex = texture(TW, TH, gl.RGBA32F, gl.RGBA, gl.FLOAT, gl.NEAREST);
+        lava = 0; lw = lh = 0;
+        return true;
+      }
+      if (!setup()) return { ok: false };
+      function rt(w, h) {
+        return half ? texture(w, h, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, gl.LINEAR) : texture(w, h, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR);
+      }
+      function fb(t) {
+        const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+        gl.drawBuffers([gl.COLOR_ATTACHMENT0]);
+        return f;
+      }
+      // the canvas: the window's size at up to 1.5 device pixels per css pixel
+      let W = 0, H = 0, cssW = 1, cssH = 1;
+      function size() {
+        cssW = Math.max(1, innerWidth); cssH = Math.max(1, innerHeight);
+        const k = Math.min(1.5, devicePixelRatio || 1);
+        const w = Math.max(1, Math.round(cssW * k)), h = Math.max(1, Math.round(cssH * k));
+        if (w !== cv.width || h !== cv.height) { cv.width = w; cv.height = h; }
+        W = w; H = h;
+      }
+      const quality = o.light ? 0.5 : 0.7;
+      let autoScale = 1, slowAvg = 0, settle = 0, lastFrame = 0, targetMs = 16.7, deltas = [];
+      function targets() {
+        const q = quality * autoScale;
+        const w = Math.max(64, Math.round(W * q / 8) * 8), h = Math.max(64, Math.round(H * q / 8) * 8);
+        if (w === lw && h === lh && lava) return;
+        if (lava) { gl.deleteTexture(lava); gl.deleteFramebuffer(fbo); for (let i = 0; i < STEPS; i++) { gl.deleteTexture(stepT[i]); gl.deleteFramebuffer(stepF[i]); } }
+        lw = w; lh = h; lava = rt(w, h); fbo = fb(lava);
+        let sw = w, sh = h;
+        for (let i = 0; i < STEPS; i++) {
+          sw = Math.max(1, (sw + 1) >> 1); sh = Math.max(1, (sh + 1) >> 1);
+          stepW[i] = sw; stepH[i] = sh; stepT[i] = rt(sw, sh); stepF[i] = fb(stepT[i]);
+        }
+      }
+      // the frame-time adapter: when frames run long the lava pass shrinks a step (down to 0.5x of the window on
+      // a computer), and grows back once they recover
+      const floor = o.light ? 1 : 0.5 / quality;
+      function pace(now) {
+        if (lastFrame) {
+          const ms = now - lastFrame;
+          if (deltas.length < 30) { deltas.push(ms); if (deltas.length === 30) targetMs = Math.max(6, deltas.slice().sort((a, b) => a - b)[15]); }
+          if (ms < 100) slowAvg += ((slowAvg || ms) - slowAvg) * 0 + (ms - slowAvg) * 0.05;
+          if (++settle > 240) {
+            if (slowAvg > targetMs * 1.25 && autoScale > floor + 1e-6) { autoScale = Math.max(floor, autoScale - 0.1); settle = 0; }
+            else if (slowAvg < targetMs * 1.03 && autoScale < 1 && settle > 900) { autoScale = Math.min(1, autoScale + 0.1); settle = 0; }
+          }
+        }
+        lastFrame = now;
+      }
+      // the blobs, packed with the screen cut into 16 x 32 cells, each listing only the blobs that reach it
+      function pack(blobs, k) {
+        const n = Math.min(blobs.length, NB), cw = lw / CX, ch = lh / CY, margin = 6 * k;
+        cellCount.fill(0);
+        for (let i = 0; i < n; i++) {
+          const b = blobs[i], x = b.x * k, y = b.y * k, r = b.r * k;
+          let d = i * 4;
+          data[d] = x; data[d + 1] = y; data[d + 2] = r; data[d + 3] = b.layer;
+          d = (TW + i) * 4; data[d] = 0; data[d + 1] = 0; data[d + 2] = 0; data[d + 3] = 0;
+          d = (2 * TW + i) * 4;
+          if (b.rgb) { data[d] = b.rgb[0] / 255; data[d + 1] = b.rgb[1] / 255; data[d + 2] = b.rgb[2] / 255; data[d + 3] = 1; }
+          else { data[d] = data[d + 1] = data[d + 2] = data[d + 3] = 0; }
+          const reach = r * 1.9 + margin;
+          bx0[i] = Math.max(0, Math.floor((x - reach) / cw)); bx1[i] = Math.min(CX - 1, Math.floor((x + reach) / cw));
+          by0[i] = Math.max(0, Math.floor((y - reach) / ch)); by1[i] = Math.min(CY - 1, Math.floor((y + reach) / ch));
+          for (let cy = by0[i]; cy <= by1[i]; cy++) for (let cx = bx0[i]; cx <= bx1[i]; cx++) cellCount[cy * CX + cx]++;
+        }
+        let total = 0;
+        for (let c = 0; c < CELLS; c++) { cellStart[c] = total; total += cellCount[c]; cellFill[c] = 0; }
+        for (let i = 0; i < n; i++)
+          for (let cy = by0[i]; cy <= by1[i]; cy++) for (let cx = bx0[i]; cx <= bx1[i]; cx++) {
+            const c = cy * CX + cx, kk = cellStart[c] + cellFill[c];
+            if (kk >= IDX) continue;
+            cellFill[c]++;
+            data[((4 + (kk >> 11)) * TW + ((kk >> 2) & 511)) * 4 + (kk & 3)] = i;
+          }
+        for (let c = 0; c < CELLS; c++) { const d = (3 * TW + c) * 4; data[d] = cellStart[c]; data[d + 1] = cellFill[c]; }
+      }
+      const lin = c => c / 255;
+      const mixc = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+      function palette() {
+        const c = (o.colors && o.colors()) || {};
+        const body = (c.body || [255, 140, 90]).map(lin);
+        return {
+          hot: mixc(body, [1, 1, 1], 0.45), body, deep: body.map(v => v * 0.45),
+          rimA: mixc(body, [1, 1, 1], 0.6), rimB: mixc(body, [1, 0.8, 0.5], 0.35), bg0: body.map(v => v * 0.35),
+        };
+      }
+      function quad() { gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+      const t0 = performance.now();
+      let rimK = null;   // starts where the setting is; eases after that
+      function draw(now) {
+        size(); targets();
+        const t = (now - t0) / 1000, k = lw / cssW, L = o.look ? o.look() : { clear: 1, day: 0 }, P = palette();
+        const rimTo = L.rim === false ? 0 : 1; rimK = rimK === null ? rimTo : rimK + (rimTo - rimK) * 0.1;
+        let blobs = o.scene(t, cssW, cssH) || [];
+        // one sharp layer: the out-of-focus back and far wax is left out, the rest drawn sharp
+        if (o.light) blobs = blobs.filter(b => b.layer === 1 || b.layer === 2).map(b => Object.assign({}, b, { layer: 1 }));
+        // lava pass
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, lw, lh);
+        gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+        const pl = progs.lava, u = pl.u; gl.useProgram(pl.p);
+        gl.uniform2f(u.uRes, lw, lh); gl.uniform1f(u.uTime, t); gl.uniform1f(u.uScale, lw / 400);
+        gl.uniform2f(u.uTilt, 0, -1); gl.uniform1f(u.uDay, L.day); gl.uniform1f(u.uClear, L.clear); gl.uniform1f(u.uLayers, o.light ? 0 : 1); gl.uniform1f(u.uRim, rimK);
+        for (const [n, v] of [['uHot', P.hot], ['uBody', P.body], ['uDeep', P.deep], ['uRimA', P.rimA], ['uRimB', P.rimB], ['uBg0', P.bg0]]) if (u[n]) gl.uniform3fv(u[n], v);
+        pack(blobs, k);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, dataTex);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, TW, TH, gl.RGBA, gl.FLOAT, data);
+        gl.uniform1i(u.uData, 0);
+        quad();
+        // the blur chain (not on the light tier)
+        if (!o.light) {
+          const pd = progs.down; gl.useProgram(pd.p); gl.uniform1i(pd.u.uA, 0);
+          for (let i = 0; i < STEPS; i++) {
+            gl.bindFramebuffer(gl.FRAMEBUFFER, stepF[i]); gl.viewport(0, 0, stepW[i], stepH[i]);
+            gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, i ? stepT[i - 1] : lava);
+            gl.uniform2f(pd.u.uTexel, 1 / (i ? stepW[i - 1] : lw), 1 / (i ? stepH[i - 1] : lh));
+            quad();
+          }
+        }
+        // composite onto the canvas
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H);
+        gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+        const pc = progs.comp; gl.useProgram(pc.p);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, lava); gl.uniform1i(pc.u.uLava, 0);
+        for (let i = 0; i < STEPS; i++) { gl.activeTexture(gl.TEXTURE1 + i); gl.bindTexture(gl.TEXTURE_2D, o.light ? lava : stepT[i]); gl.uniform1i(pc.u['uL' + (i + 1)], 1 + i); }
+        gl.uniform1f(pc.u.uDay, L.day); gl.uniform1f(pc.u.uBloom, o.light ? 0 : 1);
+        quad();
+        gl.activeTexture(gl.TEXTURE0);
+      }
+      // the loop: only while started, visible and not lost; 30 fps on the light tier
+      let raf = 0, running = false, lost = false, last = 0;
+      function frame(now) {
+        raf = 0;
+        if (!running || lost || document.hidden) return;
+        raf = requestAnimationFrame(frame);
+        if (o.light && now - last < 1000 / 30 - 2) return;
+        last = now;
+        pace(now);
+        draw(now);
+      }
+      function kick() { if (running && !lost && !document.hidden && !raf) { lastFrame = 0; raf = requestAnimationFrame(frame); } }
+      const onVis = () => { if (document.hidden) { if (raf) cancelAnimationFrame(raf); raf = 0; } else kick(); };
+      document.addEventListener('visibilitychange', onVis);
+      cv.addEventListener('webglcontextlost', e => {
+        e.preventDefault(); lost = true; if (raf) cancelAnimationFrame(raf); raf = 0; lava = 0;
+        if (o.lost) o.lost();
+      });
+      cv.addEventListener('webglcontextrestored', () => {
+        if (!setup()) return;
+        lost = false; if (o.back) o.back(); kick();
+      });
+      return {
+        ok: true, el: cv,
+        start() { running = true; kick(); },
+        stop() { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; },
+        still() { if (!lost) { size(); targets(); draw(performance.now()); } },
+        destroy() {
+          running = false; if (raf) cancelAnimationFrame(raf); raf = 0;
+          document.removeEventListener('visibilitychange', onVis);
+          const lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+          cv.remove();
+        },
+      };
+    }
+    // glassware:lava end
+    // (one var holds the state: the lava switches on during start-up, before this part has run)
+    var WAX;
+    WAX = { gl: null, failed: false, body: [88, 101, 242], want: null, day: 0, still: false };
+    const glWanted = () => lavaActive() && !!P().blobs && !!S.enhancedLava && !WAX.failed && !!lavaHost();
+    // where each CSS blob is at time t, on the paths its keyframes follow (smoothly, where the CSS steps); the blob
+    // layer is 130% x 140% of the window, offset by 15%, and each blob a circle in a box of these sizes
+    const BLOB_SIZE = [0.55, 0.40, 0.65, 0.35], BLOB_LAYER = [1, 2, 1, 0];
+    const DRIFT = Array.from({ length: 8 }, (_, i) => [((i * 0.6180339 + 0.13) % 1), ((i * 0.3819660 + 0.71) % 1), 18 + ((i * 0.7548776) % 1) * 26, (i * 2.3999632) % 6.283]);
+    function waxScene(t, W, H) {
+        const m = motion(), b = blobBase, dur = b.dur / m.speed;
+        const p = (t / dur + b.ph) % 2, u = p < 1 ? p : 2 - p;
+        const xs = [], ys = [], x = b.x0.slice();
+        for (let i = 0; i < STOPS; i++) {
+            const ti = i / (STOPS - 1), wob = Math.sin(Math.PI * ti);
+            for (let k = 0; k < 4; k++) x[k] = Math.min(95, Math.max(5, x[k] + b.dx[i][k] * m.amount));
+            xs.push(x.slice());
+            ys.push([0, 1, 2, 3].map(k => b.sy[k] + (b.ey[k] - b.sy[k]) * Math.pow(ti, b.speed[k]) + b.wy[i][k] * m.amount * wob));
+        }
+        const sp = u * (STOPS - 1), i0 = Math.floor(sp), i1 = Math.min(STOPS - 1, i0 + 1), f = sp - i0;
+        const Wl = W * 1.3, Hl = H * 1.4, out = [];
+        for (let k = 0; k < 4; k++) {
+            const X = xs[i0][k] + (xs[i1][k] - xs[i0][k]) * f, Y = ys[i0][k] + (ys[i1][k] - ys[i0][k]) * f;
+            const bw = Wl * BLOB_SIZE[k], bh = Hl * BLOB_SIZE[k];
+            out.push({ x: -0.15 * W + (Wl - bw) * X / 100 + bw / 2, y: -0.15 * H + (Hl - bh) * Y / 100 + bh / 2, r: Math.max(bw, bh) * 0.15, layer: BLOB_LAYER[k], rgb: k % 2 ? waxPale() : null });
+        }
+        // and slow wax rising and sinking behind them (Glass Arcade's background drift)
+        const s = W / 400;
+        DRIFT.forEach(([dx, dy, r, ph], i) => {
+            const v = (0.025 + dy * 0.03) * m.speed, yy = ((dy + Math.sin(t * v + ph) * 0.55 + 0.5) % 1 + 1) % 1;
+            out.push({ x: dx * W + Math.sin(t * 0.2 * m.speed + ph * 2) * 20 * m.amount, y: yy * (H + 80) - 40, r: r * s * 0.8, layer: i % 3 === 0 ? 4 : 0 });
+        });
+        return out;
+    }
+    // the wax takes the colour of the picture (or the playing video) the lava is made from, eased
+    const waxPale = () => WAX.body.map(v => v + (255 - v) * 0.45);
+    function waxColors() {
+        if (WAX.want) WAX.body = WAX.body.map((v, i) => v + (WAX.want[i] - v) * 0.04);
+        return { body: WAX.body };
+    }
+    // (the theme helper comes later in the script: until it's there, dark)
+    const waxDark = () => { try { return dark(); } catch (e) { return true; } };
+    function waxLook() {
+        WAX.day += ((waxDark() ? 0 : 1) - WAX.day) * 0.06;
+        return { clear: S.wax === 'solid' ? 0 : 1, day: WAX.day, rim: S.glowRims !== false };
+    }
+    function waxColor(src) {
+        if (!WAX || !WAX.gl || !src) return;
+        if (Array.isArray(src)) { WAX.want = src; return; }
+        if (src.color) WAX.want = src.color;
+        else if (src.url) { try { colorOf(src.url).then(c => { if (c) WAX.want = c; }, () => {}); } catch (e) { /* not ready yet */ } }
+    }
+    // runs while the lava runs: it pauses with the rest of it (scrolling, Discord in the background, a hidden tab)
+    function glRun() { if (WAX && WAX.gl) { if (WAX.still) WAX.gl.stop(); else WAX.gl.start(); } }
+    function glSync() {
+        if (!WAX) return;
+        const want = glWanted();
+        if (want && !WAX.gl) {
+            const L = gwLava({ z: -49, scene: waxScene, colors: waxColors, look: waxLook, light: false,
+                lost: () => attr('data-mfd-gl', false), back: () => attr('data-mfd-gl', true) });
+            if (!L.ok) { WAX.failed = true; return; }   // no WebGL2 or a shader that won't build: the CSS blobs stay
+            WAX.gl = L;
+            WAX.day = waxDark() ? 0 : 1;
+            lavaHost().prepend(L.el);
+            attr('data-mfd-gl', true);
+            glRun();
+            if (artNow) waxColor({ url: artNow });
+        } else if (!want && WAX.gl) {
+            WAX.gl.destroy(); WAX.gl = null;
+            attr('data-mfd-gl', false);
+        } else if (WAX.gl && WAX.gl.el.parentNode !== lavaHost()) lavaHost().prepend(WAX.gl.el);   // into fullscreen and back
+    }
     function applyRoot() {
         attr('data-mfd-on', lavaActive());
         attr('data-mfd-glass', S.enabled);
         if (lavaActive()) ensureLayers(); else { setVideoOn(false); removeLayers(); }
+        glSync();
     }
 
     /* ───────────────────────── colors ───────────────────────── */
@@ -2753,7 +3292,9 @@ button{cursor:pointer}
                     this.lsl('motionSpeed', 'Speed', '1 = normal, 2 = twice as fast', { min: 0.1, max: 4, step: 0.05, unit: '×', hard: 12 }),
                     this.lsl('motionAmount', 'Amount', 'How far it breathes, drifts, tilts and wanders', { min: 0, max: 3, step: 0.05, unit: '×', hard: 9 })),
                 this.row('Moving color blobs', 'Turning these off saves the most GPU', toggle(cur.blobs, () => { cur.blobs = !cur.blobs; saveLava(); lavaLive('blobs'); this.render(); }, 'Moving color blobs')),
-                this.fold(cur.blobs, 'on', this.lsl('blobSteps', 'Blob smoothness', 'Lower is lighter on your GPU but choppier', { min: 5, max: 240, step: 1, hard: 720 })),
+                this.fold(cur.blobs, 'on', this.lsl('blobSteps', 'Blob smoothness', 'Lower is lighter on your GPU but choppier', { min: 5, max: 240, step: 1, hard: 720 }),
+                    this.tgl('enhancedLava', 'Enhanced lava', 'Studio-shaded wax on the GPU'),
+                    this.fold(S.enhancedLava, 'on', this.tgl('glowRims', 'Glowing rims', 'A bright edge and wet shine on the wax'), this.ch('wax', 'Wax', 'Clear lets the picture show through', [['clear', 'Clear'], ['solid', 'Solid']]))),
                 this.btns(['Shuffle motion', shuffle], ['Reset ' + PROFILE_NAMES[p], () => { LAVA.profiles[p] = Object.assign({}, PR); saveLava(); lavaLive('profile'); this.render(); }]))));
             const mine = r.gid && r.gid !== '@me' ? D.colors[r.gid] || '' : '';
             const others = Object.keys(D.colors).filter(g => g !== r.gid);
@@ -3635,6 +4176,7 @@ button{cursor:pointer}
         if (['lavaOn', 'followMedia', 'profileLava', 'voiceLava', 'voiceWhere', 'serverTint'].includes(key)) { applyRoot(); scheduleArt(0); }
         if (key === 'videoLava' || key === 'videoWidth' || key === 'videoCropBars') { vs.drawn = false; resetCrop(); }
         if (key === 'easeCalls' || key === 'pauseUnfocused' || key === 'pauseScroll') stillness();
+        if (key === 'enhancedLava') glSync();
         if (key === 'favHover' && !S.favHover) FLY.close(true);
         if (key === 'favDrops' || key === 'msgDrops') DROPS.hide();
         if (key === 'appearance') LAYER.theme();
@@ -3677,7 +4219,9 @@ button{cursor:pointer}
     // stillness: the lava pauses while you scroll or while Discord isn't the active window, and calms down in calls
     let scrollT = 0, scrolling = false;
     function stillness() {
-        attr('data-mfd-still', (S.pauseScroll && scrolling) || (S.pauseUnfocused && !document.hasFocus()) || document.hidden);
+        const still = (S.pauseScroll && scrolling) || (S.pauseUnfocused && !document.hasFocus()) || document.hidden;
+        attr('data-mfd-still', still);
+        if (WAX && WAX.still !== still) { WAX.still = still; glRun(); }
         const e = S.easeCalls && (DC.inVoice() || (vs.on && !!DC.callScreen()));
         if (e !== eased) { eased = e; writeLavaVars(); applyMotion(); }
     }

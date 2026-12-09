@@ -18,13 +18,14 @@ assets/lib/                           libraries a script @requires, copied uncha
                                       with their version (Etch's Mediabunny); a new version is a new file
 docs/                                 GitHub Pages site (generated, served from main /docs)
 tools/                                the commands you run: check.py, push.py, pages.py, screens.py,
-                                      new_script.py; frame.py, panel_icons.py, live_glyphs.py and icons.js
+                                      new_script.py; frame.py, lava.py, panel_icons.py, live_glyphs.py and icons.js
                                       (they write into the scripts, whose comments name them there, so
                                       they stay put); the pins (package.json, requirements*.txt)
 tools/tests/                          the tests check.py runs (and their helpers)
 tools/build/                          what pages.py runs to write the READMEs, banners, site and previews
 tools/lib/                            shared by both: shot.js (the test browser), par.py, fonts.conf, tokens.json
 tools/seeds/, tools/kit/              demo data for screenshots and tests; the new-script template
+tools/lava/                           the Enhanced lava renderer (lava.js), stamped into the lava scripts by tools/lava.py
 tools/trailer/                        rebuilds the landing page's trailer (assets/trailer/); its README says how the
                                       trailer is put together, scenes.json maps every scene by frame
 ```
@@ -420,6 +421,29 @@ in more shapes.
 - **History stays in the browser and is kept only as long as asked.** A dashboard's history is stored
   one day per value, read back through a checker, never sent anywhere, and has a switch to stop
   counting, a length to keep (older days are deleted, not hidden) and a button that clears it.
+
+## Enhanced lava (the Molten scripts' wax on the GPU)
+
+- **One renderer.** `tools/lava/lava.js` draws the lava's blobs as wax on the GPU (WebGL2, ported from Glass Arcade's
+  lamp: merging wax in depth layers, studio reflections, light through the thin edges, the back and front out of
+  focus, a filmic curve on brightness only, clear or solid wax, daylight for light themes). `python3 tools/lava.py`
+  stamps it into every script in `LAVA` between `glassware:lava start` / `end`; `tools/check.py` fails if a copy was
+  edited by hand or a script with the marker isn't listed. Change it there, stamp, and ship every script it touched.
+- **It replaces only the blobs.** The blurred picture or video stays behind as the liquid; the canvas is see-through
+  except where there's wax, at the blobs' z-index, and the CSS blobs step aside while it draws. The wax follows the
+  blobs' own keyframe paths (worked out in JS, smoothly where the CSS steps) plus a slow drift behind them, and takes
+  its colour from the same pick the title bar uses. Day mode follows the panel's light or dark.
+- **The setting.** "Enhanced lava" (off by default, shared across profiles) sits with the blobs' switch and folds
+  away with it; Glowing rims (on by default: a bright band inside each shape's edge and wet highlights, eased in and
+  out) and a Clear or Solid choice fold out under it. The basic blobs have no edges to put a rim on, so rims are
+  Enhanced-only. Desktop: the lava pass at 0.7x the window (at most 1.5
+  device pixels per css pixel), at the display's rate, shrinking to 0.5x when frames run long. Phones: half size,
+  30 fps, one sharp layer, no blur chain.
+- **Never breaks the page.** No WebGL2, a shader that won't build, or a lost GPU context: the script's own blobs
+  stay or come back, and nothing is logged. It draws nothing while the tab is hidden, the lava is off or the master
+  switch is off, and in Molten for Discord pauses with the rest of the lava (scrolling, Discord in the background).
+  `node tools/tests/lavatest.js` proves it on the renderer alone (no WebGL2, a failing shader, a lost context, a
+  hidden tab, stop, every look, the phone tier); `tools/check.py` runs it whenever the renderer changes.
 
 ## Performance
 

@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 1.1.0 · 2026-12-09
+
+- Enhanced lava: the blobs can be drawn as glossy wax on your GPU, merging and pinching apart like a real lava lamp. Turn it on under the blobs switch; it's off until you do.
+- Pick Clear wax, like glue that the picture shows through, or Solid.
+- Glowing rims, on unless you turn them off: a bright edge and a wet shine on each piece of wax, so overlapping wax is easy to tell apart.
+- If your browser can't draw it, the usual blobs stay.
+
 ## 1.0.17 · 2026-12-03
 
 - Late in the evening, when Tonight isn't offered, the reminder tile you pick is the one that lights up. Before, Tomorrow lit Next week (the reminder itself was always set right).
