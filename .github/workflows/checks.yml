@@ -75,3 +75,4 @@ jobs:
           /tmp/audit/bin/pip install --require-hashes -r requirements-audit.txt
           /tmp/audit/bin/pip-audit -r requirements.txt --require-hashes --disable-pip
           /tmp/audit/bin/pip-audit -r requirements-audit.txt --require-hashes --disable-pip
+          /tmp/audit/bin/pip-audit -r requirements-trailer.txt --require-hashes --disable-pip

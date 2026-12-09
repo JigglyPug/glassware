@@ -1,0 +1,6 @@
+# The trailer tools (tools/trailer/): the development tools, plus OpenCV for tracking and warping footage.
+# GitHub's checks never need these, so they're locked apart. requirements-trailer.txt is the full lock made
+# from this, with hashes:
+#   uv pip compile requirements-trailer.in --generate-hashes --universal --python-version 3.12 -o requirements-trailer.txt
+-r requirements.in
+opencv-python-headless==5.1.0.95

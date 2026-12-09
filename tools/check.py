@@ -26,8 +26,8 @@ It checks, in order:
              appearance defaults to auto and follows the device live, the glass recipe numbers, and
              a -light twin for every screenshot, selection and focus rings in the accent
   tokens     CLAUDE.md's tables match tools/lib/tokens.json, and no tool keeps its own copy of a token
-  tools      the development tools' pins agree (package.json, its lockfile, requirements.txt);
-             warns when what's installed differs
+  tools      the development tools' pins agree (package.json, its lockfile, requirements.txt, the trailer's lock);
+             warns when what's installed differs; tools/trailer/scenes.json adds up to the trailer
   permissions  every @grant is used; @connect * scripts only request public addresses
   privacy    no personal info, Greasy Fork links, local paths or chat links in scripts, pages
              or tools
@@ -337,21 +337,33 @@ def locked(name, src):
     return pins
 pins = locked('requirements.txt', 'requirements.in')
 locked('requirements-audit.txt', 'requirements-audit.in')     # pip-audit, which GitHub's "audit" job runs
+# the trailer tools (tools/trailer/): the usual tools plus OpenCV, locked apart because GitHub's checks never need them;
+# the packages both locks hold must be the same versions
+tpins = locked('requirements-trailer.txt', 'requirements-trailer.in')
+n += 1; drift = {k: (v, tpins[k]) for k, v in pins.items() if k in tpins and tpins[k] != v}
+ok(not drift, f'requirements-trailer.txt and requirements.txt disagree on {drift}: re-lock requirements-trailer.txt (see its .in)')
+# tools/trailer/scenes.json maps every frame of the trailer: scene after scene with no gap or overlap, as many frames
+# as the video has, so a changed trailer can't leave the map behind
+sys.path.insert(0, f'{HERE}/build'); import trailer as _trailer
+sc = json.load(open(f'{HERE}/trailer/scenes.json'))['scenes']; frames_n = round(_trailer.seconds() * 30)
+n += 2
+ok(sc[0]['from'] == 0 and all(b['from'] == a['to'] + 1 for a, b in zip(sc, sc[1:])), 'tools/trailer/scenes.json has a gap or an overlap between scenes')
+ok(abs(sc[-1]['to'] + 1 - frames_n) <= 1, f"tools/trailer/scenes.json ends at frame {sc[-1]['to']}, the trailer has {frames_n} frames: update the map")
 # GitHub's "audit" job checks both locks and the Node lock for known vulnerabilities, weekly and on every push
 wf = open(f'{R}/.github/workflows/checks.yml').read()
 n += 1
-ok(all(x in wf for x in ('\n  audit:', 'working-directory: tools', 'npm audit', 'pip-audit -r requirements.txt --require-hashes', 'pip-audit -r requirements-audit.txt --require-hashes', 'schedule:')),
-   ".github/workflows/checks.yml has lost its audit job (npm audit and pip-audit on both locks, weekly too)")
+ok(all(x in wf for x in ('\n  audit:', 'working-directory: tools', 'npm audit', 'pip-audit -r requirements.txt --require-hashes', 'pip-audit -r requirements-audit.txt --require-hashes', 'pip-audit -r requirements-trailer.txt --require-hashes', 'schedule:')),
+   ".github/workflows/checks.yml has lost its audit job (npm audit and pip-audit on every Python lock, weekly too)")
 # a pin changed: look for known vulnerabilities here too, before it ships (fails closed if the checker is missing).
 # Not on GitHub (--ci): there the "audit" job does it, with pip-audit installed from its own lock.
-pinfiles = ['tools/package-lock.json', 'tools/requirements.txt', 'tools/requirements-audit.txt']
+pinfiles = ['tools/package-lock.json', 'tools/requirements.txt', 'tools/requirements-audit.txt', 'tools/requirements-trailer.txt']
 if '--ci' not in args and ('--all' in args or git('diff', '--quiet', 'origin/main', '--', *pinfiles).returncode != 0):
     n += 2
     r = subprocess.run(['npm', 'audit', '--audit-level=low'], cwd=HERE, capture_output=True, text=True)
     clean = r.returncode == 0
     ok(clean, 'npm audit: ' + ((r.stdout.strip().splitlines() or ['no output'])[-1]))
     try:
-        r = subprocess.run(['pip-audit', '-r', f'{HERE}/requirements.txt', '-r', f'{HERE}/requirements-audit.txt', '--require-hashes', '--disable-pip'],
+        r = subprocess.run(['pip-audit', '-r', f'{HERE}/requirements.txt', '-r', f'{HERE}/requirements-audit.txt', '-r', f'{HERE}/requirements-trailer.txt', '--require-hashes', '--disable-pip'],
                            capture_output=True, text=True, timeout=600)
         clean &= r.returncode == 0
         ok(r.returncode == 0, 'pip-audit: ' + (((r.stdout.strip() or r.stderr.strip()).splitlines() or ['no output'])[-1]))

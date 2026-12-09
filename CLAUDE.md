@@ -25,6 +25,8 @@ tools/tests/                          the tests check.py runs (and their helpers
 tools/build/                          what pages.py runs to write the READMEs, banners, site and previews
 tools/lib/                            shared by both: shot.js (the test browser), par.py, fonts.conf, tokens.json
 tools/seeds/, tools/kit/              demo data for screenshots and tests; the new-script template
+tools/trailer/                        rebuilds the landing page's trailer (assets/trailer/); its README says how the
+                                      trailer is put together, scenes.json maps every scene by frame
 ```
 
 ## Where a script runs
@@ -467,8 +469,9 @@ python3 tools/check.py              # release check: everything below, plus the 
   in `requirements.in` (change a pin there, then run the `uv pip compile` line at its top, in `tools/`) and holds every
   package, dependencies included, with hashes. `tools/check.py` fails if the two disagree or a package has
   no hash. `pip-audit` itself is locked the same way, apart from the tools (`requirements-audit.in` →
-  `requirements-audit.txt`).
-- Known vulnerabilities: GitHub's `audit` job runs `npm audit` and `pip-audit` on both Python locks on
+  `requirements-audit.txt`), and so are the trailer tools (`requirements-trailer.in`: the tools plus OpenCV, which
+  GitHub's checks never need; the packages both locks share must match).
+- Known vulnerabilities: GitHub's `audit` job runs `npm audit` and `pip-audit` on every Python lock on
   every push and weekly. It's a job of its own, not part of "checks", so a vulnerability published today
   shows up red without holding back a release or a rollback: fix it (raise the pin, re-lock) before the
   next change. `tools/check.py` runs the same audits whenever a lock file changes, and fails if it can't.

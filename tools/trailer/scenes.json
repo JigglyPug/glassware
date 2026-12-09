@@ -1,0 +1,30 @@
+{
+  "about": "Every scene of assets/trailer/glassware-trailer.mp4, by frame (30 fps, first and last frame of each). The base trailer (902f3da) has the same frames up to 3530; after that its numbers are 554 lower. kind: room (the room with the script's panel), close (the monitor close-up), phone, intro, end. made: base (from the base trailer) or build (made by tools/trailer/build.py). music: the soundtrack under it.",
+  "fps": 30,
+  "bpm": 104,
+  "scene_frames": 277,
+  "scenes": [
+    {"from": 0, "to": 207, "kind": "intro", "script": null, "made": "base", "music": "intro", "notes": "The room in plain daylight, no panel. From about frame 185 the light turns to Prism's blue, with no cut."},
+    {"from": 208, "to": 484, "kind": "room", "script": "prism", "made": "base", "music": "groove", "notes": "Continues from the intro without a cut. Prism's name card; the light shifts blue to purple as Prism changes colour."},
+    {"from": 485, "to": 761, "kind": "close", "script": "prism", "made": "base", "music": "groove", "notes": "Pink, then green from frame 577 (Prism follows the page's colour)."},
+    {"from": 762, "to": 1038, "kind": "room", "script": "looking-glass", "made": "base", "music": "groove", "notes": "Opens in the colour of Prism's close-up and settles into blue. Etch's room is made from this footage."},
+    {"from": 1039, "to": 1315, "kind": "close", "script": "looking-glass", "made": "base", "music": "groove"},
+    {"from": 1316, "to": 1592, "kind": "room", "script": "molten-tools", "made": "base", "music": "groove"},
+    {"from": 1593, "to": 1869, "kind": "close", "script": "molten-tools", "made": "base", "music": "groove", "notes": "Orange, then cyan from frame 1731."},
+    {"from": 1870, "to": 2146, "kind": "room", "script": "molten-for-reddit", "made": "base", "music": "groove"},
+    {"from": 2147, "to": 2423, "kind": "close", "script": "molten-for-reddit", "made": "base", "music": "groove"},
+    {"from": 2424, "to": 2699, "kind": "room", "script": "kaleidoscope", "made": "base", "music": "groove", "notes": "276 frames: the only scene a frame short."},
+    {"from": 2700, "to": 2976, "kind": "close", "script": "kaleidoscope", "made": "base", "music": "groove", "notes": "The monitor starts empty and the board builds on it. Etch's close-up is made from this footage."},
+    {"from": 2977, "to": 3253, "kind": "close", "script": "molten-for-discord", "made": "base", "music": "groove", "notes": "Molten for Discord's first scene is its close-up (the only script in this order), so its name card is here. Pop-up cards over the right side from frames 3079 and 3219."},
+    {"from": 3254, "to": 3530, "kind": "room", "script": "molten-for-discord", "made": "base", "music": "groove", "notes": "No name card. Its 32 beats (2977 to 3530) are the music repeated under Etch."},
+    {"from": 3531, "to": 3807, "kind": "room", "script": "etch", "made": "build", "music": "groove", "notes": "Looking-Glass's room recoloured: opens in Discord's lavender, settles into Etch's pink. Etch's real panel: Create, click Captions, Play, click the timeline at 7.3 s."},
+    {"from": 3808, "to": 4084, "kind": "close", "script": "etch", "made": "build", "music": "groove", "notes": "Kaleidoscope's close-up recoloured, with a Discord page on the monitor: the captioned clip in the chat, Etch's Captions tab in step."},
+    {"from": 4085, "to": 4361, "kind": "room", "script": "hourglass", "made": "base", "music": "thinner", "notes": "Its first 10 frames are turned from Etch's pink to their own colour (they opened in Discord's lavender)."},
+    {"from": 4362, "to": 4638, "kind": "close", "script": "hourglass", "made": "base", "music": "breakdown", "notes": "The block screen in focus, then the dashboard."},
+    {"from": 4639, "to": 4915, "kind": "phone", "script": "kaleidoscope-mobile", "made": "base", "music": "rise", "notes": "The phone section is one continuous shot; its parts are approximate."},
+    {"from": 4916, "to": 5053, "kind": "phone", "script": "molten-for-reddit-mobile", "made": "base", "music": "rise"},
+    {"from": 5054, "to": 5192, "kind": "phone", "script": "looking-glass", "made": "base", "music": "rise"},
+    {"from": 5193, "to": 5390, "kind": "phone", "script": "hourglass", "made": "base", "music": "rise"},
+    {"from": 5391, "to": 5676, "kind": "end", "script": null, "made": "base", "music": "end", "notes": "The room at night, Glassware on the monitor."}
+  ]
+}
