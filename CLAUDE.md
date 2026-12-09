@@ -433,6 +433,9 @@ in more shapes.
   except where there's wax, at the blobs' z-index, and the CSS blobs step aside while it draws. The wax follows the
   blobs' own keyframe paths (worked out in JS, smoothly where the CSS steps) plus a slow drift behind them, and takes
   its colour from the same pick the title bar uses. Day mode follows the panel's light or dark.
+  Each wax shape carries its own colour (`rgb`, set from its fixed place in the scene, never from where it lands in
+  the list drawn this frame), so skipping or adding a shape can't move the others onto another colour, the bug Glass
+  Arcade's multi-colour lamp had. A colour mix added later keeps a slot per shape the same way.
 - **The setting.** "Enhanced lava" (off by default, shared across profiles) sits with the blobs' switch and folds
   away with it; Glowing rims (on by default: a bright band inside each shape's edge and wet highlights, eased in and
   out) and a Clear or Solid choice fold out under it. The basic blobs have no edges to put a rim on, so rims are
