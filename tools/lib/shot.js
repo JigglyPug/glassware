@@ -725,6 +725,13 @@ function stubPage() {
         if (!what) continue;
         await page.waitForTimeout(1200);   // long enough for a fade or a color pick to land
         for (const x of await page.evaluate(() => __offSettings())) issues.push(`${t} | ${x}`);
+        // the other tab hears a change only once this tab saves it, and a busy page (a first WebGL frame on a slow
+        // machine) can hold a delayed save back: wait until its controls show what this tab's do, for up to 8 s
+        if (two) {
+          const ctl = async pg => JSON.stringify((await read(t, pg)).st.filter(([k]) => !/^(swatch|field) /.test(k)));
+          const want = await ctl(page);
+          for (let w = 0; w < 16 && await ctl(other) !== want; w++) await other.waitForTimeout(500);
+        }
         const pg = two ? other : page;
         const live = await read(t, pg); await reopen(t, pg); const fresh = await read(t, pg);
         if (has('--verbose')) console.log('READ ' + what.slice(0, 40) + ' :: ' + JSON.stringify(live.st.filter(x => /^swatch|^field/.test(x[0]))));
