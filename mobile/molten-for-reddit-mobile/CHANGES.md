@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 1.5.1 · 2026-12-09
+
+- Enhanced lava on your phone now looks like Glass Arcade's lamp: about 17 smaller shapes of wax that drift, meet and split, instead of one big shape that covered most of the screen.
+- Enhanced lava now reaches the bottom of the window. On pages with a bar across the top, a strip as tall as that bar was missing from the bottom of the wax.
+
 ## 1.5.0 · 2026-12-09
 
 - Enhanced lava: the blobs can be drawn as glossy wax on your GPU, in a lighter version made for phones. Turn it on under the lava profiles; it's off until you do.

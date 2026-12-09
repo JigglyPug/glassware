@@ -4,7 +4,7 @@
 
 <img src="images/banner.svg" alt="Molten for Discord: Molten glass for Discord." width="100%">
 
-[![Install](https://img.shields.io/badge/Install-v1.1.0-5865f2?style=for-the-badge)](https://raw.githubusercontent.com/JigglyPug/glassware/main/desktop/molten-for-discord/molten-for-discord.user.js) [![Website](https://img.shields.io/badge/Website-product%20page-222?style=for-the-badge)](https://jigglypug.github.io/glassware/desktop/molten-for-discord/)
+[![Install](https://img.shields.io/badge/Install-v1.1.1-5865f2?style=for-the-badge)](https://raw.githubusercontent.com/JigglyPug/glassware/main/desktop/molten-for-discord/molten-for-discord.user.js) [![Website](https://img.shields.io/badge/Website-product%20page-222?style=for-the-badge)](https://jigglypug.github.io/glassware/desktop/molten-for-discord/)
 
 ![Runs on](https://img.shields.io/badge/runs%20on-discord.com-555?style=flat-square) ![Platform](https://img.shields.io/badge/platform-Desktop-555?style=flat-square)
 
@@ -40,8 +40,8 @@ Molten for Discord puts a lava-lamp background made from what you're looking at 
 
 ## What's new
 
+- **1.1.1** (2026-12-09): Enhanced lava now reaches the bottom of the window. On pages with a bar across the top, a strip as tall as that bar was missing from the bottom of the wax.
 - **1.1.0** (2026-12-09): Enhanced lava: the blobs can be drawn as glossy wax on your GPU, merging and pinching apart like a real lava lamp. Turn it on under the blobs switch; it's off until you do. Pick Clear wax, like glue that the picture shows through, or Solid. Glowing rims, on unless you turn them off: a bright edge and a wet shine on each piece of wax, so overlapping wax is easy to tell apart. If your browser can't draw it, the usual blobs stay.
 - **1.0.17** (2026-12-03): Late in the evening, when Tonight isn't offered, the reminder tile you pick is the one that lights up. Before, Tomorrow lit Next week (the reminder itself was always set right).
-- **1.0.16** (2026-12-02): Your reminders channel is your list. A reminder is posted there the moment you set it, quietly (no notification), with a countdown Discord keeps current, and the post is edited when you change its note or time or snooze it. Connecting the webhook posts the ones you already have. When a reminder goes off, its quiet post is replaced by one at the bottom that notifies your phone. One that came due while Discord was closed is marked missed, without a notification. Done and cancelled ones are struck through as before.
 
 [Every change](CHANGES.md)

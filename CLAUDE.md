@@ -438,7 +438,12 @@ in more shapes.
   out) and a Clear or Solid choice fold out under it. The basic blobs have no edges to put a rim on, so rims are
   Enhanced-only. Desktop: the lava pass at 0.7x the window (at most 1.5
   device pixels per css pixel), at the display's rate, shrinking to 0.5x when frames run long. Phones: half size,
-  30 fps, one sharp layer, no blur chain.
+  30 fps, one sharp layer, no blur chain. A phone's scene is its own: every shape goes in the sharp layer, sized from
+  the screen's short side, plus 14 drifting shapes, so a narrow screen shows many shapes like Glass Arcade's instead of
+  one big mass.
+- **The canvas is turned 0.0001°.** Chrome culls the part of a layer that an opaque fixed or sticky bar hides, and for
+  a WebGL canvas takes it off the wrong end: the wax stopped that bar's height above the bottom of the window
+  (Reddit, YouTube). A turned layer is never culled. Don't remove the turn; `lavatest.js` checks the bottom row.
 - **Never breaks the page.** No WebGL2, a shader that won't build, or a lost GPU context: the script's own blobs
   stay or come back, and nothing is logged. It draws nothing while the tab is hidden, the lava is off or the master
   switch is off, and in Molten for Discord pauses with the rest of the lava (scrolling, Discord in the background).

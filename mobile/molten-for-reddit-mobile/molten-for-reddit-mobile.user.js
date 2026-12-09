@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Molten for Reddit Mobile
 // @namespace    molten-tools
-// @version      1.5.0
+// @version      1.5.1
 // @description  Molten glass for Reddit on your phone: a gentle lava-lamp background made from the post you're looking at, clear-glass posts and comments, best video quality, art-colored seek bar (and address bar, where the browser supports it), Arctic Shift profile lookup, and no "Open in app" nagging. Tap the lava button in the top bar for settings.
 // @match        https://www.reddit.com/*
 // @match        https://sh.reddit.com/*
@@ -1372,7 +1372,12 @@ div.lava-blobs {
     const TW = 512, TH = 8, NB = 512, CX = 16, CY = 32, CELLS = CX * CY, IDX = TW * 4 * 4, STEPS = 5;
     const cv = document.createElement('canvas');
     cv.setAttribute('aria-hidden', 'true');
+    // the tiny turn keeps the browser from culling the canvas under an opaque bar fixed or sticky across the top of
+    // the page (Reddit's, YouTube's): it works out the hidden part from the top but takes it off the bottom of a WebGL
+    // canvas, so the wax stopped that bar's height above the bottom. A turned layer is never culled; the corners
+    // move less than a thousandth of a pixel
     cv.style.cssText = 'position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;pointer-events:none!important;' +
+      'transform:rotate(0.0001deg)!important;' +
       'z-index:' + o.z + '!important;display:block!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important';
     let gl = null;
     try { gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false }); } catch (e) { gl = null; }
@@ -1582,8 +1587,10 @@ div.lava-blobs {
   const glWanted = () => lavaActive() && !!CONFIG.blobs && !!lava.enhancedLava && !glFailed && !!document.body;
   // where each CSS blob is at time t, on the paths its keyframes follow (smoothly, where the CSS steps); the blob
   // layer is 130% x 140% of the window, offset by 15%, and each blob a circle in a box of these sizes
-  const BLOB_SIZE = [0.55, 0.40, 0.65, 0.35], BLOB_LAYER = [1, 2, 1, 0];
-  const DRIFT = Array.from({ length: 8 }, (_, i) => [((i * 0.6180339 + 0.13) % 1), ((i * 0.3819660 + 0.71) % 1), 18 + ((i * 0.7548776) % 1) * 26, (i * 2.3999632) % 6.283]);
+  // phones draw one sharp layer, so every shape goes in the middle or front one, and the drift is drawn too: on a
+  // narrow screen that's what keeps the wax in many separate shapes, like Glass Arcade's, instead of one big mass
+  const BLOB_SIZE = [0.55, 0.40, 0.65, 0.35], BLOB_LAYER = [1, 2, 1, 2];
+  const DRIFT = Array.from({ length: 14 }, (_, i) => [((i * 0.6180339 + 0.13) % 1), ((i * 0.3819660 + 0.71) % 1), 16 + ((i * 0.7548776) % 1) * 22, (i * 2.3999632) % 6.283]);
   function waxScene(t, W, H) {
     const m = motion(), b = blobBase, dur = b.dur / m.speed;
     const p = (t / dur + b.ph) % 2, u = p < 1 ? p : 2 - p;
@@ -1599,13 +1606,13 @@ div.lava-blobs {
     for (let k = 0; k < 4; k++) {
       const X = xs[i0][k] + (xs[i1][k] - xs[i0][k]) * f, Y = ys[i0][k] + (ys[i1][k] - ys[i0][k]) * f;
       const bw = Wl * BLOB_SIZE[k], bh = Hl * BLOB_SIZE[k];
-      out.push({ x: -0.15 * W + (Wl - bw) * X / 100 + bw / 2, y: -0.15 * H + (Hl - bh) * Y / 100 + bh / 2, r: Math.max(bw, bh) * 0.15, layer: BLOB_LAYER[k], rgb: k % 2 ? waxPale() : null });
+      out.push({ x: -0.15 * W + (Wl - bw) * X / 100 + bw / 2, y: -0.15 * H + (Hl - bh) * Y / 100 + bh / 2, r: Math.min(bw, bh) * 0.17, layer: BLOB_LAYER[k], rgb: k % 2 ? waxPale() : null });
     }
-    // and slow wax rising and sinking behind them (Glass Arcade's background drift)
-    const s = W / 400;
+    // and smaller wax rising and sinking around them (Glass Arcade's drift)
+    const s = Math.min(W, H) / 412;
     DRIFT.forEach(([dx, dy, r, ph], i) => {
       const v = (0.025 + dy * 0.03) * m.speed, yy = ((dy + Math.sin(t * v + ph) * 0.55 + 0.5) % 1 + 1) % 1;
-      out.push({ x: dx * W + Math.sin(t * 0.2 * m.speed + ph * 2) * 20 * m.amount, y: yy * (H + 80) - 40, r: r * s * 0.8, layer: i % 3 === 0 ? 4 : 0 });
+      out.push({ x: dx * W + Math.sin(t * 0.2 * m.speed + ph * 2) * 20 * m.amount, y: yy * (H + 80) - 40, r: r * s, layer: i % 2 ? 2 : 1 });
     });
     return out;
   }

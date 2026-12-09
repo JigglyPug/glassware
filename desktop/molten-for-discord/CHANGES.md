@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 1.1.1 · 2026-12-09
+
+- Enhanced lava now reaches the bottom of the window. On pages with a bar across the top, a strip as tall as that bar was missing from the bottom of the wax.
+
 ## 1.1.0 · 2026-12-09
 
 - Enhanced lava: the blobs can be drawn as glossy wax on your GPU, merging and pinching apart like a real lava lamp. Turn it on under the blobs switch; it's off until you do.

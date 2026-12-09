@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Molten Tools
 // @namespace    jigglypug
-// @version      3.9.0
+// @version      3.9.1
 // @description  YouTube QOL tools for YouTube and YouTube Music: a molten-glass lava theme with profiles, automatic video quality, auto-dismiss for "Still watching?", a title bar and seek bar that match the album art, a default-account switcher, and a screenshot-safe mode that hides your account names. Click the red lava button in the top bar for settings.
 // @match        https://www.youtube.com/*
 // @match        https://music.youtube.com/*
@@ -4037,7 +4037,12 @@ html[data-lava-on] ytd-commentbox #underline .style-scope[class*="focus"] {
     const TW = 512, TH = 8, NB = 512, CX = 16, CY = 32, CELLS = CX * CY, IDX = TW * 4 * 4, STEPS = 5;
     const cv = document.createElement('canvas');
     cv.setAttribute('aria-hidden', 'true');
+    // the tiny turn keeps the browser from culling the canvas under an opaque bar fixed or sticky across the top of
+    // the page (Reddit's, YouTube's): it works out the hidden part from the top but takes it off the bottom of a WebGL
+    // canvas, so the wax stopped that bar's height above the bottom. A turned layer is never culled; the corners
+    // move less than a thousandth of a pixel
     cv.style.cssText = 'position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;pointer-events:none!important;' +
+      'transform:rotate(0.0001deg)!important;' +
       'z-index:' + o.z + '!important;display:block!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important';
     let gl = null;
     try { gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false }); } catch (e) { gl = null; }

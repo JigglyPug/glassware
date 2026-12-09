@@ -74,12 +74,36 @@ async function page(b, init) {
         if (!r.removed) bad.push('destroy() left the canvas in the page');
       }
       if (said.length) bad.push('it logged: ' + said.join(' | ')); }
+    // under an opaque bar fixed or sticky across the top (Reddit's, YouTube's), the wax still reaches the bottom of the
+    // window: the browser used to cull that bar's height off the bottom of the canvas
+    for (const kind of ['sticky', 'fixed']) {
+      const p = await b.newPage({ viewport: { width: 400, height: 600 } });
+      await p.goto(`data:text/html,<body style="margin:0;background:%23333"><header style="position:${kind};top:0;width:100%;z-index:5;height:56px;background:%230f0f0f"></header><div style="height:3000px"></div></body>`);
+      await p.addScriptTag({ content: LAVA + '\nwindow.gwLava = gwLava;' });
+      const ok = await p.evaluate(() => {
+        // a column of wax down the middle, from under the bar to past the bottom
+        const L = gwLava({ z: -49, light: true, colors: () => ({ body: [255, 120, 70] }), look: () => ({ clear: 0, day: 0, rim: false }),
+          scene: (t, W, H) => Array.from({ length: 40 }, (_, i) => ({ x: W / 2, y: i * H / 36, r: 30, layer: 1 })) });
+        if (!L.ok) return false; document.body.append(L.el); L.still(); return true;
+      });
+      await p.waitForTimeout(250);
+      const png = await p.screenshot();   // the whole window: a clipped capture is drawn differently and hides the fault
+      const bright = await p.evaluate(async b64 => {
+        const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode();
+        const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+        const d = x.getImageData(195, 592, 10, 8).data;   // the bottom rows, in the middle
+        let m = 0; for (let i = 0; i < d.length; i += 4) m = Math.max(m, d[i]); return m;
+      }, png.toString('base64'));
+      if (!ok || typeof bright !== 'number') bad.push(`the ${kind} bar case could not read the window`);
+      else if (bright < 120) bad.push(`under an opaque ${kind} bar the wax stops short of the bottom of the window`);
+      await p.close();
+    }
     // the phone tier: one sharp layer, no blur chain, still draws
     { const [p, said] = await page(b);
       const ok = await p.evaluate(s => { const L = gwLava({ z: 0, light: true, scene: eval(s) }); if (!L.ok) return false; document.body.append(L.el); L.still(); return !L.el.getContext('webgl2').getError(); }, SCENE);
       if (!ok) bad.push('the phone tier did not draw cleanly');
       if (said.length) bad.push('the phone tier logged: ' + said.join(' | ')); }
   } finally { await b.close(); }
-  console.log(bad.length ? '== lava: ' + bad.length + ' issue(s)\n' + bad.map(x => '   ' + x).join('\n') : '== lava: clean (no WebGL2, a failing shader, a lost context, a hidden tab, stop, every look, the phone tier)');
+  console.log(bad.length ? '== lava: ' + bad.length + ' issue(s)\n' + bad.map(x => '   ' + x).join('\n') : '== lava: clean (no WebGL2, a failing shader, a lost context, a hidden tab, stop, every look, an opaque bar across the top, the phone tier)');
   process.exit(bad.length ? 1 : 0);
 })();
