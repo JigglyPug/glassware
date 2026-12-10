@@ -141,7 +141,16 @@ if __name__ == '__main__':
     bad = bool(missed)
     if '--selftest' not in sys.argv:
         for p in [p for p in JOBS if not names or p.split('/')[1] in names]:
-            res = measure(p); probs = problems(res, p); bad |= bool(probs)
+            res = measure(p); probs = problems(res, p)
+            if probs:
+                # Timings swing between runs of the same script (a periodic job lands inside the quiet stretch or not:
+                # idle time went from 2.6 to 7.8 ms a second): measure again and fail only what's over budget both
+                # times. A leak or a new heavy timer is over every time; the self-test above still has to trip.
+                again = measure(p); twice = {x.split()[0] for x in problems(again, p)}
+                once = [x for x in probs if x.split()[0] not in twice]
+                probs = [x for x in probs if x.split()[0] in twice]
+                if once: print(f'   {p}: over budget once, not on a second run: ' + '; '.join(once))
+            bad |= bool(probs)
             print(f'== {p}: ' + ('clean' if not probs else '; '.join(probs)))
             if '--table' in sys.argv: print('   ' + json.dumps(res))
     sys.exit(1 if bad else 0)
