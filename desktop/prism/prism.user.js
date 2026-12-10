@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Prism
 // @namespace
-// @version      2.2.15
+// @version      2.2.16
 // @description  Colors your app title bars to match each site, from its icon, manifest, theme color or favicon. Clean frosted menu with a color dropper (Alt+Shift+P).
 // @match        *://*/*
 // @grant        GM_getValue
@@ -28,7 +28,7 @@
 
     /* ───────────────────────── constants ───────────────────────── */
 
-    const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '2.2.15';
+    const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '2.2.16';
     const FALLBACK = '#121212';
     const ORIGIN = location.origin;
     const HOST = location.hostname;
@@ -37,8 +37,8 @@
 
     const SOURCES = {
         icon:     { label: 'App icon',         hint: 'Main color of the app icon in the manifest' },
-        manifest: { label: 'Manifest color',   hint: 'The theme_color the app declares' },
-        meta:     { label: "Site's own color", hint: 'The theme-color tag on the page' },
+        manifest: { label: 'Manifest color',   hint: "The color the site's app settings ask for" },
+        meta:     { label: "Site's own color", hint: 'The color the page asks the browser to use' },
         favicon:  { label: 'Favicon',          hint: 'Main color of the tab icon' },
         header:   { label: 'Page header',      hint: 'Solid color at the very top of the page' },
     };

@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 2.2.16 · 2026-12-10
+
+- The Manifest color and Site's own color rows say what they mean in plain words.
+
 ## 2.2.15 · 2026-12-10
 
 - The line at the bottom of the panel is shorter, so it fits on one line on Windows too.
