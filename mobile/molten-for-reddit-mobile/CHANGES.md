@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 1.5.2 · 2026-12-09
+
+- The seek bar and wax now follow a playing video's colours as they change, every 2 seconds, instead of keeping its poster's colour.
+
 ## 1.5.1 · 2026-12-09
 
 - Enhanced lava on your phone now looks like Glass Arcade's lamp: about 17 smaller shapes of wax that drift, meet and split, instead of one big shape that covered most of the screen.

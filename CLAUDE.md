@@ -25,6 +25,7 @@ tools/tests/                          the tests check.py runs (and their helpers
 tools/build/                          what pages.py runs to write the READMEs, banners, site and previews
 tools/lib/                            shared by both: shot.js (the test browser), par.py, fonts.conf, tokens.json
 tools/seeds/, tools/kit/              demo data for screenshots and tests; the new-script template
+tools/siblings.json                   the features sibling scripts share, and why one goes without (see Where a script runs)
 tools/lava/                           the Enhanced lava renderer (lava.js), stamped into the lava scripts by tools/lava.py
 tools/trailer/                        rebuilds the landing page's trailer (assets/trailer/); its README says how the
                                       trailer is put together, scenes.json maps every scene by frame
@@ -58,6 +59,12 @@ tools/trailer/                        rebuilds the landing page's trailer (asset
   from this file. When a rule here changes, change the template too.
 - Desktop and phone versions of the same app are listed in `PAIR`, which adds the "Phone
   version" / "Desktop version" links and the "Also on your phone" / "Also on desktop" card.
+- **Siblings can't drift apart.** The Molten scripts (Molten Tools, Molten for Reddit and its phone version, Molten for
+  Discord) and Kaleidoscope with its phone version are families in `tools/siblings.json`. Every setting row and counter
+  in their panels is listed there once, under a feature, with how each sibling has it: its row's title, `has: <how>`
+  (a card, a choice that sets it, always on), or `no: <why not>`; a feature one site has alone gives its `why` once. A new
+  setting in one sibling means deciding about the others in the same change. `tools/tests/siblings.py` (run by
+  `tools/check.py`) fails on a row the list doesn't name, a listed row that's gone, or a sibling left out.
 
 ## Changing a script
 

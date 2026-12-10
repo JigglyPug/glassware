@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Molten Tools
 // @namespace    jigglypug
-// @version      3.9.1
+// @version      3.9.2
 // @description  YouTube QOL tools for YouTube and YouTube Music: a molten-glass lava theme with profiles, automatic video quality, auto-dismiss for "Still watching?", a title bar and seek bar that match the album art, a default-account switcher, and a screenshot-safe mode that hides your account names. Click the red lava button in the top bar for settings.
 // @match        https://www.youtube.com/*
 // @match        https://music.youtube.com/*
@@ -1003,6 +1003,7 @@
     videoFps: 15,         // how often the background video updates
     videoWidth: 128,      // px width of the tiny frame copy
     videoCropBars: true,  // detect and crop black bars baked into the video
+    pauseOnScroll: true,  // freeze the lava's motion while you scroll (smoother on long pages)
     enhancedLava: false,  // the blobs drawn as wax on the GPU (off until asked: it's the heaviest look)
     wax: 'clear',         // the GPU wax: 'clear' (like glue, the picture shows through) or 'solid'
     glowRims: true,       // the GPU wax: a bright edge and wet shine on every shape
@@ -4322,6 +4323,49 @@ html[data-lava-on] ytd-commentbox #underline .style-scope[class*="focus"] {
     }
   }
 
+  /* ---------- Glass extras: bright edges, text shadow, see-through video bars ---------- */
+  // Kept apart from the lava settings ("Reset performance settings" leaves them alone), as in Molten for Reddit.
+  const GLASS_DEFAULTS = { edges: true, textShadow: true, clearVideo: true };
+  const cleanGlass = v => { const o = {}; if (v && typeof v === 'object') for (const k of Object.keys(GLASS_DEFAULTS)) if (typeof v[k] === 'boolean') o[k] = v[k]; return o; };
+  const glass = Object.assign({}, GLASS_DEFAULTS, cleanGlass(gmGet('glass', {})));
+  const saveGlass = () => gmSet('glass', Object.assign({}, glass));
+  // the frosted surfaces are the theme's rules that blur what's behind them (player bar, menus, panels)
+  const FROSTED = (() => {
+    const out = [], src = (IS_MUSIC ? CSS : CSS_YT + CSS_YT_SKIN).replace(/\/\*[\s\S]*?\*\//g, ''), rx = /([^{}]+)\{[^{}]*backdrop-filter:\s*blur\(var\(--ui-blur\)\)[^{}]*\}/g;
+    let m; while ((m = rx.exec(src))) for (const x of m[1].split(',')) {
+      const t = x.trim(); if (!t || t.startsWith('@') || /ButtonShape|scroll-button/.test(t)) continue;   // panes only: buttons get no edge
+      const full = /^html\b/.test(t) ? t : (IS_MUSIC ? 'html' : 'html[data-lava-on]') + ' ' + t;
+      if (!out.includes(full)) out.push(full);
+    }
+    return out;
+  })();
+  const ON = IS_MUSIC ? 'html' : 'html[data-lava-on]';
+  const PLAYERS = IS_MUSIC
+    ? 'ytmusic-player,ytmusic-player #song-video,ytmusic-player .html5-video-player,ytmusic-player .html5-video-container'
+    : '#movie_player,.html5-video-player,.html5-video-container,ytd-player,#player-container-inner,#player-container-outer,#full-bleed-container,#player-full-bleed-container,#ytd-player';
+  const extrasEl = makeStyle('');
+  function writeExtras() {
+    const pre = sel => sel.split(',').map(x => ON + ' ' + x.trim()).join(',');
+    let css = '';
+    if (ENABLED && glass.edges && FROSTED.length) css += FROSTED.join(',') + '{border:1px solid rgba(255,255,255,.26)!important}';
+    if (ENABLED && glass.textShadow) css += ON + ' body{text-shadow:0 1px 3px rgba(0,0,0,.55),0 0 1px rgba(0,0,0,.35)}';
+    if (ENABLED && glass.clearVideo) css += pre(PLAYERS) + '{background:transparent!important;background-color:transparent!important}';
+    // while scrolling, the lava's motion holds still (the attribute is set only while the setting is on)
+    css += [SEL_BEFORE, SEL_AFTER, SEL_VIDEO, SEL_BLOBS].join(',').split(',').map(x => 'html[data-molten-scrolling] ' + x.trim()).join(',') +
+      '{animation-play-state:paused!important}';
+    extrasEl.textContent = css;
+  }
+  writeExtras();
+  gmWatch('glass', v => { Object.assign(glass, GLASS_DEFAULTS, cleanGlass(v)); writeExtras(); UI.refresh(); });
+  // Pause the lava while scrolling: YouTube Music scrolls inside its own boxes, so every scroll is heard
+  let scrolling = false, scrollIdle = 0;
+  document.addEventListener('scroll', () => {
+    if (!ENABLED || !lava.pauseOnScroll) return;
+    if (!scrolling) { scrolling = true; document.documentElement.setAttribute('data-molten-scrolling', ''); if (WAX && WAX.gl) WAX.gl.stop(); }
+    clearTimeout(scrollIdle);
+    scrollIdle = setTimeout(() => { scrolling = false; document.documentElement.removeAttribute('data-molten-scrolling'); if (WAX && WAX.gl) WAX.gl.start(); }, 250);
+  }, { capture: true, passive: true });
+
   function applyAnimState() {
     if (IS_MUSIC) document.documentElement.toggleAttribute('data-lava-still', !lavaOn);
   }
@@ -5070,6 +5114,7 @@ html[data-lava-on] ytd-commentbox #underline .style-scope[class*="focus"] {
     ENABLED = on;
     if (!fromOtherTab) gmSet('enabled', on);
     setStylesEnabled(on);
+    writeExtras();
     const root = document.documentElement;
     if (on) {
       applyAnimState();
@@ -5132,7 +5177,7 @@ html[data-lava-on] ytd-commentbox #underline .style-scope[class*="focus"] {
       // glassware:frame end
       '#ytt-panel{position:fixed;top:16px;right:16px;width:400px;box-sizing:border-box;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);' +
       'display:flex;flex-direction:column;z-index:2147483647;background:radial-gradient(120% 40% at 0% 0%,rgba(255,0,51,.16),transparent 64%),var(--mt-glass);' +
-      '-webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%);color:var(--mt-text);' +
+      '-webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%);color:var(--mt-text);text-shadow:none;' +
       'border:1px solid var(--mt-edge);border-radius:22px;box-shadow:0 0 0 .5px rgba(255,0,51,.35),0 0 40px -12px rgba(255,0,51,.45),0 14px 44px var(--mt-drop),inset 0 1px 0 var(--mt-hl);' +
       'font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:opacity .15s ease;text-align:left}' +
       '#ytt-panel.ytt-peek{opacity:.18}' +
@@ -5603,8 +5648,15 @@ html[data-lava-on] ytd-commentbox #underline .style-scope[class*="focus"] {
       btn(pb, 'Reset ' + PROFILE_NAMES[lavaStore.profile] + ' profile', () => { lavaResetProfile(); render(); });
       all.append(pb);
 
+      section(all, 'Glass (all profiles)');
+      const gset = k => v => { glass[k] = v; saveGlass(); writeExtras(); render(); }, gget = k => () => glass[k];
+      toggleRow(all, 'Bright edges', 'One thin white line around the player bar, menus and panels', gget('edges'), gset('edges'));
+      toggleRow(all, 'Text shadow', 'Keeps the white writing readable over bright lava', gget('textShadow'), gset('textShadow'));
+      toggleRow(all, 'See-through video bars', 'The black around narrow or wide videos shows the lava instead', gget('clearVideo'), gset('clearVideo'));
+
       section(all, 'Performance (all profiles)');
       const S = SHARED_DEFAULTS;
+      toggleRow(all, 'Pause the lava while scrolling', 'Smoother on long pages', get('pauseOnScroll'), set('pauseOnScroll'));
       toggleRow(all, 'Use the playing video', IS_MUSIC ? 'When off, the lava uses the album art only' : 'On YouTube the lava needs this on', get('video'), set('video'));
       if (lava.video) {
         sliderRow(all, 'Frame rate', 'Lower is lighter on your GPU. It\'s blurred anyway', { min: 1, max: 60, step: 1, unit: 'fps', hardMin: 1, hardMax: 60 },

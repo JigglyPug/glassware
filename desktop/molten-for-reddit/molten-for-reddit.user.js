@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Molten for Reddit
 // @namespace    molten-tools
-// @version      2.5.1
+// @version      2.5.2
 // @description  Molten glass for new Reddit: a lava-lamp background made from the video or image you're looking at, clear-glass posts and comments, Calm / User / Crazy profiles, best video quality, art-colored seek bar, Arctic Shift profile lookup, plus Reddit QOL tweaks. Click the orange lava button in the top bar for settings.
 // @match        https://www.reddit.com/*
 // @match        https://sh.reddit.com/*
@@ -670,7 +670,7 @@ div.lava-blobs {
   const vs = {
     key: '', on: false, drawn: false, lastTime: -1, nextSample: 0,
     union: null, samples: 0, rect: null, lastEnsure: 0, lastClean: 0,
-    buf: null, bctx: null, small: null, sctx: null, cropBroken: false,
+    buf: null, bctx: null, small: null, sctx: null, cropBroken: false, colorAt: 0, unreadable: false,
   };
   let vCanvas = null;
 
@@ -1081,7 +1081,7 @@ div.lava-blobs {
 
   function drawVideo(v) {
     const key = (v.currentSrc || '') + '|' + v.videoWidth + 'x' + v.videoHeight;
-    if (key !== vs.key) { vs.key = key; resetCrop(); vs.drawn = false; }
+    if (key !== vs.key) { vs.key = key; resetCrop(); vs.drawn = false; vs.colorAt = 0; vs.unreadable = false; }
     const now = performance.now();
     const crop = CONFIG.videoCropBars && !vs.cropBroken;
     if (crop && now >= vs.nextSample) { sampleCrop(v); vs.nextSample = now + (vs.samples < 12 ? 1000 : 4000); }
@@ -1102,6 +1102,14 @@ div.lava-blobs {
     }
     vs.lastTime = v.currentTime;
     vs.drawn = true;
+    // the playing video's own colour for the title bar, seek bar and wax, every 2 seconds, as Molten Tools does on
+    // YouTube (Reddit streams its videos from the page, so their frames can be read; if one can't, the poster's stays)
+    if (!vs.unreadable && now >= vs.colorAt) {
+      vs.colorAt = now + 2000;
+      const col = TITLE.fromFrame(vs.buf);
+      if (col === false) vs.unreadable = true;
+      else if (col) try { waxWant = col; } catch (e) { /* the wax comes later in the script */ }
+    }
   }
 
   /* ---------- on/off ---------- */
@@ -2178,7 +2186,15 @@ div.lava-blobs {
     }
     function off() { source = ''; clear(); }
 
-    return { fromUrl, colorOf, tick, refresh, off, image, yielded: () => yielded, color: () => (wanted ? css(wanted) : ''), seek: () => (seekShown ? css(seekShown) : '') };
+    // a video frame (a canvas copy of it): false when it can't be read, so the caller stops trying
+    function fromFrame(cv) {
+      if (!active() || !cv) return null;
+      let col; try { col = pick(cv); } catch (e) { return false; }
+      if (col) apply(col);
+      return col;
+    }
+
+    return { fromUrl, fromFrame, colorOf, tick, refresh, off, image, yielded: () => yielded, color: () => (wanted ? css(wanted) : ''), seek: () => (seekShown ? css(seekShown) : '') };
   })();
   gmWatch('general', v => { Object.assign(gen, GEN_DEFAULTS, v || {}); TITLE.refresh(); UI.refresh(); });
 

@@ -4,7 +4,7 @@
 
 <img src="images/banner.svg" alt="Molten Tools: Molten glass and quality-of-life fixes for YouTube." width="100%">
 
-[![Install](https://img.shields.io/badge/Install-v3.9.1-ff0033?style=for-the-badge)](https://raw.githubusercontent.com/JigglyPug/glassware/main/desktop/molten-tools/molten-tools.user.js) [![Website](https://img.shields.io/badge/Website-product%20page-222?style=for-the-badge)](https://jigglypug.github.io/glassware/desktop/molten-tools/)
+[![Install](https://img.shields.io/badge/Install-v3.9.2-ff0033?style=for-the-badge)](https://raw.githubusercontent.com/JigglyPug/glassware/main/desktop/molten-tools/molten-tools.user.js) [![Website](https://img.shields.io/badge/Website-product%20page-222?style=for-the-badge)](https://jigglypug.github.io/glassware/desktop/molten-tools/)
 
 ![Runs on](https://img.shields.io/badge/runs%20on-YouTube%2C%20YouTube%20Music-555?style=flat-square) ![Platform](https://img.shields.io/badge/platform-Desktop-555?style=flat-square)
 
@@ -34,8 +34,8 @@ Molten Tools gives YouTube and YouTube Music a molten-glass lava background, plu
 
 ## What's new
 
+- **3.9.2** (2026-12-09): New Glass settings on the Lava tab: Bright edges, Text shadow and See-through video bars, the same as in Molten for Reddit and Discord. All three start on. Pause the lava while scrolling, with the performance settings. It starts on, and holds Enhanced lava's wax still too.
 - **3.9.1** (2026-12-09): Enhanced lava now reaches the bottom of the window. On pages with a bar across the top, a strip as tall as that bar was missing from the bottom of the wax.
 - **3.9.0** (2026-12-09): Enhanced lava: the blobs can be drawn as glossy wax on your GPU, merging and pinching apart like a real lava lamp. Turn it on under the blobs switch; it's off until you do. Pick Clear wax, like glue that the picture shows through, or Solid. Glowing rims, on unless you turn them off: a bright edge and a wet shine on each piece of wax, so overlapping wax is easy to tell apart. If your browser can't draw it, the usual blobs stay.
-- **3.8.6** (2026-11-19): A new icon in the family style: the play button softens and melts at its lower edge, in the same yellow-to-red as Molten for Discord.
 
 [Every change](CHANGES.md)

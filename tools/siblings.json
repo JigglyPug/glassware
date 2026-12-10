@@ -1,0 +1,475 @@
+{
+ "molten": {
+  "scripts": [
+   "desktop/molten-tools",
+   "desktop/molten-for-reddit",
+   "mobile/molten-for-reddit-mobile",
+   "desktop/molten-for-discord"
+  ],
+  "features": {
+   "On/off card": {
+    "desktop/molten-tools": "Molten Tools",
+    "desktop/molten-for-reddit": "Molten for Reddit",
+    "mobile/molten-for-reddit-mobile": "Molten for Reddit",
+    "desktop/molten-for-discord": "has: an on/off card drawn by its own card code, same words"
+   },
+   "Lava switch": {
+    "desktop/molten-tools": "Lava animation + Lava background",
+    "desktop/molten-for-reddit": "Lava background",
+    "mobile/molten-for-reddit-mobile": "Lava background",
+    "desktop/molten-for-discord": "Lava background"
+   },
+   "Match my device": {
+    "desktop/molten-tools": "Match my device",
+    "desktop/molten-for-reddit": "Match my device",
+    "mobile/molten-for-reddit-mobile": "Match my device",
+    "desktop/molten-for-discord": "Match my device"
+   },
+   "Console logging": {
+    "desktop/molten-tools": "Log to the console",
+    "desktop/molten-for-reddit": "Log to the console",
+    "mobile/molten-for-reddit-mobile": "Log to the console",
+    "desktop/molten-for-discord": "Log to the console"
+   },
+   "Blur": {
+    "desktop/molten-tools": "Blur",
+    "desktop/molten-for-reddit": "Blur",
+    "mobile/molten-for-reddit-mobile": "no: the phone keeps its panel simple: the lava profile sets this",
+    "desktop/molten-for-discord": "Blur"
+   },
+   "Brightness": {
+    "desktop/molten-tools": "Brightness",
+    "desktop/molten-for-reddit": "Brightness",
+    "mobile/molten-for-reddit-mobile": "no: the phone keeps its panel simple: the lava profile sets this",
+    "desktop/molten-for-discord": "Brightness"
+   },
+   "Saturation": {
+    "desktop/molten-tools": "Saturation",
+    "desktop/molten-for-reddit": "Saturation",
+    "mobile/molten-for-reddit-mobile": "no: the phone keeps its panel simple: the lava profile sets this",
+    "desktop/molten-for-discord": "Saturation"
+   },
+   "Zoom": {
+    "desktop/molten-tools": "Zoom",
+    "desktop/molten-for-reddit": "Zoom",
+    "mobile/molten-for-reddit-mobile": "no: the phone keeps its panel simple: the lava profile sets this",
+    "desktop/molten-for-discord": "Zoom"
+   },
+   "Random motion": {
+    "desktop/molten-tools": "Random motion",
+    "desktop/molten-for-reddit": "Random motion",
+    "mobile/molten-for-reddit-mobile": "no: the phone keeps its panel simple: the lava profile sets this",
+    "desktop/molten-for-discord": "Random motion"
+   },
+   "Speed": {
+    "desktop/molten-tools": "Speed",
+    "desktop/molten-for-reddit": "Speed",
+    "mobile/molten-for-reddit-mobile": "no: the phone keeps its panel simple: the lava profile sets this",
+    "desktop/molten-for-discord": "Speed"
+   },
+   "Amount": {
+    "desktop/molten-tools": "Amount",
+    "desktop/molten-for-reddit": "Amount",
+    "mobile/molten-for-reddit-mobile": "no: the phone keeps its panel simple: the lava profile sets this",
+    "desktop/molten-for-discord": "Amount"
+   },
+   "Moving color blobs": {
+    "desktop/molten-tools": "Moving color blobs",
+    "desktop/molten-for-reddit": "Moving color blobs",
+    "mobile/molten-for-reddit-mobile": "no: the phone keeps its panel simple: the lava profile sets this",
+    "desktop/molten-for-discord": "Moving color blobs"
+   },
+   "Blob smoothness": {
+    "desktop/molten-tools": "Smoothness",
+    "desktop/molten-for-reddit": "Blob smoothness",
+    "mobile/molten-for-reddit-mobile": "no: the phone keeps its panel simple: the lava profile sets this",
+    "desktop/molten-for-discord": "Blob smoothness"
+   },
+   "New blob path every song": {
+    "desktop/molten-tools": "New blob path every song",
+    "why": "only YouTube Music plays songs; elsewhere the path stays until Shuffle"
+   },
+   "Enhanced lava": {
+    "desktop/molten-tools": "Enhanced lava",
+    "desktop/molten-for-reddit": "Enhanced lava",
+    "mobile/molten-for-reddit-mobile": "Enhanced lava",
+    "desktop/molten-for-discord": "Enhanced lava"
+   },
+   "Glowing rims": {
+    "desktop/molten-tools": "Glowing rims",
+    "desktop/molten-for-reddit": "Glowing rims",
+    "mobile/molten-for-reddit-mobile": "Glowing rims",
+    "desktop/molten-for-discord": "Glowing rims"
+   },
+   "Wax": {
+    "desktop/molten-tools": "Wax",
+    "desktop/molten-for-reddit": "Wax",
+    "mobile/molten-for-reddit-mobile": "Wax",
+    "desktop/molten-for-discord": "Wax"
+   },
+   "Album art resolution": {
+    "desktop/molten-tools": "Album art resolution",
+    "why": "only YouTube Music has album art; the others use pictures at their own size"
+   },
+   "Videos in the lava": {
+    "desktop/molten-tools": "Use the playing video",
+    "desktop/molten-for-reddit": "Playing videos",
+    "mobile/molten-for-reddit-mobile": "no: always on: the phone keeps its panel simple",
+    "desktop/molten-for-discord": "Videos and streams"
+   },
+   "Frame rate": {
+    "desktop/molten-tools": "Frame rate",
+    "desktop/molten-for-reddit": "Frame rate",
+    "mobile/molten-for-reddit-mobile": "no: always on: the phone keeps its panel simple",
+    "desktop/molten-for-discord": "Frame rate"
+   },
+   "Frame copy width": {
+    "desktop/molten-tools": "Frame copy width",
+    "desktop/molten-for-reddit": "Frame copy width",
+    "mobile/molten-for-reddit-mobile": "no: always on: the phone keeps its panel simple",
+    "desktop/molten-for-discord": "Frame copy width"
+   },
+   "Crop black bars": {
+    "desktop/molten-tools": "Crop black bars",
+    "desktop/molten-for-reddit": "Crop black bars",
+    "mobile/molten-for-reddit-mobile": "no: always on: the phone keeps its panel simple",
+    "desktop/molten-for-discord": "Crop black bars"
+   },
+   "See-through video bars": {
+    "desktop/molten-tools": "See-through video bars",
+    "desktop/molten-for-reddit": "See-through video bars",
+    "mobile/molten-for-reddit-mobile": "See-through video bars",
+    "desktop/molten-for-discord": "See-through video bars"
+   },
+   "Pane blur": {
+    "desktop/molten-tools": "Frosted-glass blur",
+    "desktop/molten-for-reddit": "Blur behind posts",
+    "mobile/molten-for-reddit-mobile": "has: the Glass choice (Clear, Soft, Frosted) sets it",
+    "desktop/molten-for-discord": "Blur behind panes"
+   },
+   "Pane frost": {
+    "desktop/molten-tools": "no: YouTube's theme draws its own panes; only their blur changes",
+    "desktop/molten-for-reddit": "Frost on posts",
+    "mobile/molten-for-reddit-mobile": "has: the Glass choice (Clear, Soft, Frosted) sets it",
+    "desktop/molten-for-discord": "Frost on the chat"
+   },
+   "Header frost": {
+    "desktop/molten-tools": "no: not brought over: only edges, text shadow, video bars and scroll pause were chosen for Molten Tools",
+    "desktop/molten-for-reddit": "Header & sidebar frost",
+    "mobile/molten-for-reddit-mobile": "has: the Glass choice (Clear, Soft, Frosted) sets it",
+    "desktop/molten-for-discord": "Sidebar & header frost"
+   },
+   "Roundness": {
+    "desktop/molten-tools": "no: YouTube's theme keeps its own corners",
+    "desktop/molten-for-reddit": "Roundness",
+    "mobile/molten-for-reddit-mobile": "no: always on: the phone keeps its panel simple",
+    "desktop/molten-for-discord": "Roundness"
+   },
+   "Bright edges": {
+    "desktop/molten-tools": "Bright edges",
+    "desktop/molten-for-reddit": "Bright edges on posts",
+    "mobile/molten-for-reddit-mobile": "no: always on: the phone keeps its panel simple",
+    "desktop/molten-for-discord": "Bright edges"
+   },
+   "Text shadow": {
+    "desktop/molten-tools": "Text shadow",
+    "desktop/molten-for-reddit": "Text shadow",
+    "mobile/molten-for-reddit-mobile": "no: always on: the phone keeps its panel simple",
+    "desktop/molten-for-discord": "Text shadow"
+   },
+   "Clear leftover backgrounds": {
+    "desktop/molten-tools": "no: not brought over: only edges, text shadow, video bars and scroll pause were chosen for Molten Tools",
+    "desktop/molten-for-reddit": "Clear leftover solid backgrounds",
+    "mobile/molten-for-reddit-mobile": "no: always on: the phone keeps its panel simple",
+    "desktop/molten-for-discord": "Clear leftover solid backgrounds"
+   },
+   "Pause the lava while scrolling": {
+    "desktop/molten-tools": "Pause the lava while scrolling",
+    "desktop/molten-for-reddit": "Pause the lava while scrolling",
+    "mobile/molten-for-reddit-mobile": "no: always on: the phone keeps its panel simple",
+    "desktop/molten-for-discord": "Pause the lava while scrolling"
+   },
+   "Follow media as you scroll": {
+    "desktop/molten-tools": "no: the lava follows the playing video or song, not the page",
+    "desktop/molten-for-reddit": "Follow posts as you scroll",
+    "mobile/molten-for-reddit-mobile": "no: always on: the phone keeps its panel simple",
+    "desktop/molten-for-discord": "Follow media as you scroll"
+   },
+   "Pause when the window is in the background": {
+    "desktop/molten-for-discord": "Pause when Discord isn't the active window",
+    "why": "Discord only so far"
+   },
+   "Title bar colour": {
+    "desktop/molten-tools": "Match the title bar to the art + Tone",
+    "desktop/molten-for-reddit": "Match the title bar to the art + Tone",
+    "mobile/molten-for-reddit-mobile": "no: phones have no title bar; the address bar follows the seek bar colour",
+    "desktop/molten-for-discord": "Match the title bar to the art + Tone"
+   },
+   "Seek bar colour": {
+    "desktop/molten-tools": "Match the seek bar to the art + Tone",
+    "desktop/molten-for-reddit": "Match the seek bar to the art + Tone",
+    "mobile/molten-for-reddit-mobile": "Match the video seek bar to the art + Seek bar tone",
+    "desktop/molten-for-discord": "Match the seek bar to the art + Tone"
+   },
+   "Hide my names": {
+    "desktop/molten-tools": "Hide my account names",
+    "desktop/molten-for-discord": "Hide my name and avatar",
+    "why": "Reddit has no screenshot safe yet"
+   },
+   "Blur my picture": {
+    "desktop/molten-tools": "Blur my profile pictures",
+    "desktop/molten-for-discord": "Blur my avatar",
+    "why": "Reddit has no screenshot safe yet"
+   },
+   "First names too": {
+    "desktop/molten-tools": "First names too",
+    "why": "only Google accounts show a first name"
+   },
+   "Set quality automatically": {
+    "desktop/molten-tools": "Set quality automatically",
+    "why": "YouTube's own player and accounts"
+   },
+   "60 fps videos": {
+    "desktop/molten-tools": "60 fps videos",
+    "why": "YouTube's own player and accounts"
+   },
+   "Music videos": {
+    "desktop/molten-tools": "Music videos",
+    "why": "YouTube's own player and accounts"
+   },
+   "Prefer Premium bitrate": {
+    "desktop/molten-tools": "Prefer Premium bitrate",
+    "why": "YouTube's own player and accounts"
+   },
+   "Sharp from the first second": {
+    "desktop/molten-tools": "Sharp from the first second",
+    "why": "YouTube's own player and accounts"
+   },
+   "Resize player in theater mode": {
+    "desktop/molten-tools": "Resize player in theater mode",
+    "why": "YouTube's own player and accounts"
+   },
+   "Remove black bars": {
+    "desktop/molten-tools": "Remove black bars",
+    "why": "YouTube's own player and accounts"
+   },
+   "Use the player API": {
+    "desktop/molten-tools": "Use the player API",
+    "why": "YouTube's own player and accounts"
+   },
+   "Set quality as early as possible": {
+    "desktop/molten-tools": "Set quality as early as possible",
+    "why": "YouTube's own player and accounts"
+   },
+   "Theater error-screen fix": {
+    "desktop/molten-tools": "Theater error-screen fix",
+    "why": "YouTube's own player and accounts"
+   },
+   "Use the theater cookie": {
+    "desktop/molten-tools": "Use the theater cookie",
+    "why": "YouTube's own player and accounts"
+   },
+   "Open videos in theater mode": {
+    "desktop/molten-tools": "Open videos in theater mode",
+    "why": "YouTube's own player and accounts"
+   },
+   "Use a custom height": {
+    "desktop/molten-tools": "Use a custom height",
+    "why": "YouTube's own player and accounts"
+   },
+   "Custom height": {
+    "desktop/molten-tools": "Custom height",
+    "why": "YouTube's own player and accounts"
+   },
+   "Default": {
+    "desktop/molten-tools": "Default",
+    "why": "YouTube's own player and accounts"
+   },
+   "How": {
+    "desktop/molten-tools": "How",
+    "why": "YouTube's own player and accounts",
+    "desktop/molten-for-discord": "How"
+   },
+   "Log switching to the console": {
+    "desktop/molten-tools": "Log switching to the console",
+    "why": "YouTube's own player and accounts"
+   },
+   "Auto-switch when this app launches": {
+    "desktop/molten-tools": "Auto-switch when this app launches",
+    "why": "YouTube's own player and accounts"
+   },
+   "Auto-dismiss \"Still watching?\"": {
+    "desktop/molten-tools": "Auto-dismiss \"Still watching?\" + counter: dismissed",
+    "why": "only YouTube asks whether you are still watching"
+   },
+   "Reddit video quality": {
+    "desktop/molten-for-reddit": "Video quality",
+    "mobile/molten-for-reddit-mobile": "has: the Video tab's Quality choice",
+    "why": "YouTube sets quality its own way; Discord plays videos as sent"
+   },
+   "Auto-expand \"more replies\"": {
+    "desktop/molten-for-reddit": "Auto-expand \"more replies\" + counter: replies",
+    "mobile/molten-for-reddit-mobile": "Auto-expand \"more replies\" + counter: replies",
+    "why": "Reddit's own pages"
+   },
+   "Default sort": {
+    "desktop/molten-for-reddit": "Default sort",
+    "mobile/molten-for-reddit-mobile": "Default sort",
+    "why": "Reddit's own pages"
+   },
+   "Show 🔍 next to the name": {
+    "desktop/molten-for-reddit": "Show 🔍 next to the name",
+    "mobile/molten-for-reddit-mobile": "Show 🔍 next to the name",
+    "why": "Reddit's own pages"
+   },
+   "How many": {
+    "desktop/molten-for-reddit": "How many",
+    "mobile/molten-for-reddit-mobile": "How many",
+    "why": "Reddit's own pages"
+   },
+   "Opens": {
+    "desktop/molten-for-reddit": "Opens",
+    "mobile/molten-for-reddit-mobile": "Opens",
+    "why": "Reddit's own pages"
+   },
+   "Order": {
+    "desktop/molten-for-reddit": "Order",
+    "mobile/molten-for-reddit-mobile": "Order",
+    "why": "Reddit's own pages"
+   },
+   "Hide the right sidebar": {
+    "desktop/molten-for-reddit": "Hide the right sidebar",
+    "why": "Reddit's desktop layout (the phone has no sidebar)"
+   },
+   "Hide the legal links": {
+    "desktop/molten-for-reddit": "Hide the legal links",
+    "why": "Reddit's desktop layout (the phone has no sidebar)"
+   },
+   "Hide \"Open in app\" prompts": {
+    "mobile/molten-for-reddit-mobile": "Hide \"Open in app\" prompts + counter: appPrompts",
+    "why": "only Reddit on a phone pushes its app"
+   },
+   "Calm during calls and streams": {
+    "desktop/molten-for-discord": "Calm during calls and streams",
+    "why": "Discord's own servers, calls, messages and media"
+   },
+   "Count my activity": {
+    "desktop/molten-for-discord": "Count my activity",
+    "why": "Discord's own servers, calls, messages and media"
+   },
+   "Keep": {
+    "desktop/molten-for-discord": "Keep",
+    "why": "Discord's own servers, calls, messages and media"
+   },
+   "Direct messages": {
+    "desktop/molten-for-discord": "Direct messages",
+    "why": "Discord's own servers, calls, messages and media"
+   },
+   "Images and videos": {
+    "desktop/molten-for-discord": "Images and videos",
+    "why": "Discord's own servers, calls, messages and media"
+   },
+   "Messages in chosen channels": {
+    "desktop/molten-for-discord": "Messages in chosen channels",
+    "why": "Discord's own servers, calls, messages and media"
+   },
+   "Server icons": {
+    "desktop/molten-for-discord": "Server icons",
+    "why": "Discord's own servers, calls, messages and media"
+   },
+   "Keep a Recent list": {
+    "desktop/molten-for-discord": "Keep a Recent list",
+    "why": "Discord's own servers, calls, messages and media"
+   },
+   "Lava around opened media": {
+    "desktop/molten-for-discord": "Lava around opened media",
+    "why": "Discord's own servers, calls, messages and media"
+   },
+   "Lava blobs": {
+    "desktop/molten-for-discord": "Lava blobs",
+    "why": "Discord's own servers, calls, messages and media"
+   },
+   "Lava drop on channels": {
+    "desktop/molten-for-discord": "Lava drop on channels",
+    "why": "Discord's own servers, calls, messages and media"
+   },
+   "Lava drop on messages": {
+    "desktop/molten-for-discord": "Lava drop on messages",
+    "why": "Discord's own servers, calls, messages and media"
+   },
+   "Lava glow on mentions": {
+    "desktop/molten-for-discord": "Lava glow on mentions",
+    "why": "Discord's own servers, calls, messages and media"
+   },
+   "Other servers with your color": {
+    "desktop/molten-for-discord": "Other servers with your color",
+    "why": "Discord's own servers, calls, messages and media"
+   },
+   "Profiles in the lava": {
+    "desktop/molten-for-discord": "Profiles in the lava",
+    "why": "Discord's own servers, calls, messages and media"
+   },
+   "Server colors": {
+    "desktop/molten-for-discord": "Server colors",
+    "why": "Discord's own servers, calls, messages and media"
+   },
+   "Show favorites when you point at the lava button": {
+    "desktop/molten-for-discord": "Show favorites when you point at the lava button",
+    "why": "Discord's own servers, calls, messages and media"
+   },
+   "Strength": {
+    "desktop/molten-for-discord": "Strength",
+    "why": "Discord's own servers, calls, messages and media"
+   },
+   "This server's color": {
+    "desktop/molten-for-discord": "This server's color",
+    "why": "Discord's own servers, calls, messages and media"
+   },
+   "Voice in the lava": {
+    "desktop/molten-for-discord": "Voice in the lava",
+    "why": "Discord's own servers, calls, messages and media"
+   },
+   "Where": {
+    "desktop/molten-for-discord": "Where",
+    "why": "Discord's own servers, calls, messages and media"
+   },
+   "Blur this channel": {
+    "desktop/molten-for-discord": "Blur this channel",
+    "why": "Discord's own servers, calls, messages and media"
+   },
+   "Channels picked": {
+    "desktop/molten-for-discord": "Channels picked",
+    "why": "Discord's own servers, calls, messages and media"
+   }
+  }
+ },
+ "kaleidoscope": {
+  "scripts": [
+   "desktop/kaleidoscope",
+   "mobile/kaleidoscope-mobile"
+  ],
+  "features": {
+   "Hide planned sequels": {
+    "desktop/kaleidoscope": "Hide planned sequels",
+    "mobile/kaleidoscope-mobile": "Hide planned sequels"
+   },
+   "Match my device": {
+    "desktop/kaleidoscope": "Match my device",
+    "mobile/kaleidoscope-mobile": "Match my device"
+   },
+   "Sections both have": {
+    "desktop/kaleidoscope": "section: Appearance + section: Button + section: List + section: Missing sequels ( + section: Mood + section: Standing preferences",
+    "mobile/kaleidoscope-mobile": "section: Appearance + section: Button + section: List + section: Missing sequels ( + section: Mood + section: Standing preferences"
+   },
+   "Recommendations through Claude": {
+    "desktop/kaleidoscope": "section: Get recommendations + section: Send to + section: Last board + section: Claude",
+    "why": "on purpose: the phone copies a prompt instead of opening Claude and a board (decided December 2026)"
+   },
+   "Prompt modes on the phone": {
+    "mobile/kaleidoscope-mobile": "section: Pick a mode + section: Changes since last prompt + section: Your AniList username",
+    "why": "on purpose: desktop reads the AniList page it is on and sends the prompt itself (decided December 2026)"
+   }
+  },
+  "sections": true
+ }
+}

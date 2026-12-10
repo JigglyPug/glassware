@@ -174,6 +174,12 @@ for p in paths:
     n += 1; ok(has == listed, f"{info(p)[1]}: {'has the lava marker but is missing from' if has else 'is listed in'} LAVA in tools/lava.py" + ('' if has else ' but has no glassware:lava marker'))
 for p in paths:
     n += 1; ok(f'{info(p)[0]}/{info(p)[1]}' in _frame.FRAMES, f'{info(p)[1]}: list it in FRAMES in tools/frame.py so its shared controls are stamped')
+# siblings (tools/tests/siblings.py): the Molten scripts, and Kaleidoscope with its phone version, can't drift apart; every
+# setting row and counter is in tools/siblings.json with how each sibling has it, or why it goes without
+sys.path.insert(0, f'{HERE}/tests')
+import siblings as _siblings
+for b in _siblings.check(): ok(False, b)
+n += 1
 ok(subprocess.run(['node', '--check', _f.name], capture_output=True).returncode == 0, 'tools/kit/template.js makes a script with a syntax error (python3 tools/new_script.py tools/kit/example.json --dry)'); n += 1
 for p, src in {**S, **KIT}.items():
     plat, slug = info(p); name = hdr(src, 'name'); n += 6

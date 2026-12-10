@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 3.9.2 · 2026-12-09
+
+- New Glass settings on the Lava tab: Bright edges, Text shadow and See-through video bars, the same as in Molten for Reddit and Discord. All three start on.
+- Pause the lava while scrolling, with the performance settings. It starts on, and holds Enhanced lava's wax still too.
+
 ## 3.9.1 · 2026-12-09
 
 - Enhanced lava now reaches the bottom of the window. On pages with a bar across the top, a strip as tall as that bar was missing from the bottom of the wax.

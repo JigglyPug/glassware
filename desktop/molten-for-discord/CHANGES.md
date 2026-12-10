@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 1.1.2 · 2026-12-09
+
+- Enhanced lava now shows around a video in fullscreen. Before, the fullscreen video got the liquid but no blobs.
+
 ## 1.1.1 · 2026-12-09
 
 - Enhanced lava now reaches the bottom of the window. On pages with a bar across the top, a strip as tall as that bar was missing from the bottom of the wax.

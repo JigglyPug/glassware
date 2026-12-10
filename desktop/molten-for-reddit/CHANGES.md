@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 2.5.2 · 2026-12-09
+
+- The title bar, seek bar and wax now follow a playing video's colours as they change, every 2 seconds, instead of keeping its poster's colour.
+
 ## 2.5.1 · 2026-12-09
 
 - Enhanced lava now reaches the bottom of the window. On pages with a bar across the top, a strip as tall as that bar was missing from the bottom of the wax.
