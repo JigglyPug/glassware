@@ -1,4 +1,5 @@
-"""Opened media: lava around it in Molten for Discord, and no Looking-Glass badge on top of it.
+"""Opened media and what sits on top: lava around it in Molten for Discord, no Looking-Glass badge on top of it,
+and no Kaleidoscope button on top of AniList's own.
 
     python3 tools/tests/mediatest.py
 
@@ -14,6 +15,8 @@ layer of its own, so its art covered wax left in the body) and back to the body 
 builds its layout after the script starts (tools/tests/fixtures/ytmusic-player.js).
 Looking-Glass: its badge hides while a layer over the whole page (a picture viewer) or an open dialog sits on
 top of its video, and comes back when that closes.
+Kaleidoscope: in a narrow window AniList puts its own round menu button in the bottom-right corner; the ✦ moves
+above it, and back to the corner when it goes.
 Prints "== opened media: clean" or the problems.
 """
 import json, os, subprocess, sys
@@ -155,6 +158,19 @@ YTMUSIC = r"""(async () => {
   return out;
 })()"""
 
+ANILIST = r"""(async () => {
+  const w = ms => new Promise(r => setTimeout(r, ms));
+  const nav = document.createElement('div'); nav.className = 'mobile-nav';
+  const h = document.createElement('div'); h.className = 'hamburger'; h.style.cssText = 'position:fixed;right:35px;bottom:25px;width:50px;height:50px;border-radius:50%;background:#152232';
+  nav.append(h); document.body.append(nav);
+  const btn = () => { const r = document.querySelector('kaleidoscope-root'); return r && r.shadowRoot && r.shadowRoot.getElementById('kaleidoscope-toggle'); };
+  const hit = () => { const b = btn(); if (!b || b.style.display === 'none') return 'no button'; const a = b.getBoundingClientRect(), c = h.getBoundingClientRect(); return a.right > c.left && a.left < c.right && a.bottom > c.top && a.top < c.bottom ? 'covers' : 'clear'; };
+  let over = hit(); for (let t = 0; t < 4000 && over !== 'clear'; t += 100) { await w(100); over = hit(); }
+  nav.remove(); dispatchEvent(new Event('resize')); await w(100);
+  const b = btn(), r = b && b.getBoundingClientRect();
+  return { withMenu: over, back: r ? Math.round(innerHeight - r.bottom) : null };
+})()"""
+
 def run(script, url, drive, *extra):
     r = subprocess.run(['node', f'{HERE}/lib/shot.js', f'{R}/{script}', url, '/dev/null', *extra, '--eval', drive, '--print'], capture_output=True, text=True)
     v = next((json.loads(l[5:]) for l in r.stdout.splitlines() if l.startswith('EVAL ')), None)
@@ -198,6 +214,9 @@ else:
     want(l['before'] == 1 and l['afterClose'] == 1 and l['end'] == 1, f'looking-glass: the badge didn\'t show on its own (or come back): {l}')
     want(l['fullscreenLayer'] == 0, 'looking-glass: the badge stayed on top of a layer over the whole page')
     want(l['dialog'] == 0, 'looking-glass: the badge stayed on top of an open dialog')
+k, err = run('desktop/kaleidoscope/kaleidoscope.user.js', 'https://anilist.co/home', ANILIST)
+if not isinstance(k, dict): bad.append('kaleidoscope: the AniList test page gave nothing back: ' + err)
+else: want(k['withMenu'] == 'clear' and k['back'] == 20, f'kaleidoscope: the corner button covered AniList\'s own menu button in a narrow window, or didn\'t go back to the corner: {k}')
 for b in bad: print('opened media: ' + b)
 if not bad: print('== opened media: clean')
 sys.exit(1 if bad else 0)

@@ -51,8 +51,9 @@ It checks, in order:
              return junk or drop (when one of them or the test changed)
   hand-off   tools/tests/ownertest.py: Prism keeps standing by for a script that holds the title bar, also
              after being switched off and on (when Prism or the test changed)
-  opened media tools/tests/mediatest.py: Discord's lava around opened media, YouTube Music's player-page wax, Looking-Glass's badge under viewers
-  your data  tools/tests/discorddata.py: Molten for Discord's export, import hashlib, and erase (when it changed)
+  opened media tools/tests/mediatest.py: Discord's lava around opened media, YouTube Music's player-page wax,
+             Looking-Glass's badge under viewers, Kaleidoscope's button clear of AniList's menu button
+  your data  tools/tests/discorddata.py: Molten for Discord's export, import (an untrusted file) and erase (when it changed)
   logging    tools/tests/logtest.py: with logging on, Molten Tools never prints an account's name, handle,
              email or id (when Molten Tools changed)
   kaleidoscope  tools/tests/boardtest.py: a hostile board can't send anything out; tools/tests/handofftest.py:
@@ -697,16 +698,16 @@ if wants(owner_tool, 'desktop/prism' in changed):
 
 # ------------------------------------------------------------------ opened media
 # tools/tests/mediatest.py: Molten for Discord's lava around opened media, Molten Tools' wax on YouTube Music's player
-# page, Looking-Glass's badge under viewers
+# page, Looking-Glass's badge under viewers, Kaleidoscope's corner button clear of AniList's menu button
 mt_tool = git('diff', '--quiet', 'origin/main', '--', 'tools/tests/mediatest.py', 'tools/tests/fixtures/ytmusic-player.js').returncode != 0
-if wants(mt_tool, 'desktop/molten-for-discord' in changed, 'desktop/looking-glass' in changed, 'desktop/molten-tools' in changed):
+if wants(mt_tool, 'desktop/molten-for-discord' in changed, 'desktop/looking-glass' in changed, 'desktop/molten-tools' in changed, 'desktop/kaleidoscope' in changed):
     head('opened media')
     r = subprocess.run([sys.executable, f'{HERE}/tests/mediatest.py'], capture_output=True, text=True)
     lines = [l for l in r.stdout.splitlines() if l.strip()]
     for l in lines:
         if not l.startswith('== '): ok(False, l.strip())
     ok(r.returncode == 0 or any(not l.startswith('== ') for l in lines), 'the opened-media test failed: ' + ((r.stderr.strip().splitlines() or ['no output'])[-1]))
-    if r.returncode == 0: print('  ✓ molten-for-discord: lava around opened media; molten-tools: wax inside YouTube Music\'s player page; looking-glass: no badge on top of a viewer or dialog')
+    if r.returncode == 0: print('  ✓ molten-for-discord: lava around opened media; molten-tools: wax inside YouTube Music\'s player page; looking-glass: no badge on top of a viewer or dialog; kaleidoscope: clear of AniList\'s menu button')
 
 # ------------------------------------------------------------------ your data
 # tools/tests/discorddata.py: Molten for Discord's export, import (an untrusted file) and erase-with-OK

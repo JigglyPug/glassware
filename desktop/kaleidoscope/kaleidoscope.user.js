@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kaleidoscope
 // @namespace    jigglypug.anime.clipboard
-// @version      2.10.16
+// @version      2.10.17
 // @description  AI recommendations from your AniList list. Pick a mode (recent, top rated, wildcard, airing now, backlog) and Kaleidoscope has Claude build a recommendation board in the background, then opens it for you. Also finds sequels you haven't watched. Click the ✦ button on AniList.
 // @match        https://anilist.co/*
 // @match        https://claude.ai/*
@@ -2564,10 +2564,20 @@
       }
       if (!inBar && navHost.isConnected) navHost.remove();
       toggleBtn.style.display = inBar ? 'none' : '';
+      liftCorner();
       if (!host.isConnected) (document.body || document.documentElement).append(host);
+    }
+    // In a narrow window AniList switches to its phone layout: no top bar, and its own round menu button in the
+    // bottom-right corner, right where ours goes. Ours then sits above it, so both can be clicked.
+    function liftCorner() {
+      const m = document.querySelector('.mobile-nav .hamburger') || document.querySelector('.mobile-nav');
+      const r = m && m.getClientRects().length ? m.getBoundingClientRect() : null;
+      const under = r && r.width && r.right > innerWidth - 80 && r.bottom > innerHeight - 120;
+      toggleBtn.style.bottom = under ? Math.round(innerHeight - r.top + 12) + 'px' : '';
     }
     ensureButtons();
     setInterval(ensureButtons, 1500);
+    window.addEventListener('resize', liftCorner);
     if (job) showJob();
     console.log('[Kaleidoscope] ' + ((typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '') + ' loaded. Button in top bar: ' + navHost.isConnected);
 

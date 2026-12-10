@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 2.10.17 · 2026-12-10
+
+- In a narrow window, where AniList moves its menu button to the bottom-right corner, the ✦ button now sits just above it instead of covering it.
+
 ## 2.10.16 · 2026-12-03
 
 - A new board's Claude chat is named after Kaleidoscope, the mode you used and the date, so it's easy to find in your recents.
