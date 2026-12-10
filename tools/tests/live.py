@@ -26,7 +26,9 @@ def live(p, two=False, tabs=None, part=None):
     tabs = tabs or tabs_of(p)
     args = ['node', f'{HERE}/lib/shot.js', f'{R}/{p}/{slug}.user.js', url, '/dev/null', '--cmd', cmd, '--live', '--clock', CLOCK, '--vh', '1400',
             '--tabs', ','.join(tabs)] + extra + (['--twotab'] if two else []) + (['--slice', f'{part}/{SLICES}'] if part is not None else [])
-    r = subprocess.run(args, capture_output=True, text=True, timeout=1500)
+    # 45 minutes: when every script changed at once, GitHub's two cores share the whole batch and one run took over 25
+    try: r = subprocess.run(args, capture_output=True, text=True, timeout=2700)
+    except subprocess.TimeoutExpired: return [f'took over 45 minutes ({",".join(tabs)}{"" if part is None else f", part {part}"}{", second tab" if two else ""})']
     line = next((l for l in r.stdout.splitlines() if l.startswith('LIVE ')), None)
     if line is None: return [f'could not run: {(r.stderr or r.stdout)[-300:]}']
     return json.loads(line[5:])
