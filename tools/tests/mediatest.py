@@ -9,6 +9,9 @@ picture centered in a nameless viewer counts, a profile card's banner doesn't, a
 (copied from the real page: a modal dialog, its scrim dark on a ::before) gets the glass, a GIF opened at
 its own 220px size included, while a profile card's dialog doesn't. A fullscreen video takes the lava into its fullscreen box with its black made
 see-through, and gives it back on the way out.
+Molten Tools on YouTube Music: Enhanced lava's wax goes inside the player page while it's open (the page is a
+layer of its own, so its art covered wax left in the body) and back to the body when it closes, even when the app
+builds its layout after the script starts (tools/tests/fixtures/ytmusic-player.js).
 Looking-Glass: its badge hides while a layer over the whole page (a picture viewer) or an open dialog sits on
 top of its video, and comes back when that closes.
 Prints "== opened media: clean" or the problems.
@@ -140,6 +143,18 @@ BADGE = r"""(async () => {
 })()
 """
 
+YTMUSIC = r"""(async () => {
+  const w = ms => new Promise(r => setTimeout(r, ms));
+  const poll = async (f, ms = 4000) => { for (let t = 0; t < ms; t += 100) { const v = f(); if (v) return v; await w(100); } return f(); };
+  const lay = await poll(() => document.querySelector('ytmusic-app-layout')), pp = document.querySelector('ytmusic-player-page');
+  const cv = await poll(() => document.querySelector('html[data-molten-gl] canvas'));
+  const where = () => { const c = document.querySelector('html[data-molten-gl] canvas'); return c ? (c.parentNode === pp ? 'player' : c.parentNode === document.body ? 'body' : (c.parentNode && c.parentNode.nodeName)) : 'none'; };
+  const out = { start: where() };
+  lay.setAttribute('player-page-open', ''); out.open = await poll(() => where() === 'player' && 'player', 2000) || where();
+  lay.removeAttribute('player-page-open'); out.closed = await poll(() => where() === 'body' && 'body', 2000) || where();
+  return out;
+})()"""
+
 def run(script, url, drive, *extra):
     r = subprocess.run(['node', f'{HERE}/lib/shot.js', f'{R}/{script}', url, '/dev/null', *extra, '--eval', drive, '--print'], capture_output=True, text=True)
     v = next((json.loads(l[5:]) for l in r.stdout.splitlines() if l.startswith('EVAL ')), None)
@@ -174,6 +189,9 @@ if not isinstance(d4, dict): bad.append('molten-for-discord: the GIF test page g
 else:
     want(d4['gif']['viewer'] and d4['gif']['scrimGlass'] and d4['gif']['appHidden'] == 'hidden', f'molten-for-discord: a GIF opened in the viewer (a 220px video, a bigger server banner beside the chat) stayed dark: {d4["gif"]}')
     want(not d4['profile']['viewer'] and d4['profile']['appHidden'] == 'visible', 'molten-for-discord: a profile card (a modal dialog the size of a card) was taken for the viewer')
+m, err = run('desktop/molten-tools/molten-tools.user.js', 'https://music.youtube.com/watch?v=x', YTMUSIC, '--seed', f'{HERE}/seeds/molten-wax.json', '--init', f'{HERE}/tests/fixtures/ytmusic-player.js')
+if not isinstance(m, dict): bad.append('molten-tools: the YouTube Music test page gave nothing back: ' + err)
+else: want(m == {'start': 'body', 'open': 'player', 'closed': 'body'}, f'molten-tools: Enhanced lava\'s wax didn\'t follow YouTube Music\'s player page in and out: {m}')
 l, err = run('desktop/looking-glass/looking-glass.user.js', 'https://example.com/', BADGE, '--video')
 if not isinstance(l, dict): bad.append('looking-glass: the test page gave nothing back: ' + err)
 else:

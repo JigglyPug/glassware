@@ -1,4 +1,5 @@
-// A stand-in for Reddit's top bar, loaded with shot.js --init by tools/tests/handofftest.py (Etch's button case). Like
+// A stand-in for Reddit's top bar, loaded with shot.js --init by tools/tests/handofftest.py (Etch's button case, alone
+// and next to Molten for Reddit's button with #molten in the address). Like
 // Reddit's, the bar is a custom element whose items are placed through named slots: the right-hand actions sit in
 // slot="actions", and anything without a slot lands in the middle, under the search area (a layer that covers it, the
 // way Reddit's search covers what's beneath it). A button placed without its slot shows but can't be clicked.
@@ -23,6 +24,16 @@
       s.append(a); hd.append(s);
     }
     document.body.prepend(wrap);
+    // with #molten in the address: a stand-in for Molten for Reddit's button, which (like the real one) keeps itself just
+    // before the chat button whenever the bar changes. Two buttons that both want that spot leapfrog for ever, and a
+    // button that moves under the mouse never gets its click
+    if (/molten/.test(location.hash)) {
+      const m = document.createElement('button'); m.id = 'ytt-toggle'; m.textContent = '●';
+      m.style.cssText = 'width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:#ff4500';
+      const chat = hd.querySelector('#header-action-item-chat-button').parentElement;
+      const keep = () => { if (m.nextElementSibling !== chat) { m.setAttribute('slot', 'actions'); hd.insertBefore(m, chat); } };
+      keep(); new MutationObserver(keep).observe(hd, { childList: true });
+    }
   };
   if (document.body) build(); else addEventListener('DOMContentLoaded', build, { once: true });
 })();

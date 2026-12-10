@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 3.9.3 · 2026-12-10
+
+- On YouTube Music, Enhanced lava now shows on the player page, the screen you get after opening a song or video. Before, the album art covered it there.
+
 ## 3.9.2 · 2026-12-09
 
 - New Glass settings on the Lava tab: Bright edges, Text shadow and See-through video bars, the same as in Molten for Reddit and Discord. All three start on.

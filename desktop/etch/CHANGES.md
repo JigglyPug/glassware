@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 1.3.1 · 2026-12-10
+
+- On Reddit, the Etch button opens its panel again.
+- On Reddit, the Etch button is the same size as the buttons around it, sits level with them, and stays put next to Molten for Reddit's lava button.
+
 ## 1.3.0 · 2026-12-03
 
 - Sung and spoken lines are timed from the sound. Etch finds where each phrase starts and ends, so a replaced lyric lands on the phrase it replaces instead of about half a second early.

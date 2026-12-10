@@ -8,5 +8,8 @@ module.exports = async (page) => {
   const x = box.x + box.width / 2, y = box.y + box.height / 2;
   const top = await page.evaluate(([x, y]) => { let e = document.elementFromPoint(x, y); while (e && e.shadowRoot && e.shadowRoot.elementFromPoint(x, y) && e.shadowRoot.elementFromPoint(x, y) !== e) e = e.shadowRoot.elementFromPoint(x, y); return e ? (e.id || e.tagName) : null; }, [x, y]);
   await page.mouse.click(x, y); await page.waitForTimeout(500);
-  return { found: true, shown: true, slot: await b.getAttribute('slot'), top, opened: await page.evaluate(() => !!document.querySelector('etch-panel')) };
+  // in line with Reddit's own icons: its middle level with the chat button's
+  const off = await page.evaluate(() => { const e = document.getElementById('etch-btn').getBoundingClientRect(), c = document.getElementById('header-action-item-chat-button').getBoundingClientRect();
+    return Math.round(((e.top + e.height / 2) - (c.top + c.height / 2)) * 10) / 10; });
+  return { found: true, shown: true, slot: await b.getAttribute('slot'), top, off, opened: await page.evaluate(() => !!document.querySelector('etch-panel')) };
 };

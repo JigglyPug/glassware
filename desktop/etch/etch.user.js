@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Etch
 // @namespace    jigglypug
-// @version      1.3.0
+// @version      1.3.1
 // @description  Meme captions synced to who's in the clip. Say what the captions are in your own words, and Etch times each one and renders a video sized for Discord. Syncs through your Claude account, or your own API key.
 // @match        *://discord.com/*
 // @match        *://*.discord.com/*
@@ -254,7 +254,7 @@
         ]
     };
     const ICON_SRC = 'data:image/webp;base64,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'; // app icon (assets/icons), embedded by tools/panel_icons.py
-    const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '1.3.0';
+    const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '1.3.1';
     const HOST = location.hostname;
 
     /* ───────────────────────── storage ───────────────────────── */
@@ -1070,6 +1070,7 @@ ${lines.map((l, i) => `${i + 1}. ${l.text}`).join('\n')}${only ? `\nOnly answer 
 #etch-btn.st-done{animation:etch-pulse .9s ease-out 2}
 #etch-btn.st-warn{animation:etch-flash .5s ease 2}
 #etch-btn.st-error{animation:etch-flash .4s ease,etch-shudder .45s ease .1s 2}
+#etch-btn.on-reddit{width:40px;height:40px;margin:0 4px}   /* Reddit's top-bar buttons are 40px: the same size keeps it in line */
 #etch-btn.float{position:fixed;right:16px;bottom:120px;z-index:2147483000;width:42px;height:42px;opacity:1;color:#fff;background:rgba(22,22,28,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 0 0 1px rgba(255,255,255,.14),0 8px 24px rgba(0,0,0,.35)}
 @keyframes etch-churn{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-2px,-3px) scale(1.35)}}
 @keyframes etch-pulse{0%{box-shadow:0 0 0 0 var(--etch)}100%{box-shadow:0 0 0 12px transparent}}
@@ -1098,6 +1099,10 @@ ${lines.map((l, i) => `${i + 1}. ${l.text}`).join('\n')}${only ? `\nOnly answer 
                 const item = inbox && lift(inbox); return item ? { before: item } : null;
             }
             if (this.site() === 'reddit') {
+                // Molten for Reddit's button also sits just before the chat button: go just before it, as on Discord, or the
+                // two keep moving in front of each other and a button that moves under the mouse never gets its click
+                const molten = document.getElementById('ytt-toggle');
+                if (molten && molten.parentElement && !molten.classList.contains('lava-float')) return { before: molten, slot: molten.getAttribute('slot') || '' };
                 const el = ['#header-action-item-chat-button', 'header a[href*="/chat"]', 'header [aria-label*="chat" i]', '#notifications-inbox-button', 'header [aria-label*="inbox" i]']
                     .map(s => { try { return [...document.querySelectorAll(s)].find(near); } catch { return null; } }).find(Boolean);
                 // Reddit's top bar places its items through named slots: climb to the one in a slot (or the bar's own child)
@@ -1124,7 +1129,7 @@ ${lines.map((l, i) => `${i + 1}. ${l.text}`).join('\n')}${only ? `\nOnly answer 
             if (a && a.after) { b.removeAttribute('slot'); if (b.previousElementSibling !== a.after) a.after.after(b); }
             else if (a && a.before) { if (a.slot) b.setAttribute('slot', a.slot); else b.removeAttribute('slot'); if (b.nextElementSibling !== a.before) a.before.parentElement.insertBefore(b, a.before); }
             else if (document.body && b.parentElement !== document.body) document.body.append(b);
-            b.classList.toggle('float', !a); b.classList.toggle('open', !!ui.host);
+            b.classList.toggle('float', !a); b.classList.toggle('on-reddit', !!a && this.site() === 'reddit'); b.classList.toggle('open', !!ui.host);
             if (this.host) this.place();
         },
         state(mode, line) {
@@ -1632,7 +1637,7 @@ button{cursor:pointer}
             if (matchMedia('(pointer: coarse)').matches) gwSheetGestures(this.panel, '.grab, .head', () => this.close(), this.host);
             this.esc = e => { if (e.key === 'Escape') this.close(); };
             document.addEventListener('keydown', this.esc, true);
-            document.documentElement.append(this.host);
+            (document.body || document.documentElement).append(this.host);   // in the body, where Molten for Reddit's working panel goes (on Reddit, a panel added to <html> didn't open)
             this.render();
             DOCK.ensure();
         },

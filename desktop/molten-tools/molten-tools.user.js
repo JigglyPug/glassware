@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Molten Tools
 // @namespace    jigglypug
-// @version      3.9.2
+// @version      3.9.3
 // @description  YouTube QOL tools for YouTube and YouTube Music: a molten-glass lava theme with profiles, automatic video quality, auto-dismiss for "Still watching?", a title bar and seek bar that match the album art, a default-account switcher, and a screenshot-safe mode that hides your account names. Click the red lava button in the top bar for settings.
 // @match        https://www.youtube.com/*
 // @match        https://music.youtube.com/*
@@ -4301,6 +4301,7 @@ html[data-lava-on] ytd-commentbox #underline .style-scope[class*="focus"] {
   }
   function waxColorFor(url) {
     if (!WAX || !WAX.gl || !url) return;
+    waxWatchPlayer(); waxPlace();   // a new song: the app's layout is surely there by now
     try { TITLE.colorOf(url).then(c => { if (c) WAX.want = c; }, () => {}); } catch (e) { /* the colour reader comes later in the script */ }
   }
   function glSync() {
@@ -4313,7 +4314,7 @@ html[data-lava-on] ytd-commentbox #underline .style-scope[class*="focus"] {
       if (!L.ok) { WAX.failed = true; return; }   // no WebGL2 or a shader that won't build: the CSS blobs stay
       WAX.gl = L;
       WAX.day = LOOK.dark() ? 0 : 1;
-      document.body.prepend(L.el);
+      waxHost().prepend(L.el);
       document.documentElement.setAttribute('data-molten-gl', '');
       L.start();
       if (current) waxColorFor(current);
@@ -4321,6 +4322,26 @@ html[data-lava-on] ytd-commentbox #underline .style-scope[class*="focus"] {
       WAX.gl.destroy(); WAX.gl = null;
       document.documentElement.removeAttribute('data-molten-gl');
     }
+    waxWatchPlayer();
+    waxPlace();
+  }
+  // YouTube Music's player page is a layer of its own (fixed, with a transform), and its art and blobs are drawn inside it:
+  // while it's open the wax goes in there too, beside the blobs it replaces, or the page's art covers it
+  function waxHost() {
+    if (IS_MUSIC) {
+      const lay = document.querySelector('ytmusic-app-layout'), pp = document.querySelector('ytmusic-player-page');
+      if (lay && pp && lay.hasAttribute('player-page-open')) return pp;
+    }
+    return document.body;
+  }
+  function waxPlace() { if (WAX && WAX.gl) { const h = waxHost(); if (h && WAX.gl.el.parentNode !== h) h.prepend(WAX.gl.el); } }
+  function waxWatchPlayer() {
+    if (!IS_MUSIC || WAX.playerObs || WAX.playerWait) return;
+    const lay = document.querySelector('ytmusic-app-layout');
+    // the app builds its layout after the script starts: look again each second until it's there (one timer, then none)
+    if (!lay) { WAX.playerWait = setTimeout(() => { WAX.playerWait = 0; waxWatchPlayer(); }, 1000); return; }
+    WAX.playerObs = new MutationObserver(waxPlace);
+    WAX.playerObs.observe(lay, { attributes: true, attributeFilter: ['player-page-open'] });
   }
 
   /* ---------- Glass extras: bright edges, text shadow, see-through video bars ---------- */

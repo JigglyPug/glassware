@@ -373,15 +373,19 @@ def run_etch_tidy():
     return bad
 
 def run_etch_button():
-    """Etch's button opens the panel on Reddit's top bar, clicked with the real mouse where it sits."""
-    r = subprocess.run(['node', f'{HERE}/lib/shot.js', ETCH, 'https://www.reddit.com/', '/dev/null', '--cmd', 'none', '--clock', CLOCK,
-                        '--init', f'{HERE}/tests/fixtures/reddit-header.js', '--drive', f'{HERE}/tests/etch_button_drive.js'], capture_output=True, text=True, timeout=120)
-    line = next((l for l in r.stdout.splitlines() if l.startswith('EVAL ')), None)
-    if not line: return ['the button on Reddit: could not run: ' + (r.stderr or r.stdout)[-200:]]
-    v = json.loads(line[5:])
-    if not v.get('shown'): return ['the button on Reddit: it never showed in the top bar']
-    if not v.get('opened'): return [f'the button on Reddit: a click on it landed on {v.get("top")!r}, and the panel didn\'t open']
-    return []
+    """Etch's button opens the panel on Reddit's top bar, clicked with the real mouse where it sits, in line with Reddit's
+    icons; alone, and next to Molten for Reddit's button (which wants the same spot)."""
+    bad = []
+    for name, url in (('alone', 'https://www.reddit.com/'), ('next to Molten for Reddit', 'https://www.reddit.com/#molten')):
+        r = subprocess.run(['node', f'{HERE}/lib/shot.js', ETCH, url, '/dev/null', '--cmd', 'none', '--clock', CLOCK,
+                            '--init', f'{HERE}/tests/fixtures/reddit-header.js', '--drive', f'{HERE}/tests/etch_button_drive.js'], capture_output=True, text=True, timeout=120)
+        line = next((l for l in r.stdout.splitlines() if l.startswith('EVAL ')), None)
+        if not line: bad.append(f'the button on Reddit ({name}): could not run: ' + (r.stderr or r.stdout)[-200:]); continue
+        v = json.loads(line[5:])
+        if not v.get('shown'): bad.append(f'the button on Reddit ({name}): it never showed in the top bar'); continue
+        if not v.get('opened'): bad.append(f'the button on Reddit ({name}): a click on it landed on {v.get("top")!r}, and the panel didn\'t open')
+        if abs(v.get('off', 0)) > 1: bad.append(f'the button on Reddit ({name}): its middle sits {v["off"]}px off the chat button\'s')
+    return bad
 
 def run_etch_claude():
     bad = []
