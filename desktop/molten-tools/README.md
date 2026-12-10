@@ -34,7 +34,7 @@ Molten Tools gives YouTube and YouTube Music a molten-glass lava background, plu
 
 ## What's new
 
-- **3.9.3** (2026-12-10): On YouTube Music, Enhanced lava now shows on the player page, the screen you get after opening a song or video. Before, the album art covered it there.
+- **3.9.3** (2026-12-10): On YouTube Music, Enhanced lava now shows on the player page, the screen you get after opening a song or video. Before, the album art covered it there. The line at the bottom of the panel is shorter, so it fits on one line on Windows too. The Screenshot safe heading on the Account tab has its ◆ like the other headings.
 - **3.9.2** (2026-12-09): New Glass settings on the Lava tab: Bright edges, Text shadow and See-through video bars, the same as in Molten for Reddit and Discord. All three start on. Pause the lava while scrolling, with the performance settings. It starts on, and holds Enhanced lava's wax still too.
 - **3.9.1** (2026-12-09): Enhanced lava now reaches the bottom of the window. On pages with a bar across the top, a strip as tall as that bar was missing from the bottom of the wax.
 

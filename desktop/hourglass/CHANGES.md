@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 1.5.16 · 2026-12-10
+
+- The line at the bottom of the panel is shorter, so it fits on one line on Windows too.
+
 ## 1.5.15 · 2026-11-21
 
 - Every animation plays whatever your device's motion setting says. With Windows' Animation effects off, the lava on the block screen and lockdown screen stood still, and pop-ups and switches appeared without moving.

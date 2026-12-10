@@ -90,7 +90,7 @@ def script(s):
            '__MATCH__': '\n'.join(f'// @match        {m}' for m in s['match']),
            '__APP__': json.dumps(app, ensure_ascii=False, indent=8).replace('\n}', '\n    }'),
            '__START__': indent(s.get('start')), '__APPLY__': indent(s.get('apply')),
-           '__LAUNCHER__': f'{launcher} or the Tampermonkey menu' if launcher else 'the Tampermonkey menu',
+           '__LAUNCHER__': (re.sub(r'^the ', '', launcher)[:1].upper() + re.sub(r'^the ', '', launcher)[1:] + ' or Tampermonkey menu') if launcher else 'Open from the Tampermonkey menu',   # the footer: "Lava button or Tampermonkey menu"
            '__MASTER_MENU__': f"    GM_registerMenuCommand('Turn {s['name']} on/off', () => save({{ enabled: !loadSettings().enabled }}));\n" if app['master'] else ''}
     G = json.load(open(f'{HERE}/lib/tokens.json', encoding='utf-8'))['glass']   # the glass recipe, from the design tokens
     for mode, P in (('light', 'L'), ('dark', 'D')):

@@ -191,7 +191,8 @@ for p, src in {**S, **KIT}.items():
         ok('Everything is on. Turn off to stop every feature at once.' in src and 'Everything is off. Your settings are kept.' in src, f'{slug}: on/off card wording differs from CLAUDE.md')
     ok(not re.search(r"""(el|h)\(\s*'select'|createElement\(\s*'select'\)""", src), f'{slug}: uses a dropdown; use segmented buttons')
     ok(re.search(r"""['"]Escape['"]""", src), f'{slug}: Esc should close the panel')
-    ok('or the Tampermonkey menu' in src or 'Open from the Tampermonkey menu' in src, f'{slug}: footer should read "Open from … or the Tampermonkey menu · v… "')
+    ok(re.search(r"(or|Open from the) Tampermonkey menu (\\u00b7|·) v", src), f'{slug}: footer should read "<Launcher> or Tampermonkey menu · v…" (or "Open from the Tampermonkey menu · v…")')
+    ok('every tab updates live' not in src, f'{slug}: the footer now ends "live in every tab" (the old wording wraps on Windows)')
     if re.search(r'Log to the console|layout report|Diagnostics', src):
         ok('Troubleshooting' in src and not re.search(r"""label\(\s*'Diagnostics'|section\([^)]*'Diagnostics'""", src), f'{slug}: logging and diagnostics belong in a section named "Troubleshooting"')
     # No version numbers that someone has to remember to update. Code reads GM_info.script.version;

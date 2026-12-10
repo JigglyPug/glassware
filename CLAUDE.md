@@ -275,8 +275,12 @@ and keep existing ones on it.
   (or as the last section of the script's own settings when there's no Troubleshooting).
 - **Troubleshooting** is always the last section of the tab that holds the script's own settings
   (or of the page), named exactly "Troubleshooting": console logging, diagnostics, layout report.
-- **Footer** (one line, pinned at the bottom): "Open from <launcher> or the Tampermonkey menu ·
-  v<version> · every tab updates live" (drop the last part if settings don't sync across tabs).
+- **Footer** (one line, pinned at the bottom): "<Launcher> or Tampermonkey menu · v<version> · live in every
+  tab" ("Lava button or Tampermonkey menu …"; "Open from the Tampermonkey menu · v…" for a script with no button of
+  its own; drop the last part if settings don't sync across tabs, and on phone-only scripts, where a 360px screen has
+  no room for it and the site is rarely open in two tabs). Short on purpose: the longer wording wrapped
+  onto a second line in Windows' wider fonts. The audit measures it in a wide font (DejaVu Sans) and flags a
+  footer that wouldn't fit there.
 - **Menu commands**, in this order and wording: "Open <Name>" (Prism adds "  (Alt+Shift+P)"), then
   "Turn <Name> on/off" if it has a master switch, then extras worded the same way: "Turn lava on/off",
   "Turn screenshot safe on/off", "Turn badges on/off for this site".

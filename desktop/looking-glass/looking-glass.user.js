@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Looking-Glass
 // @namespace    jigglypug
-// @version      1.2.14
+// @version      1.2.15
 // @description  A small circle in the corner of every video, in the site's own color. Tap it to open the video file in its own tab. Facebook, Instagram, Reddit, X, TikTok, YouTube and any page with a plain video, on phone and PC.
 // @match        *://*/*
 // @grant        GM_getValue
@@ -31,7 +31,7 @@
 
     /* ───────────────────────── constants ───────────────────────── */
 
-    const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '1.2.14';
+    const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '1.2.15';
     const PW = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
     const HOST = location.hostname.toLowerCase().replace(/^(www|m|mobile|web|old|new)\./, '');
     const TOUCH = matchMedia('(hover: none) and (pointer: coarse)').matches;
@@ -1425,7 +1425,7 @@ button:disabled{cursor:not-allowed}
             const tail = !S.cfg.on ? 'paused everywhere' : !on ? 'turned off on this site' : n ? n + ' video' + (n === 1 ? '' : 's') + ' on screen, ' + r + ' with a direct file' : 'no videos on screen right now';
             this.footEl.replaceChildren(
                 h('div', { class: 'status', role: 'status' }, h('div', { class: 'dot' + (on ? '' : ' off') }), h('div', { class: 'stxt' }, h('b', { text: on ? 'Watching' : 'Off' }), ' · ' + tail)),
-                h('div', { class: 'keys', text: 'Open from the Tampermonkey menu · v' + VERSION + ' · every tab updates live' }));
+                h('div', { class: 'keys', text: 'Open from the Tampermonkey menu · v' + VERSION + ' · live in every tab' }));
         },
         vMain() {
             const c = S.cfg, st = siteCfg();

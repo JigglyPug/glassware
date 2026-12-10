@@ -124,8 +124,9 @@ def problems(t, kind):
     if '→' in t and not re.fullmatch(r'\s*→\s*', t) and not re.search(r'[\d%]\s*→\s*[\d<]', t): bad.append('"→" outside a figure row')
     suffix = t.startswith(' · ')   # a status tacked onto a value ("More like my recent · updated"): a readout
     dots = 0 if suffix else t.count(' · ') + t.startswith('· ') + t.endswith(' ·')
-    if kind in ('aria', 'axis', 'heading', 'desc', 'title', 'placeholder') and dots and not re.match(r'Open from ', t): bad.append(f'"·" in a {kind}: use a sentence or a comma')
-    elif dots >= 2 and not re.match(r'Open from ', t): bad.append('an "A · B · C" string')
+    foot = re.search(r'(^Open from the|or) Tampermonkey menu · v|^__LAUNCHER__ · v', t)   # the footer (CLAUDE.md: Footer), a fixed string
+    if kind in ('aria', 'axis', 'heading', 'desc', 'title', 'placeholder') and dots and not foot: bad.append(f'"·" in a {kind}: use a sentence or a comma')
+    elif dots >= 2 and not foot: bad.append('an "A · B · C" string')
     if kind in ('aria', 'axis') and re.match(r'(A|One) \w+ per ', t): bad.append('"A … per …" shorthand: "Each … is …"')
     if re.search(r'[A-Za-z]+ / [A-Za-z]+', t): bad.append('a slash list: use commas, "and" or "or"')
     if re.search(r'\b\d+[a-z]?\+(\s|$)', t): bad.append('"30+" shorthand: "30 or more"')
@@ -168,7 +169,7 @@ SAMPLES = {   # (string, kind): bad ones need at least one problem, good ones no
             ("Leave empty to let your list speak for itself.", 'desc'), ("You're all caught up.", 'text'), ("Great job! ✨", 'text'),
             ("Fast — and light", 'text'), ("Places that moved · time a day · each day", 'text')],
     'good': [("1 = normal, 2 = twice as fast", 'desc'), ("0 = perfectly clear glass", 'desc'), ("× 100 px", 'desc'), (" → ", 'text'),
-             ("48% → 50%", 'text'), ("Open from the lava button or the Tampermonkey menu · v", 'text'), ("Can't be turned off during lockdown. It unlocks at ", 'text'),
+             ("48% → 50%", 'text'), ("Lava button or Tampermonkey menu · v1.0 · live in every tab", 'text'), ("Can't be turned off during lockdown. It unlocks at ", 'text'),
              ("—", 'text'), ("Show 🔍 next to the name", 'title'), ("The small ✦ button.", 'text'), ("When off, the glass sits over a plain black page", 'desc'),
              ("Each bubble is a category.", 'axis'), ("Pass · ", 'text'), (" · chat deleted", 'desc'), ("Maybe call it a night?", 'text'), ("Master on/off switch", 'text')],
 }

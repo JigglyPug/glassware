@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 1.3.11 · 2026-12-10
+
+- The line at the bottom of the panel is shorter, so it fits on one line on Windows too.
+- Nothing is written to the console any more.
+
 ## 1.3.10 · 2026-11-19
 
 - A new icon in the family style: the gem with each facet in a soft color.

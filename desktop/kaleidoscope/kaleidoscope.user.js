@@ -40,6 +40,11 @@
 (function () {
   'use strict';
 
+  // Console logging is off unless "Log to the console" is on (Settings, Troubleshooting): it's there to follow a Claude
+  // hand-off step by step. Read each time, so both sides (AniList and the claude.ai tab) follow the switch at once.
+  const logOn = () => { try { const v = GM_getValue('kaleidoscope.settings', {}); return !!(v && v.debug === true); } catch (e) { return false; } };
+  const klog = (...a) => { if (logOn()) klog(...a); };
+
   const HANDOFF_KEY = 'kaleidoscope.handoff';
   const HANDOFF_TTL = 10 * 60 * 1000; // a prompt older than this is ignored on claude.ai (long enough to sign in)
   const TAB_KEY = 'kaleidoscope.tab'; // (per tab, in sessionStorage) the id of the hand-off this claude.ai tab was opened for
@@ -179,7 +184,7 @@
     }
     try { window.stop(); } catch (e) { /* ignore */ }
     const boards = readBoards();
-    console.log('[Kaleidoscope] showing board ' + id);
+    klog('[Kaleidoscope] showing board ' + id);
     const b = boards.find(x => x.id === id) || (!id && boards[boards.length - 1]);
     if (!b) return renderPage(
       '<!DOCTYPE html><html><head><title>Kaleidoscope</title></head><body style="margin:0;background:#0B1622;color:#9FADBD;' +
@@ -207,7 +212,7 @@
       if (e.source !== frame.contentWindow || !e.data || typeof e.data.adxOpen !== 'string') return;
       const u = boardLink(e.data.adxOpen);
       if (u) GM_openInTab(u, { active: true });
-      else console.log('[Kaleidoscope] a board link outside AniList was not opened');
+      else klog('[Kaleidoscope] a board link outside AniList was not opened');
     });
     frame.srcdoc = prepareBoard(b.html);
     // A follow-up changed this board in its Claude chat: show the new version here too.
@@ -218,7 +223,7 @@
       frame.srcdoc = prepareBoard(b.html);
       document.title = frame.title = new DOMParser().parseFromString(b.html, 'text/html').title || 'Kaleidoscope';
     });
-    fetchRecent(b).then(x => showRecent(document.querySelector('.krecent'), x, A), e => console.log('[Kaleidoscope] recent strip skipped: ' + (e && e.message)));
+    fetchRecent(b).then(x => showRecent(document.querySelector('.krecent'), x, A), e => klog('[Kaleidoscope] recent strip skipped: ' + (e && e.message)));
     {
       // Save + follow-up buttons, bottom right
       const pill = 'display:flex;align-items:center;gap:8px;background:#151F2E;color:#EDF1F5;font:600 14px/1 Overpass,system-ui,sans-serif;' +
@@ -534,7 +539,7 @@
     if (!handoffOk(data)) {
       GM_deleteValue(HANDOFF_KEY);
       try { sessionStorage.removeItem(TAB_KEY); } catch (e) { /* ignore */ }
-      console.log('[Kaleidoscope] the waiting prompt couldn\'t be read, so it was cleared.');
+      klog('[Kaleidoscope] the waiting prompt couldn\'t be read, so it was cleared.');
       if (mine) onReady(() => {
         const t = document.createElement('div');
         t.style.cssText = 'position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:2147483647;background:#151F2E;color:#EDF1F5;' +
@@ -554,7 +559,7 @@
       if (!data.capture) return;
       GM_setValue(HANDOFF_KEY, Object.assign({}, data, { ts: Date.now(), toldSignin: true }));
       GM_setValue(RESULT_KEY, { job: data.job, ts: Date.now(), signin: true });
-      console.log('[Kaleidoscope] signed out of Claude; waiting for you to sign in.');
+      klog('[Kaleidoscope] signed out of Claude; waiting for you to sign in.');
     };
     if (/^\/(login|logout|signin|sign-in|signup|sign-up|auth)(\/|$)/i.test(path)) {
       if (!data.toldSignin) tellSignedOut();
@@ -564,7 +569,7 @@
     const tellChatGone = () => {
       GM_deleteValue(HANDOFF_KEY);
       GM_setValue(RESULT_KEY, { job: data.job, ts: Date.now(), ok: false, chatGone: true, closeTab: true });
-      console.log('[Kaleidoscope] the board\'s chat is gone, so nothing was sent.');
+      klog('[Kaleidoscope] the board\'s chat is gone, so nothing was sent.');
       setTimeout(() => { try { window.close(); } catch (e) { /* the AniList tab closes it */ } }, 800);
     };
     if (data.update) {
@@ -590,7 +595,7 @@
       if (capture) report({ ok: false, error: msg, conv: conv || location.href });
     };
     const limitFail = line => {
-      console.log('[Kaleidoscope] Claude usage limit: ' + line);
+      klog('[Kaleidoscope] Claude usage limit: ' + line);
       toast('Claude usage limit reached: ' + line, true, true);
       if (capture) report({ ok: false, limit: true, error: line, conv: location.href });
     };
@@ -752,7 +757,7 @@
         if (full && /<\/html>\s*$/i.test(full) && full.length > 2000) return finish(full, conv, org);
         const edits = findEdits(reply);
         const res = applyEdits(data.baseHtml, edits);
-        console.log('[Kaleidoscope] update reply: ' + edits.length + ' edits, ' + res.missed + ' didn\'t match exactly one spot');
+        klog('[Kaleidoscope] update reply: ' + edits.length + ' edits, ' + res.missed + ' didn\'t match exactly one spot');
         if (edits.length && !res.missed) return finish(res.html, conv, org);
         if (retried) throw new Error(edits.length ? res.missed + ' of ' + edits.length + ' edits didn\'t match the page' : 'Claude didn\'t send any edits');
         retried = true;
@@ -787,13 +792,13 @@
       const stillHere = location.pathname.startsWith('/chat/' + conv);
       report({ ok: true, conv: convUrl, ms: Date.now() - t0, closeTab: stillHere, updated: !!data.update });
       GM_openInTab(BOARD_URL(id), { active: true });
-      console.log('[Kaleidoscope] board ' + (data.update ? 'updated' : 'captured') + ' (' + html.length + ' chars). Still on its chat: ' + stillHere);
+      klog('[Kaleidoscope] board ' + (data.update ? 'updated' : 'captured') + ' (' + html.length + ' chars). Still on its chat: ' + stillHere);
       if (!stillHere) { toast('Board ready and opened on AniList.'); return; }
       toast('Board ready. Closing this tab…', false, true);
       await sleep(1200);
-      try { window.close(); } catch (e) { console.log('[Kaleidoscope] window.close threw: ' + (e && e.message)); }
+      try { window.close(); } catch (e) { klog('[Kaleidoscope] window.close threw: ' + (e && e.message)); }
       await sleep(1500);
-      console.log('[Kaleidoscope] this tab is still open, so closing it was blocked here. The AniList tab will try too.');
+      klog('[Kaleidoscope] this tab is still open, so closing it was blocked here. The AniList tab will try too.');
       toast('Board ready and opened on AniList. You can close this tab.', false, true);
     }
 
@@ -802,7 +807,7 @@
     // saved board. Plain answers leave it alone. Replies to "Update board" are left to the update, which handles them.
     async function watchFollow(fol, mine) {
       let org;
-      try { org = await getOrg(); } catch (e) { return console.log('[Kaleidoscope] follow-up: couldn\'t find your Claude account, so this chat isn\'t watched'); }
+      try { org = await getOrg(); } catch (e) { return klog('[Kaleidoscope] follow-up: couldn\'t find your Claude account, so this chat isn\'t watched'); }
       const url = '/api/organizations/' + org + '/chat_conversations/' + fol.convId + '?tree=True&rendering_mode=messages&render_all_tools=true';
       const read = async () => {
         try {
@@ -815,13 +820,13 @@
       const said = m => [asStr(m.text)].concat(Array.isArray(m.content) ? m.content.map(c => isObj(c) ? asStr(c.text) : '') : []).join('\n').trim();
       const fromUpdate = t => /^UPDATE THE BOARD YOU MADE ABOVE|^Some of those edits didn't match the page exactly/.test(t);
       let msgs = await read();
-      if (!msgs) return console.log('[Kaleidoscope] follow-up: couldn\'t read this chat, so it isn\'t watched');
+      if (!msgs) return klog('[Kaleidoscope] follow-up: couldn\'t read this chat, so it isn\'t watched');
       let base = msgs.filter(m => m.sender === 'assistant').length, sig = '', stable = 0;
-      console.log('[Kaleidoscope] follow-up: watching this chat for changes to the board');
+      klog('[Kaleidoscope] follow-up: watching this chat for changes to the board');
       for (;;) {
         await sleep(document.hidden ? 8000 : 4000);
         const now = cleanFollow(GM_getValue(FOLLOW_KEY, null));
-        if (!now || now.tab !== mine || Date.now() - now.ts > FOLLOW_TTL) return console.log('[Kaleidoscope] follow-up: no longer watching this chat');
+        if (!now || now.tab !== mine || Date.now() - now.ts > FOLLOW_TTL) return klog('[Kaleidoscope] follow-up: no longer watching this chat');
         if (!location.pathname.startsWith('/chat/' + fol.convId)) continue; // on another chat in this tab: wait in case you come back
         msgs = await read();
         if (!msgs) continue;
@@ -834,7 +839,7 @@
         const i = msgs.lastIndexOf(reply), asked = msgs.slice(0, i).reverse().find(m => m.sender === 'human');
         if (asked && fromUpdate(said(asked))) continue;
         const board = readBoards().find(b => b.id === fol.board);
-        if (!board) return console.log('[Kaleidoscope] follow-up: a newer board replaced this one, so this chat isn\'t watched anymore');
+        if (!board) return klog('[Kaleidoscope] follow-up: a newer board replaced this one, so this chat isn\'t watched anymore');
         let html = '';
         const full = findHtml(reply);
         if (full && /<\/html>\s*$/i.test(full) && full.length > 2000) html = full;
@@ -842,7 +847,7 @@
           const edits = findEdits(reply);
           if (!edits.length) continue; // a plain answer
           const res = applyEdits(board.html, edits);
-          console.log('[Kaleidoscope] follow-up reply: ' + edits.length + ' edits, ' + res.missed + ' didn\'t match exactly one spot');
+          klog('[Kaleidoscope] follow-up reply: ' + edits.length + ' edits, ' + res.missed + ' didn\'t match exactly one spot');
           if (res.missed) { kToast('Claude\'s changes didn\'t fit the saved board, so it\'s unchanged. Ask Claude for the complete page to bring it in.', true); continue; }
           html = res.html;
         }
@@ -856,7 +861,7 @@
         open.addEventListener('click', () => GM_openInTab(BOARD_URL(board.id), { active: true }));
         msg.append(open);
         kToast(msg, false);
-        console.log('[Kaleidoscope] follow-up: board updated (' + html.length + ' chars)');
+        klog('[Kaleidoscope] follow-up: board updated (' + html.length + ' chars)');
       }
     }
 
@@ -968,9 +973,10 @@
   function aniListSide() {
     const ACCENT = '#3DB4F2';
     const DEFAULT_PREFS = '';
-    const DEFAULTS = { type: 'ANIME', dest: 'claude', claudeMode: 'board', prefs: DEFAULT_PREFS, tab: 'rec', btnPos: 'top', hidePlanned: true, appearance: 'auto' };
+    const DEFAULTS = { type: 'ANIME', dest: 'claude', claudeMode: 'board', prefs: DEFAULT_PREFS, tab: 'rec', btnPos: 'top', hidePlanned: true, appearance: 'auto', debug: false };
     const cfg = Object.assign({}, DEFAULTS, GM_getValue('kaleidoscope.settings', {}));
     if (!['auto', 'light', 'dark'].includes(cfg.appearance)) cfg.appearance = 'auto';
+    cfg.debug = cfg.debug === true;
     const save = () => GM_setValue('kaleidoscope.settings', cfg);
 
     // AniList genre-bar colors, one per mode
@@ -1719,7 +1725,7 @@
       const b = readBoards().slice(-1)[0];
       if (!b) { chatCheck = null; return null; }
       const c = { id: b.id, state: null };
-      c.p = chatState(b).then(st => { c.state = st; console.log('[Kaleidoscope] last board\'s chat: ' + st); return st; });
+      c.p = chatState(b).then(st => { c.state = st; klog('[Kaleidoscope] last board\'s chat: ' + st); return st; });
       chatCheck = c;
       return c;
     }
@@ -1761,7 +1767,7 @@
     // Small confirm dialog inside the menu.
     function confirmNewBoard(board, onProceed) {
       if (!panelEl) return;
-      console.log('[Kaleidoscope] asking before a new board (last board: ' + board.label + ')');
+      klog('[Kaleidoscope] asking before a new board (last board: ' + board.label + ')');
       const old = panelEl.querySelector('.kld-modal');
       if (old) old.remove();
       const ov = el('div', 'kld-modal');
@@ -2240,7 +2246,7 @@
       GM_deleteValue(JOB_KEY);
       setBusy(false);
       clearInterval(jobTimer);
-      console.log('[Kaleidoscope] result for ' + (done && done.id) + ': ok=' + res.ok + ', close Claude tab=' + (res.closeTab !== false) +
+      klog('[Kaleidoscope] result for ' + (done && done.id) + ': ok=' + res.ok + ', close Claude tab=' + (res.closeTab !== false) +
         ', have its handle=' + !!(claudeTab && claudeTab.close));
       if (res.chatGone) {
         if (claudeTab) { try { claudeTab.close(); } catch (e) { /* already closed */ } }
@@ -2258,7 +2264,7 @@
         return;
       }
       if (claudeTab && res.ok && res.closeTab !== false) {
-        try { claudeTab.close(); } catch (e) { console.log('[Kaleidoscope] closing the Claude tab failed: ' + (e && e.message)); }
+        try { claudeTab.close(); } catch (e) { klog('[Kaleidoscope] closing the Claude tab failed: ' + (e && e.message)); }
       }
       claudeTab = null;
       const box = jobShell();
@@ -2414,13 +2420,17 @@
       body.append(b);
       statusLine(body);
 
+      body.append(el('div', 'kld-note',
+        'Works on any profile: open someone\'s page and Kaleidoscope uses their list. The prompt is always copied to your clipboard ' +
+        'too, so Ctrl+V works if Claude doesn\'t paste it in.'));
+
       section(body, 'Appearance');
       toggleRow(body, 'Match my device', 'Light or dark follows your device until you flip the switch up top',
         () => cfg.appearance === 'auto', v => { cfg.appearance = v ? 'auto' : (isDark() ? 'dark' : 'light'); save(); applyLook(); render(); }).querySelector('input').setAttribute('data-gw-match', '');
 
-      body.append(el('div', 'kld-note',
-        'Works on any profile: open someone\'s page and Kaleidoscope uses their list. The prompt is always copied to your clipboard ' +
-        'too, so Ctrl+V works if Claude doesn\'t paste it in.'));
+      section(body, 'Troubleshooting');
+      toggleRow(body, 'Log to the console', 'Each step of a Claude hand-off, in lines starting with [Kaleidoscope] (F12)',
+        () => cfg.debug, v => { cfg.debug = v; save(); render(); });
     }
 
     function render() {
@@ -2472,7 +2482,7 @@
       }
 
       bodyEl = el('div', 'kld-body');
-      const foot = el('div', 'kld-footline', 'Open from \u2726 or the Tampermonkey menu \u00b7 v' + VERSION + ' \u00b7 every tab updates live');
+      const foot = el('div', 'kld-footline', '\u2726 or Tampermonkey menu \u00b7 v' + VERSION + ' \u00b7 live in every tab');
       panelEl.append(head, ctx, tabs, bodyEl, foot);
       for (const type of ['keydown', 'keypress', 'keyup']) {
         panelEl.addEventListener(type, e => {
@@ -2497,7 +2507,7 @@
       }
       const pr = panelEl.getBoundingClientRect();
       const cs = getComputedStyle(panelEl);
-      console.log('[Kaleidoscope] panel opened at x=' + Math.round(pr.left) + ' y=' + Math.round(pr.top) +
+      klog('[Kaleidoscope] panel opened at x=' + Math.round(pr.left) + ' y=' + Math.round(pr.top) +
         ' size=' + Math.round(pr.width) + 'x' + Math.round(pr.height) + ' | debug ' + JSON.stringify({
           vh: window.innerHeight, maxH: cs.maxHeight, h: cs.height, display: cs.display, font: cs.fontSize,
           kids: [...panelEl.children].map(c => (c.className || c.tagName) + ' ' + Math.round(c.getBoundingClientRect().height) + 'px ' + getComputedStyle(c).display),
@@ -2542,7 +2552,7 @@
       if (!path.includes(navBtn) && !path.includes(toggleBtn)) return;
       e.preventDefault();
       e.stopPropagation();
-      console.log('[Kaleidoscope] button clicked: ' + (panelEl ? 'closing' : 'opening'));
+      klog('[Kaleidoscope] button clicked: ' + (panelEl ? 'closing' : 'opening'));
       toggle();
     }, true);
 
@@ -2579,7 +2589,7 @@
     setInterval(ensureButtons, 1500);
     window.addEventListener('resize', liftCorner);
     if (job) showJob();
-    console.log('[Kaleidoscope] ' + ((typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '') + ' loaded. Button in top bar: ' + navHost.isConnected);
+    klog('[Kaleidoscope] ' + ((typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '') + ' loaded. Button in top bar: ' + navHost.isConnected);
 
     if (typeof GM_registerMenuCommand === 'function') {
       try { GM_registerMenuCommand('Open Kaleidoscope', open); } catch (e) { /* ignore */ }

@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 1.1.3 · 2026-12-10
+
+- The line at the bottom of the panel is shorter, so it fits on one line on Windows too.
+
 ## 1.1.2 · 2026-12-09
 
 - Enhanced lava now shows around a video in fullscreen. Before, the fullscreen video got the liquid but no blobs.

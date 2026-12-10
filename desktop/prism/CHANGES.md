@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 2.2.15 · 2026-12-10
+
+- The line at the bottom of the panel is shorter, so it fits on one line on Windows too.
+
 ## 2.2.14 · 2026-11-21
 
 - Every animation plays whatever your device's motion setting says. With Windows' Animation effects off, the panel opened without its pop, and switches and color dots didn't move.

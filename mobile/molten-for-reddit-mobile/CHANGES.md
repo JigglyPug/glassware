@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 1.5.3 · 2026-12-10
+
+- The line at the bottom of the panel is shorter, so it fits on one line on narrow phones.
+
 ## 1.5.2 · 2026-12-09
 
 - The seek bar and wax now follow a playing video's colours as they change, every 2 seconds, instead of keeping its poster's colour.

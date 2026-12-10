@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Hourglass
 // @namespace    jigglypug
-// @version      1.5.15
+// @version      1.5.16
 // @description  Screen time for every site, plus a lockdown schedule that blocks distractions. Frosted dashboard with charts, schedule sliders, passes, Music mode, listening time and a late-night nudge. Works on phones too.
 // @match        *://*/*
 // @grant        GM_getValue
@@ -25,7 +25,7 @@
 
     /* ───────────────────────── constants ───────────────────────── */
 
-    const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '1.5.15';
+    const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '1.5.16';
     const CAT = {
         social: { n: 'Socials',  c: '#5E5CE6' },
         shop:   { n: 'Shopping', c: '#32ADE6' },
@@ -1462,7 +1462,7 @@ h1 span{color:var(--ink)}
                     S.music && S.cfg.enabled ? h('span', { class: 'mlabel', text: 'Music mode' }) : null,
                     !S.cfg.enabled ? null : h('button', { class: 'ibtn music' + (S.music ? ' on' : ''), 'aria-pressed': String(S.music), 'aria-label': 'Music mode', title: 'Music mode: let your Music sites play during lockdown',
                         onclick: () => { S.music = !S.music; set('music', S.music); evaluate(); this.render(); } }, icon(ICONS.music, 17))),
-                h('div', { class: 'keys', text: 'Open from the Tampermonkey menu · v' + VERSION + ' · every tab updates live' }));
+                h('div', { class: 'keys', text: 'Open from the Tampermonkey menu · v' + VERSION + ' · live in every tab' }));
         },
         vPaused() {
             return h('div', { class: 'tile full' }, this.label('Hourglass is paused'),

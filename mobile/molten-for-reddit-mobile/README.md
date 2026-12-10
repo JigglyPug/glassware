@@ -4,7 +4,7 @@
 
 <img src="images/banner.svg" alt="Molten for Reddit Mobile: Molten glass for Reddit, pocket size." width="100%">
 
-[![Install](https://img.shields.io/badge/Install-v1.5.2-ff4500?style=for-the-badge)](https://raw.githubusercontent.com/JigglyPug/glassware/main/mobile/molten-for-reddit-mobile/molten-for-reddit-mobile.user.js) [![Website](https://img.shields.io/badge/Website-product%20page-222?style=for-the-badge)](https://jigglypug.github.io/glassware/mobile/molten-for-reddit-mobile/)
+[![Install](https://img.shields.io/badge/Install-v1.5.3-ff4500?style=for-the-badge)](https://raw.githubusercontent.com/JigglyPug/glassware/main/mobile/molten-for-reddit-mobile/molten-for-reddit-mobile.user.js) [![Website](https://img.shields.io/badge/Website-product%20page-222?style=for-the-badge)](https://jigglypug.github.io/glassware/mobile/molten-for-reddit-mobile/)
 
 ![Runs on](https://img.shields.io/badge/runs%20on-reddit.com-555?style=flat-square) ![Platform](https://img.shields.io/badge/platform-Phone-555?style=flat-square)
 
@@ -32,8 +32,8 @@ This is the phone version of Molten for Reddit: a gentle lava background from th
 
 ## What's new
 
+- **1.5.3** (2026-12-10): The line at the bottom of the panel is shorter, so it fits on one line on narrow phones.
 - **1.5.2** (2026-12-09): The seek bar and wax now follow a playing video's colours as they change, every 2 seconds, instead of keeping its poster's colour.
 - **1.5.1** (2026-12-09): Enhanced lava on your phone now looks like Glass Arcade's lamp: about 17 smaller shapes of wax that drift, meet and split, instead of one big shape that covered most of the screen. Enhanced lava now reaches the bottom of the window. On pages with a bar across the top, a strip as tall as that bar was missing from the bottom of the wax.
-- **1.5.0** (2026-12-09): Enhanced lava: the blobs can be drawn as glossy wax on your GPU, in a lighter version made for phones. Turn it on under the lava profiles; it's off until you do. Pick Clear wax, like glue that the picture shows through, or Solid. Glowing rims, on unless you turn them off: a bright edge and a wet shine on each piece of wax, so overlapping wax is easy to tell apart. If your browser can't draw it, the usual blobs stay.
 
 [Every change](CHANGES.md)

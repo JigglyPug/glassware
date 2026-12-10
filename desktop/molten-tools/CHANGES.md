@@ -5,6 +5,8 @@ Newest first.
 ## 3.9.3 · 2026-12-10
 
 - On YouTube Music, Enhanced lava now shows on the player page, the screen you get after opening a song or video. Before, the album art covered it there.
+- The line at the bottom of the panel is shorter, so it fits on one line on Windows too.
+- The Screenshot safe heading on the Account tab has its ◆ like the other headings.
 
 ## 3.9.2 · 2026-12-09
 

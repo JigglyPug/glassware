@@ -1667,7 +1667,7 @@ button{cursor:pointer}
                 APP.tabs.length ? h('div', { class: 'tabs', role: 'tablist' }, APP.tabs.map((t, i) =>
                     h('button', { class: i === this.tab ? 'on' : null, role: 'tab', 'aria-selected': String(i === this.tab), text: t, onclick: () => { this.tab = i; this.render(); } }))) : null);
             const body = h('div', { class: 'body' }, this.page());
-            const foot = h('div', { class: 'foot', text: `Open from the Etch button or the Tampermonkey menu · v${VERSION} · every tab updates live` });
+            const foot = h('div', { class: 'foot', text: `Etch button or Tampermonkey menu · v${VERSION} · live in every tab` });
             const resume = PLAYER.playing();
             this.panel.replaceChildren(top, body, foot);
             body.scrollTop = scroll;

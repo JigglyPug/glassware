@@ -33,7 +33,7 @@ Click the ✦ button on AniList and pick a mode. Kaleidoscope has Claude build a
 
 ## What's new
 
-- **2.10.17** (2026-12-10): In a narrow window, where AniList moves its menu button to the bottom-right corner, the ✦ button now sits just above it instead of covering it.
+- **2.10.17** (2026-12-10): In a narrow window, where AniList moves its menu button to the bottom-right corner, the ✦ button now sits just above it instead of covering it. The line at the bottom of the panel is shorter, so it fits on one line on Windows too. Nothing is written to the console unless you turn on Log to the console, in a new Troubleshooting section at the end of Settings.
 - **2.10.16** (2026-12-03): A new board's Claude chat is named after Kaleidoscope, the mode you used and the date, so it's easy to find in your recents.
 - **2.10.15** (2026-11-21): Follow-up now keeps your board in step. Ask Claude for changes in the board's chat, and when it edits the board or sends a new one, your saved board updates and the open board page shows it. Plain answers leave it alone. Claude's tab says when the board was updated, with a button to open it, or that the changes didn't fit and the board is unchanged.
 

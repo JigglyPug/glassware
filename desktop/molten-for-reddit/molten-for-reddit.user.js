@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Molten for Reddit
 // @namespace    molten-tools
-// @version      2.5.2
+// @version      2.5.3
 // @description  Molten glass for new Reddit: a lava-lamp background made from the video or image you're looking at, clear-glass posts and comments, Calm / User / Crazy profiles, best video quality, art-colored seek bar, Arctic Shift profile lookup, plus Reddit QOL tweaks. Click the orange lava button in the top bar for settings.
 // @match        https://www.reddit.com/*
 // @match        https://sh.reddit.com/*
@@ -3014,7 +3014,7 @@ div.lava-blobs {
       }
 
       bodyEl = el('div', 'ytt-body');
-      const foot = el('div', 'ytt-foot', 'Open from the lava button or the Tampermonkey menu \u00b7 v' + VERSION + ' \u00b7 every tab updates live');
+      const foot = el('div', 'ytt-foot', 'Lava button or Tampermonkey menu \u00b7 v' + VERSION + ' \u00b7 live in every tab');
       panelEl.append(head, ctx, tabs, bodyEl, foot);
 
       // keep Reddit's keyboard shortcuts from firing while you type in the panel

@@ -468,6 +468,10 @@
    "Prompt modes on the phone": {
     "mobile/kaleidoscope-mobile": "section: Pick a mode + section: Changes since last prompt + section: Your AniList username",
     "why": "on purpose: desktop reads the AniList page it is on and sends the prompt itself (decided December 2026)"
+   },
+   "Console logging": {
+    "desktop/kaleidoscope": "section: Troubleshooting + Log to the console",
+    "mobile/kaleidoscope-mobile": "no: the phone never hands off to Claude, so it has nothing to log"
    }
   },
   "sections": true

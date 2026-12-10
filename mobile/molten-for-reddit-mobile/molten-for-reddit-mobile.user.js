@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Molten for Reddit Mobile
 // @namespace    molten-tools
-// @version      1.5.2
+// @version      1.5.3
 // @description  Molten glass for Reddit on your phone: a gentle lava-lamp background made from the post you're looking at, clear-glass posts and comments, best video quality, art-colored seek bar (and address bar, where the browser supports it), Arctic Shift profile lookup, and no "Open in app" nagging. Tap the lava button in the top bar for settings.
 // @match        https://www.reddit.com/*
 // @match        https://sh.reddit.com/*
@@ -3011,7 +3011,7 @@ div.lava-blobs {
       }
 
       bodyEl = el('div', 'ytt-body');
-      const foot = el('div', 'ytt-foot', 'Open from the lava button or the Tampermonkey menu \u00b7 v' + VERSION + ' \u00b7 every tab updates live');
+      const foot = el('div', 'ytt-foot', 'Lava button or Tampermonkey menu \u00b7 v' + VERSION);
       panelEl.append(head, ctx, tabs, bodyEl, foot);
 
       // keep Reddit's keyboard shortcuts from firing while you type in the panel

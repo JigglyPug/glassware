@@ -6,6 +6,7 @@ Newest first.
 
 - On Reddit, the Etch button opens its panel again.
 - On Reddit, the Etch button is the same size as the buttons around it, sits level with them, and stays put next to Molten for Reddit's lava button.
+- The line at the bottom of the panel is shorter, so it fits on one line on Windows too.
 
 ## 1.3.0 · 2026-12-03
 

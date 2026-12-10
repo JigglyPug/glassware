@@ -291,7 +291,7 @@ button{cursor:pointer}
                 APP.tabs.length ? h('div', { class: 'tabs', role: 'tablist' }, APP.tabs.map((t, i) =>
                     h('button', { class: i === this.tab ? 'on' : null, role: 'tab', 'aria-selected': String(i === this.tab), text: t, onclick: () => { this.tab = i; this.render(); } }))) : null);
             const body = h('div', { class: 'body' }, this.page());
-            const foot = h('div', { class: 'foot', text: `Open from __LAUNCHER__ · v${VERSION} · every tab updates live` });
+            const foot = h('div', { class: 'foot', text: `__LAUNCHER__ · v${VERSION} · live in every tab` });
             this.panel.replaceChildren(top, body, foot);
             body.scrollTop = scroll;
             const again = keep && [...body.querySelectorAll('textarea,input')].find(e => e.tagName === was.tagName && key(e) === keep.key);

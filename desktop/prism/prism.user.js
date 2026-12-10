@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Prism
 // @namespace
-// @version      2.2.14
+// @version      2.2.15
 // @description  Colors your app title bars to match each site, from its icon, manifest, theme color or favicon. Clean frosted menu with a color dropper (Alt+Shift+P).
 // @match        *://*/*
 // @grant        GM_getValue
@@ -28,7 +28,7 @@
 
     /* ───────────────────────── constants ───────────────────────── */
 
-    const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '2.2.14';
+    const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '2.2.15';
     const FALLBACK = '#121212';
     const ORIGIN = location.origin;
     const HOST = location.hostname;
@@ -969,7 +969,7 @@ kbd{font:10px var(--mono);padding:1px 4px;border-radius:4px;background:var(--ctl
             E.refresh = h('button', { class: 'ibtn', title: 'Check this site again', 'aria-label': 'Check again', onclick: () => { colorMemo.clear(); manifestMemo.clear(); resolve({ force: true }); } }, icon(ICONS.refresh, 13));
             panel.append(h('div', { class: 'foot' },
                 h('div', { class: 'status', role: 'status' }, E.dot, E.stxt, E.take, E.refresh),
-                h('div', { class: 'keys' }, 'Open with ', h('kbd', { text: 'Alt' }), ' + ', h('kbd', { text: 'Shift' }), ' + ', h('kbd', { text: 'P' }), ' or the Tampermonkey menu · v' + VERSION + ' · every tab updates live')));
+                h('div', { class: 'keys' }, h('kbd', { text: 'Alt+Shift+P' }), ' or Tampermonkey menu · v' + VERSION + ' · live in every tab')));
 
             panel.addEventListener('keydown', e => { if (e.key === 'Escape' && !this.dropperOpen) this.close(); });
             return panel;

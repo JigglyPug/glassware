@@ -4,7 +4,7 @@
 
 <img src="images/banner.svg" alt="Molten for Discord: Molten glass for Discord." width="100%">
 
-[![Install](https://img.shields.io/badge/Install-v1.1.2-5865f2?style=for-the-badge)](https://raw.githubusercontent.com/JigglyPug/glassware/main/desktop/molten-for-discord/molten-for-discord.user.js) [![Website](https://img.shields.io/badge/Website-product%20page-222?style=for-the-badge)](https://jigglypug.github.io/glassware/desktop/molten-for-discord/)
+[![Install](https://img.shields.io/badge/Install-v1.1.3-5865f2?style=for-the-badge)](https://raw.githubusercontent.com/JigglyPug/glassware/main/desktop/molten-for-discord/molten-for-discord.user.js) [![Website](https://img.shields.io/badge/Website-product%20page-222?style=for-the-badge)](https://jigglypug.github.io/glassware/desktop/molten-for-discord/)
 
 ![Runs on](https://img.shields.io/badge/runs%20on-discord.com-555?style=flat-square) ![Platform](https://img.shields.io/badge/platform-Desktop-555?style=flat-square)
 
@@ -40,8 +40,8 @@ Molten for Discord puts a lava-lamp background made from what you're looking at 
 
 ## What's new
 
+- **1.1.3** (2026-12-10): The line at the bottom of the panel is shorter, so it fits on one line on Windows too.
 - **1.1.2** (2026-12-09): Enhanced lava now shows around a video in fullscreen. Before, the fullscreen video got the liquid but no blobs.
 - **1.1.1** (2026-12-09): Enhanced lava now reaches the bottom of the window. On pages with a bar across the top, a strip as tall as that bar was missing from the bottom of the wax.
-- **1.1.0** (2026-12-09): Enhanced lava: the blobs can be drawn as glossy wax on your GPU, merging and pinching apart like a real lava lamp. Turn it on under the blobs switch; it's off until you do. Pick Clear wax, like glue that the picture shows through, or Solid. Glowing rims, on unless you turn them off: a bright edge and a wet shine on each piece of wax, so overlapping wax is easy to tell apart. If your browser can't draw it, the usual blobs stay.
 
 [Every change](CHANGES.md)

@@ -5,6 +5,8 @@ Newest first.
 ## 2.10.17 · 2026-12-10
 
 - In a narrow window, where AniList moves its menu button to the bottom-right corner, the ✦ button now sits just above it instead of covering it.
+- The line at the bottom of the panel is shorter, so it fits on one line on Windows too.
+- Nothing is written to the console unless you turn on Log to the console, in a new Troubleshooting section at the end of Settings.
 
 ## 2.10.16 · 2026-12-03
 

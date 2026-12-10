@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kaleidoscope Mobile
 // @namespace    jigglypug.anime.kaleidoscope-mobile
-// @version      1.3.10
+// @version      1.3.11
 // @description  Phone-friendly Kaleidoscope prompt builder for AniList. Pick a mode (recent, top rated, wildcard, airing now, backlog), then Copy, Save or Share the prompt. Update builds a "what changed since last time" prompt from your list. Also finds sequels you haven't watched. Open it from the Tampermonkey menu or the small ✦ button.
 // @match        https://anilist.co/*
 // @noframes
@@ -1385,7 +1385,7 @@
 
       bodyEl = el('div', 'kld-body');
       footEl = el('div', 'kld-foot');
-      const footLine = el('div', 'kld-footline', 'Open from \u2726 or the Tampermonkey menu \u00b7 v' + VERSION);
+      const footLine = el('div', 'kld-footline', '\u2726 or Tampermonkey menu \u00b7 v' + VERSION);
       panelEl.append(el('div', 'kld-grab'), head, ctx, tabs, bodyEl, footEl, footLine);
       gwSheetGestures(panelEl, '.kld-grab, .kld-head', close);   // pull the handle or the header down to close
       // keep AniList's keyboard shortcuts from firing while you type in the menu; Esc closes it
@@ -1439,6 +1439,5 @@
     if (typeof GM_registerMenuCommand === 'function') {
       try { GM_registerMenuCommand('Open Kaleidoscope Mobile', open); } catch (e) { /* ignore */ }
     }
-    console.log('[Kaleidoscope Mobile] ' + ((typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '') + ' loaded.');
   }
 })();

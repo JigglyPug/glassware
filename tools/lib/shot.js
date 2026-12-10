@@ -508,6 +508,18 @@ function stubPage() {
         const pr = p.getBoundingClientRect(), R = pr.right - parseFloat(pc.paddingRight) - parseFloat(pc.borderRightWidth || 0), last = Math.max(...qs.map(q => q.right)), w = Math.min(...qs.map(q => q.width));
         if (R - last >= w - 2) add('empty segment', p, kids.length + ' choices leave ' + Math.round(R - last) + 'px of the bar empty; give the bar as many columns as it has choices');
       }
+      // the footer stays on one line in wider fonts too (CLAUDE.md: Footer): Windows' fonts run wider than the ones
+      // here, and the old wording wrapped there while it fit here. Measured in DejaVu Sans, the widest font installed.
+      {
+        const tm = document.createElement('canvas').getContext('2d');
+        for (const f of els) {
+          if (f.children.length > 4 || !/Tampermonkey menu · v/.test(f.textContent) || f.textContent.length > 120) continue;
+          if ([...f.children].some(k => /Tampermonkey menu · v/.test(k.textContent))) continue;   // the element that holds the line, not a wrapper
+          const cs = getComputedStyle(f); tm.font = cs.fontWeight + ' ' + cs.fontSize + ' "DejaVu Sans"';
+          const room = f.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), need = tm.measureText(f.textContent.trim()).width + 8 * f.querySelectorAll('kbd').length;
+          if (need > room) add('footer too long', f, 'needs ' + Math.round(need) + 'px in a wider font, has ' + Math.round(room) + 'px; it wraps on Windows');
+        }
+      }
       // groups that don't fill their row (CLAUDE.md: everything fills its row): three or more like items in one line
       // (day buttons, chips, tiles, cells: the same tag, about the same size) whose line, with whatever shares it,
       // covers less than 82% of the width they're given, with the empty stretch all on one side

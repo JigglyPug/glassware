@@ -5262,7 +5262,7 @@ html[data-lava-on] ytd-commentbox #underline .style-scope[class*="focus"] {
       '#ytt-panel .ytt-names:hover .ytt-names-list{filter:none}' +
       // Screenshot safe under Default account; names in the panel itself hidden while it's on
       '#ytt-panel .ytt-ss{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--mt-line)}' +
-      '#ytt-panel .ytt-subhead{color:var(--mt-ink);font:700 10.5px/1.2 ui-monospace,"SF Mono","Cascadia Mono",Menlo,monospace !important;letter-spacing:.16em;text-transform:uppercase;margin:0 0 2px}' +
+      '#ytt-panel .ytt-ss > .ytt-sec:first-child{margin-top:0}' +
       '#ytt-panel .ytt-subgrp{margin:2px 0 0 4px;padding:0 0 0 12px;border-left:2px solid var(--mt-line)}' +
       '#ytt-panel b.ytt-secret{filter:blur(5px);transition:filter .2s}' +
       '#ytt-panel b.ytt-secret:hover{filter:none}' +
@@ -5495,7 +5495,7 @@ html[data-lava-on] ytd-commentbox #underline .style-scope[class*="focus"] {
 
       // Screenshot safe: its switch always shows; its settings only while it's on
       const ss = el('div', 'ytt-ss');
-      ss.append(el('div', 'ytt-subhead', 'Screenshot safe'));
+      ss.append(el('div', 'ytt-sec', 'Screenshot safe'));   // a section like the others, with its ◆
       toggleRow(ss, 'Hide my account names', 'Your account and channel names, handles and email, everywhere on ' + SITE_NAME + ' and ' +
         (IS_MUSIC ? 'YouTube' : 'YouTube Music') + ', and in this panel', () => PRIV.get('on'), v => { PRIV.set('on', v); render(); });
       body.append(ss);
@@ -5821,7 +5821,7 @@ html[data-lava-on] ytd-commentbox #underline .style-scope[class*="focus"] {
       }
 
       bodyEl = el('div', 'ytt-body');
-      const foot = el('div', 'ytt-foot', 'Open from the lava button or the Tampermonkey menu \u00b7 v' + VERSION + ' \u00b7 every tab updates live');
+      const foot = el('div', 'ytt-foot', 'Lava button or Tampermonkey menu \u00b7 v' + VERSION + ' \u00b7 live in every tab');
       panelEl.append(head, ctx, tabs, bodyEl, foot);
 
       // keep YouTube's keyboard shortcuts (k, f, m, /...) from firing while you type in the panel

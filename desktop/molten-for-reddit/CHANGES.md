@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 2.5.3 · 2026-12-10
+
+- The line at the bottom of the panel is shorter, so it fits on one line on Windows too.
+
 ## 2.5.2 · 2026-12-09
 
 - The title bar, seek bar and wax now follow a playing video's colours as they change, every 2 seconds, instead of keeping its poster's colour.
