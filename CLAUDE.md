@@ -483,7 +483,8 @@ script leaves running matters more than how fast it starts.
   and compares it with the same session without the script. It fails on growth in memory, page
   elements, listeners, timers or page watchers, and on script time over its budget per round, per
   quiet second and per hidden second (`BUDGET` in the file, about twice what the scripts cost today, so
-  it catches a new leak or a timer that suddenly costs much more, not small drifts). It also reports
+  it catches a new leak or a timer that suddenly costs much more, not small drifts; a script whose usual cost has
+  grown past half a budget gets its own in `BUDGET_FOR`, measured alone over several runs, so noise can't fail it). It also reports
   page work: how much longer the page's own changes take with the script on, which is the price of
   what the script draws (Molten's lava) rather than a bug. It proves itself first on a deliberately
   bad script, which every budget has to catch: a new kind of leak gets a line there. The stand-in pages

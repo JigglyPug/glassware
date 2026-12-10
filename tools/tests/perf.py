@@ -43,6 +43,11 @@ BUDGET = {
     'intervals': 0,           # repeating timers started and never stopped
     'observers': 0,           # page watchers piling up
 }
+# A script whose usual cost has grown past half of a budget gets its own, about twice what it costs now (measured
+# alone, several runs): Molten for Discord's page work per round runs 3.5 to 5 ms (December 2026), so 5 failed at random.
+BUDGET_FOR = {
+    'desktop/molten-for-discord': {'ms_per_round': 8.0},
+}
 TAGS = {
     'youtube.com': ['ytd-rich-item-renderer', 'ytd-video-renderer', 'ytd-compact-video-renderer', 'ytd-comment-thread-renderer'],
     'reddit.com': ['shreddit-post', 'shreddit-comment', 'article', 'faceplate-partial'],
@@ -114,8 +119,9 @@ def measure(p, root=R):
     src = f'{root}/{p}/{p.split("/")[1]}.user.js'
     return compare(run(src, url, tags, keep), baseline(src, url, tags, keep))
 
-def problems(res):
-    return [f'{k} {res[k]} (budget {v})' for k, v in BUDGET.items() if res[k] > v]
+def problems(res, p=None):
+    b = dict(BUDGET, **BUDGET_FOR.get(p, {}))
+    return [f'{k} {res[k]} (budget {v})' for k, v in b.items() if res[k] > v]
 
 def selftest():
     """The bad script must trip every budget; returns what it missed."""
@@ -135,7 +141,7 @@ if __name__ == '__main__':
     bad = bool(missed)
     if '--selftest' not in sys.argv:
         for p in [p for p in JOBS if not names or p.split('/')[1] in names]:
-            res = measure(p); probs = problems(res); bad |= bool(probs)
+            res = measure(p); probs = problems(res, p); bad |= bool(probs)
             print(f'== {p}: ' + ('clean' if not probs else '; '.join(probs)))
             if '--table' in sys.argv: print('   ' + json.dumps(res))
     sys.exit(1 if bad else 0)
