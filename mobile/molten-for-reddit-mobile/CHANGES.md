@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 1.5.4 · 2026-12-10
+
+- The lava lines up with the post it comes from: its colours flow straight out of the picture's or video's edges, the pulse and tilt turn around it, and it follows the post as you scroll.
+
 ## 1.5.3 · 2026-12-10
 
 - The line at the bottom of the panel is shorter, so it fits on one line on narrow phones.

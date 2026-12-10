@@ -1,4 +1,4 @@
-"""Opened media and what sits on top: lava around it in Molten for Discord, no Looking-Glass badge on top of it,
+"""Opened media and what sits on top: lava around it in Molten for Discord (the viewer's glass stays on while it's open), no Looking-Glass badge on top of it,
 and no Kaleidoscope button on top of AniList's own.
 
     python3 tools/tests/mediatest.py
@@ -24,6 +24,8 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); R = os.path.
 
 DISCORD = r"""(async () => {
   const w = ms => new Promise(r => setTimeout(r, ms));
+  const poll = async (f, ms) => { for (let t = 0; t < ms; t += 100) { if (f()) return true; await w(100); } return false; };
+  await poll(() => document.querySelector('div.mfd-art'), 8000);   // the script is running (its lava is in): it watches for viewers from then on
   const out = {};
   const mount = document.getElementById('app-mount') || (() => { const m = document.createElement('div'); m.id = 'app-mount'; document.body.append(m); return m; })();
   mount.innerHTML = '';
@@ -35,9 +37,11 @@ DISCORD = r"""(async () => {
   const c = document.createElement('canvas'); c.width = 600; c.height = 800; const g = c.getContext('2d'); g.fillStyle = '#e8b04a'; g.fillRect(0,0,600,800); g.fillStyle = '#7a2a10'; g.fillRect(100,150,400,500);
   const img = document.createElement('img'); img.src = c.toDataURL(); img.style.cssText = 'height:80vh;width:auto';
   layer.append(img); lc.append(bd, layer); mount.append(lc);
-  await w(1800);
+  await poll(() => document.documentElement.hasAttribute('data-mfd-viewer'), 8000); await w(600);   // wait for the viewer, not a fixed time: several browsers share the machine
   out.open = { viewer: document.documentElement.hasAttribute('data-mfd-viewer'), bd: bd.hasAttribute('data-mfd-vbd'), appHidden: getComputedStyle(app).visibility, layerClear: layer.hasAttribute('data-mfd-vclr'), layerBg: getComputedStyle(layer).backgroundColor, bdBg: getComputedStyle(bd).backgroundColor, bdFilter: getComputedStyle(bd).backdropFilter };
-  lc.remove(); await w(60); out.closed = { viewer: document.documentElement.hasAttribute('data-mfd-viewer'), appVisible: getComputedStyle(app).visibility, marks: document.querySelectorAll('[data-mfd-vunder],[data-mfd-vbd]').length };
+  let flips = 0, was = true; for (let t = 0; t < 3000; t += 100) { const now = document.documentElement.hasAttribute('data-mfd-viewer'); if (now !== was) flips++; was = now; await w(100); }
+  out.stays = { flips, on: was };   // the viewer stays on while it's open (its own glass used to make it look closed every other second)
+  lc.remove(); await poll(() => !document.documentElement.hasAttribute('data-mfd-viewer'), 4000); out.closed = { viewer: document.documentElement.hasAttribute('data-mfd-viewer'), appVisible: getComputedStyle(app).visibility, marks: document.querySelectorAll('[data-mfd-vunder],[data-mfd-vbd]').length };
   const fs = document.createElement('div'); fs.style.cssText = 'position:fixed;inset:0;background:#000'; const inner = document.createElement('div'); inner.style.cssText = 'width:100%;height:100%;background:#000;display:flex'; const vid = document.createElement('video'); vid.style.cssText = 'width:100%;height:100%;background:#000'; inner.append(vid); fs.append(inner); mount.append(fs); await w(400);   // Molten sees the box before it goes fullscreen (as it can on a slow machine)
   Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => window.__fe || null });
   window.__fe = fs; document.dispatchEvent(new Event('fullscreenchange')); await w(200);
@@ -49,6 +53,8 @@ DISCORD = r"""(async () => {
 """
 DISCORD2 = r"""(async () => {
   const w = ms => new Promise(r => setTimeout(r, ms));
+  const poll = async (f, ms) => { for (let t = 0; t < ms; t += 100) { if (f()) return true; await w(100); } return false; };
+  await poll(() => document.querySelector('div.mfd-art'), 8000);   // the script is running (its lava is in): it watches for viewers from then on
   const out = {};
   const mount = document.getElementById('app-mount') || (() => { const m = document.createElement('div'); m.id = 'app-mount'; document.body.append(m); return m; })();
   mount.innerHTML = '';
@@ -60,9 +66,9 @@ DISCORD2 = r"""(async () => {
   const layer = document.createElement('div'); layer.className = 'r7'; layer.style.cssText = 'position:absolute;inset:0';
   const grey = document.createElement('div'); grey.style.cssText = 'position:absolute;inset:0;background:#1e1f22;display:flex;align-items:center;justify-content:center';
   const wrap = document.createElement('div'); wrap.append(pic(420, 420)); grey.append(wrap); layer.append(grey); lc.append(bd, layer); mount.append(lc);
-  await w(1500);
+  await poll(() => document.documentElement.hasAttribute('data-mfd-viewer'), 8000); await w(600);   // wait for the viewer, not a fixed time: several browsers share the machine
   out.small = { viewer: document.documentElement.hasAttribute('data-mfd-viewer'), appHidden: getComputedStyle(app).visibility, greyBg: getComputedStyle(grey).backgroundColor, bdGlass: bd.hasAttribute('data-mfd-vbd') };
-  lc.remove(); await w(300);
+  lc.remove(); await poll(() => !document.documentElement.hasAttribute('data-mfd-viewer'), 4000);
   // a profile card: a banner near the top of a card, a dark backdrop behind it: not a viewer
   const lc2 = document.createElement('div'); const bd2 = document.createElement('div'); bd2.style.cssText = 'position:absolute;inset:0;background:rgba(0,0,0,.7)';
   const card = document.createElement('div'); card.style.cssText = 'position:absolute;left:calc(50% - 300px);top:60px;width:600px;height:640px;background:#232428';
@@ -74,6 +80,8 @@ DISCORD2 = r"""(async () => {
 """
 DISCORD3 = r"""(async () => {
   const w = ms => new Promise(r => setTimeout(r, ms));
+  const poll = async (f, ms) => { for (let t = 0; t < ms; t += 100) { if (f()) return true; await w(100); } return false; };
+  await poll(() => document.querySelector('div.mfd-art'), 8000);   // the script is running (its lava is in): it watches for viewers from then on
   const mount = document.getElementById('app-mount') || (() => { const m = document.createElement('div'); m.id = 'app-mount'; document.body.append(m); return m; })();
   mount.innerHTML = '';
   const st = document.createElement('style');
@@ -91,13 +99,15 @@ DISCORD3 = r"""(async () => {
   const area = mk('div', 'mediaArea_RtjmOP'), w1 = mk('div'), w2 = mk('div', '', 'cursor:zoom-in'), wrap = mk('div', 'imageWrapper imageWrapper_W6wEGA', 'width:576px;height:584px'), ov = mk('div', 'loadingOverlay_W6wEGA');
   const img = mk('img', '', 'width:576px;height:584px'); img.src = c.toDataURL();
   ov.append(img); wrap.append(ov); w2.append(wrap); w1.append(w2); area.append(w1); car.append(top, area); dlg.append(car); layer.append(dlg); lc.append(scrim, layer); mount.append(lc);
-  await w(1500);
+  await poll(() => document.documentElement.hasAttribute('data-mfd-viewer'), 8000); await w(600);   // wait for the viewer, not a fixed time: several browsers share the machine
   return { viewer: document.documentElement.hasAttribute('data-mfd-viewer'), scrimGlass: scrim.hasAttribute('data-mfd-vbd'), appHidden: getComputedStyle(app).visibility,
     scrimBefore: getComputedStyle(scrim, '::before').opacity };
 })()
 """
 DISCORD4 = r"""(async () => {
   const w = ms => new Promise(r => setTimeout(r, ms));
+  const poll = async (f, ms) => { for (let t = 0; t < ms; t += 100) { if (f()) return true; await w(100); } return false; };
+  await poll(() => document.querySelector('div.mfd-art'), 8000);   // the script is running (its lava is in): it watches for viewers from then on
   const mount = document.getElementById('app-mount') || (() => { const m = document.createElement('div'); m.id = 'app-mount'; document.body.append(m); return m; })();
   mount.innerHTML = '';
   const st = document.createElement('style');
@@ -116,9 +126,9 @@ DISCORD4 = r"""(async () => {
   const area = mk('div', 'mediaArea_RtjmOP'), w1 = mk('div'), w2 = mk('div', '', 'cursor:zoom-in'), wrap = mk('div', 'imageWrapper imageWrapper_W6wEGA', 'width:220px;height:220px'), ov = mk('div', 'loadingOverlay_W6wEGA');
   const img = mk('video', 'embedVideo_XyW1ZT embedMedia_XyW1ZT', 'max-width:220px;max-height:220px;width:100%;height:100%;display:block'); img.loop = true; img.setAttribute('aria-label', 'GIF'); img.poster = c.toDataURL();
   ov.append(img); wrap.append(ov); w2.append(wrap); w1.append(w2); area.append(w1); car.append(top, area); dlg.append(car); layer.append(dlg); lc.append(scrim, layer); mount.append(lc);
-  await w(1500);
+  await poll(() => document.documentElement.hasAttribute('data-mfd-viewer'), 8000); await w(600);   // wait for the viewer, not a fixed time: several browsers share the machine
   const gif = { viewer: document.documentElement.hasAttribute('data-mfd-viewer'), scrimGlass: scrim.hasAttribute('data-mfd-vbd'), appHidden: getComputedStyle(app).visibility };
-  lc.remove(); await w(300);
+  lc.remove(); await poll(() => !document.documentElement.hasAttribute('data-mfd-viewer'), 4000);
   // a profile card: a modal dialog the size of a card, a banner in it, a scrim beside it: not a viewer
   const lc2 = mk('div', 'layerContainer_VVADeK'), scrim2 = mk('div', 'scrim_od1dl1'), layer2 = mk('div', 'layer_C_WHpX');
   const card = mk('div', '', 'position:absolute;left:calc(50% - 300px);top:80px;width:600px;height:620px;background:#232428'); card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true');
@@ -185,6 +195,7 @@ else:
     want(o['viewer'] and o['bd'] and o['bdBg'] == 'rgba(8, 6, 18, 0.2)', 'molten-for-discord: an opened picture didn\'t get light glass around it')
     want(o['appHidden'] == 'hidden', 'molten-for-discord: the app stayed in view behind an opened picture')
     want(o['layerClear'] and o['layerBg'] == 'rgba(0, 0, 0, 0)', 'molten-for-discord: the dark box around an opened picture stayed dark')
+    want(d['stays']['flips'] == 0 and d['stays']['on'], f'molten-for-discord: an open viewer switched its glass off and on by itself: {d["stays"]}')
     want(not c['viewer'] and c['appVisible'] == 'visible' and c['marks'] == 0, 'molten-for-discord: closing the viewer didn\'t bring the app straight back')
     want(f['lavaInside'] == 4 and f['inBody'] == 0, 'molten-for-discord: the lava didn\'t move into the fullscreen video')
     want(f['boxBg'] == f['innerBg'] == f['videoBg'] == 'rgba(0, 0, 0, 0)', 'molten-for-discord: black stayed around the fullscreen video')

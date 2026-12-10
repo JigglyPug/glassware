@@ -116,6 +116,8 @@ function stubPage() {
       if (u.endsWith('/app.webmanifest')) return route.fulfill({ status: 200, contentType: 'application/manifest+json', body: MANIFEST });
       if (u.startsWith('https://icons.example.net/')) return route.fulfill({ status: 200, contentType: 'image/png', body: fs.readFileSync(__dirname + '/../../assets/icons/prism.png') });
     }
+    // made-up media for tests: https://media.example.net/<file> serves tools/tests/fixtures/<file> (edgetest's coloured-edge picture)
+    { const mm = /^https:\/\/media\.example\.net\/([\w.-]+\.(png|jpg))$/.exec(u); if (mm && fs.existsSync(__dirname + '/../tests/fixtures/' + mm[1])) return route.fulfill({ status: 200, contentType: 'image/' + (mm[2] === 'jpg' ? 'jpeg' : 'png'), headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(__dirname + '/../tests/fixtures/' + mm[1]) }); }
     if (u.startsWith('https://graphql.anilist.co')) return route.fulfill({ status: 200, contentType: 'application/json', body: fs.readFileSync(__dirname + '/../seeds/anilist.json', 'utf8') });
     if (route.request().resourceType() === 'document' && u.startsWith(url.split('#')[0].replace(/\/$/, '')))
       return route.fulfill({ status: 200, contentType: 'text/html', body: stubPage() });

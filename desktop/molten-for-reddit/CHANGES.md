@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 2.5.4 · 2026-12-10
+
+- The lava lines up with the post it comes from: a picture or video left of centre no longer gets a background centred on the window. Its colours flow straight out of the picture's edges, the pulse and tilt turn around it, and it follows the post as you scroll.
+
 ## 2.5.3 · 2026-12-10
 
 - The line at the bottom of the panel is shorter, so it fits on one line on Windows too.

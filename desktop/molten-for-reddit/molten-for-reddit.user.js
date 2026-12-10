@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Molten for Reddit
 // @namespace    molten-tools
-// @version      2.5.3
+// @version      2.5.4
 // @description  Molten glass for new Reddit: a lava-lamp background made from the video or image you're looking at, clear-glass posts and comments, Calm / User / Crazy profiles, best video quality, art-colored seek bar, Arctic Shift profile lookup, plus Reddit QOL tweaks. Click the orange lava button in the top bar for settings.
 // @match        https://www.reddit.com/*
 // @match        https://sh.reddit.com/*
@@ -383,6 +383,8 @@ div.lava-blobs {
     'animation-composition:add;will-change:transform}' +
     SEL_ART + '{z-index:-52;background:var(--molten-art-img) center/cover no-repeat #111;opacity:0;transition:opacity .9s ease}' +
     SEL_ART + '.on{opacity:1}' +
+    SEL_ART + '>canvas{position:absolute;inset:0;width:100%;height:100%;display:none}' +
+    SEL_ART + '.edge{background:#111}' + SEL_ART + '.edge>canvas{display:block}' +
     SEL_VIDEO + '{z-index:-50;object-fit:cover;opacity:0;transition:opacity .6s ease}' +
     SEL_VIDEO + '.on{opacity:1}' +
     'html:not([data-molten-on]) ' + SEL_ART + ',html:not([data-molten-on]) ' + SEL_VIDEO + ',' +
@@ -397,115 +399,12 @@ div.lava-blobs {
      The random "shape" of the motion is rolled once (and again on Shuffle / new song).
      Speed and amount are applied on top, so moving those sliders changes the motion
      smoothly instead of re-rolling it, and the current position in the cycle is kept. */
-  const rnd = function (a, b) { return a + Math.random() * (b - a); };
-  const r1 = function (n) { return Math.round(n * 100) / 100; };
-  const sign = function () { return Math.random() < 0.5 ? -1 : 1; };
-  const STOPS = 9;
   const motion = () => ({
     speed: Math.max(0.05, Number(CONFIG.motionSpeed) || 1),
     amount: Math.max(0, Number(CONFIG.motionAmount) || 0),
   });
-
-  function newArtBase() {
-    return {
-      peak: rnd(0.04, 0.12),
-      mid: Math.random(),
-      drift: [0, 1, 2, 3].map(function () { return [rnd(-1, 1), rnd(-1, 1)]; }),
-      tilt: sign() * rnd(2, 6),
-      back: rnd(0.6, 1.2),
-      d: [rnd(8, 14), rnd(12, 20), rnd(16, 26)],
-      ph: [Math.random(), Math.random(), Math.random()],
-    };
-  }
-  function newBlobBase() {
-    const b = {
-      speed: [0, 1, 2, 3].map(function () { return rnd(0.7, 1.4); }),
-      sy: [130, 140, 150, 115].map(function (v) { return v + rnd(-12, 12); }),
-      ey: [-25, -20, -15, -30].map(function (v) { return v + rnd(-10, 10); }),
-      x0: [0, 1, 2, 3].map(function () { return rnd(10, 90); }),
-      dx: [], wy: [],
-      dur: rnd(70, 120),
-      ph: Math.random(),
-    };
-    for (let i = 0; i < STOPS; i++) {
-      b.dx.push([0, 1, 2, 3].map(function () { return rnd(-28, 28); }));
-      b.wy.push([0, 1, 2, 3].map(function () { return rnd(-10, 10); }));
-    }
-    return b;
-  }
-  let artBase = newArtBase();
-  let blobBase = newBlobBase();
-  let artRun = null;   // { durs, delays, at } of the rule currently applied
-  let blobRun = null;
-  let kfSerial = 0;
-
-  // New negative delay that keeps the animation at the same point of its cycle.
-  function keepPhase(run, i, newDur, ph) {
-    if (!run) return -ph * newDur;
-    const elapsed = (performance.now() - run.at) / 1000 - run.delays[i];
-    return -(elapsed / run.durs[i]) * newDur;
-  }
-
-  function artKeyframes() {
-    const m = motion();
-    const b = artBase;
-    const n = ++kfSerial;
-    const peak = 1 + b.peak * m.amount;
-    const mid = 1 + b.peak * m.amount * (0.25 + 0.75 * b.mid);
-    const pulse =
-      '@keyframes lava-pulse-r' + n + '{0%{transform:scale(1)}' +
-      '35%{transform:scale(' + r1(mid) + ')}' +
-      '65%{transform:scale(' + r1(peak) + ')}100%{transform:scale(1)}}';
-    let drift = '@keyframes lava-drift-r' + n + '{0%{transform:translate(0%,0%)}';
-    for (let i = 1; i <= 4; i++) {
-      drift += (i * 20) + '%{transform:translate(' + r1(b.drift[i - 1][0] * 4 * m.amount) + '%,' +
-        r1(b.drift[i - 1][1] * 4 * m.amount) + '%)}';
-    }
-    drift += '100%{transform:translate(0%,0%)}}';
-    const a = b.tilt * m.amount;
-    const tilt =
-      '@keyframes lava-tilt-r' + n + '{0%{transform:rotate(' + r1(a) + 'deg)}' +
-      '50%{transform:rotate(' + r1(-a * b.back) + 'deg)}' +
-      '100%{transform:rotate(' + r1(a) + 'deg)}}';
-    const durs = b.d.map(function (x) { return x / m.speed; });
-    const delays = durs.map(function (d, i) { return keepPhase(artRun, i, d, b.ph[i]); });
-    artRun = { durs: durs, delays: delays, at: performance.now() };
-    const rule =
-      SEL_BEFORE + ',' + SEL_VIDEO + '{' +
-      'animation-name:lava-pulse-r' + n + ',lava-drift-r' + n + ',lava-tilt-r' + n + ';' +
-      'animation-duration:' + durs.map(function (x) { return r1(x) + 's'; }).join(',') + ';' +
-      'animation-delay:' + delays.map(function (x) { return r1(x) + 's'; }).join(',') + '}';
-    return pulse + drift + tilt + rule;
-  }
-
-  function blobKeyframes() {
-    const m = motion();
-    const b = blobBase;
-    const name = 'lava-blobs-r' + (++kfSerial);
-    const x = b.x0.slice();
-    let kf = '@keyframes ' + name + '{';
-    for (let i = 0; i < STOPS; i++) {
-      const t = i / (STOPS - 1);
-      const wobble = Math.sin(Math.PI * t); // no jitter at the off-screen ends
-      const pos = [];
-      for (let k = 0; k < 4; k++) {
-        x[k] = Math.min(95, Math.max(5, x[k] + b.dx[i][k] * m.amount));
-        const y = b.sy[k] + (b.ey[k] - b.sy[k]) * Math.pow(t, b.speed[k]) + b.wy[i][k] * m.amount * wobble;
-        pos.push(Math.round(x[k]) + '% ' + Math.round(y) + '%');
-      }
-      kf += r1(t * 100) + '%{background-position:' + pos.join(',') + '}';
-    }
-    kf += '}';
-    const dur = b.dur / m.speed;
-    const delay = keepPhase(blobRun, 0, dur, b.ph);
-    blobRun = { durs: [dur], delays: [delay], at: performance.now() };
-    const rule =
-      SEL_AFTER + ',' + SEL_BLOBS + '{' +
-      'animation-name:' + name + ';' +
-      'animation-duration:' + r1(dur) + 's;' +
-      'animation-delay:' + r1(delay) + 's}';
-    return kf + rule;
-  }
+  // the motion itself (keyframes, rerolls, the wax's paths) is shared by every Molten script: gwLavaCore, below
+  const CORE = gwLavaCore({ prefix: 'lava', art: SEL_BEFORE + ',' + SEL_VIDEO, blobs: SEL_AFTER + ',' + SEL_BLOBS, motion, pale: () => waxPale() });
 
   // The blob layer fades out/in around a reseed so the new path never visibly jumps.
   addStyle(SEL_AFTER + ',' + SEL_BLOBS + '{opacity:var(--lava-fade,1);transition:opacity .35s ease}');
@@ -513,21 +412,20 @@ div.lava-blobs {
   const artStyleEl = makeStyle('');
   const blobStyleEl = makeStyle('');
   function applyArt() {
-    if (CONFIG.randomize) artStyleEl.textContent = artKeyframes();
-    else { artStyleEl.textContent = ''; artRun = null; }
+    if (CONFIG.randomize) artStyleEl.textContent = CORE.art();
+    else { artStyleEl.textContent = ''; CORE.stop('art'); }
   }
   function applyBlobs() {
-    if (CONFIG.randomize && CONFIG.blobs) blobStyleEl.textContent = blobKeyframes();
-    else { blobStyleEl.textContent = ''; blobRun = null; }
+    if (CONFIG.randomize && CONFIG.blobs) blobStyleEl.textContent = CORE.blobs();
+    else { blobStyleEl.textContent = ''; CORE.stop('blobs'); }
   }
   // force = "Shuffle motion now" (new art + blob motion); otherwise a per-song blob reseed
   function fadeReseed(force) {
     if (!force && (!CONFIG.randomize || !CONFIG.reseedPerSong || !CONFIG.blobs || !lavaActive())) return;
     document.documentElement.style.setProperty('--lava-fade', '0');
     setTimeout(function () {
-      if (force) { artBase = newArtBase(); artRun = null; applyArt(); }
-      blobBase = newBlobBase();
-      blobRun = null;
+      CORE.reroll(force ? 'both' : 'blobs');
+      if (force) applyArt();
       applyBlobs();
       document.documentElement.style.setProperty('--lava-fade', '1');
       log('motion reseeded');
@@ -568,22 +466,25 @@ div.lava-blobs {
   const isProfile = () => /^\/(user|u)\/[^/]+/i.test(location.pathname) && !isPostPage();
 
   // Best picture inside one post: its video poster, else its largest real image.
+  let postArtEl = null;   // the element postArt's picture shows in (a player or a picture), for the edge frame
   function postArt(post) {
+    postArtEl = null;
     if (!post) return '';
     const players = post.querySelectorAll('shreddit-player, shreddit-player-2, [poster]');
     for (const p of players) {
       const poster = p.getAttribute('poster') || p.getAttribute('preview');
-      if (isHttp(poster)) return poster;
+      if (isHttp(poster)) { postArtEl = p; return poster; }
     }
-    let best = '', bestArea = 0;
+    let best = '', bestArea = 0, bestEl = null;
     for (const img of post.querySelectorAll('img')) {
       const src = img.currentSrc || img.src;
       if (!isHttp(src) || SKIP_IMG.test(src)) continue;
       const r = img.getBoundingClientRect();
       const area = r.width * r.height;
       if (r.width < 80 || r.height < 60) continue;
-      if (area > bestArea) { best = src; bestArea = area; }
+      if (area > bestArea) { best = src; bestArea = area; bestEl = img; }
     }
+    postArtEl = bestEl;
     return best;
   }
   function subredditArt() {
@@ -609,14 +510,16 @@ div.lava-blobs {
     }
     return best;
   }
+  let artFromNext = null;
   function currentArt() {
+    artFromNext = null;
     if (isPostPage()) {
       const main = [...document.querySelectorAll('main shreddit-post, shreddit-post')].find(p => !p.closest('shreddit-comment, shreddit-comment-tree')) || null;
       const a = postArt(main);
-      if (a) return a;
+      if (a) { artFromNext = postArtEl; return a; }
     } else if (lava.followScroll) {
       const a = postArt(centerPost());
-      if (a) return a;
+      if (a) { artFromNext = postArtEl; return a; }
     }
     return subredditArt() || '';
   }
@@ -636,10 +539,29 @@ div.lava-blobs {
     }
     return list;
   }
+  // The picture lines up with the post it comes from (gwEdgeFrame): drawn over it on a canvas in the art layer, its
+  // edges pulled out to the screen's, and pulse, drift and tilt pivoting on it. With no post picture on screen (a
+  // subreddit's banner, the built-in art) it covers the window as before.
+  let artFrom = null, artPic = null, edgeQueued = 0;
+  function edgeArt() {
+    edgeQueued = 0;
+    const cur = artLayers()[artFlip]; if (!cur) return;
+    const shown = artFrom && artFrom.isConnected && artPic && artPic.naturalWidth ? gwShown(artFrom, artPic.naturalWidth, artPic.naturalHeight) : null;
+    let o = null;
+    if (shown) {
+      const cv = cur.querySelector('canvas') || cur.appendChild(document.createElement('canvas'));
+      o = gwEdgeFrame(artPic, shown.src, shown.rect, cv, 256, cur);
+    }
+    cur.classList.toggle('edge', !!o);
+    cur.style.transformOrigin = o ? o.ox + ' ' + o.oy : '';
+  }
+  const queueEdge = () => { if (!edgeQueued) edgeQueued = requestAnimationFrame(edgeArt); };
   function setArt(url) {
     if (!url) url = FALLBACK;
-    if (url === artNow) return;
+    const from = artFromNext;
+    if (url === artNow) { if (from !== artFrom) { artFrom = from; queueEdge(); } return; }
     const token = ++artToken;
+    let probe = null;
     const show = () => {
       if (token !== artToken) return;
       const layers = artLayers();
@@ -647,6 +569,8 @@ div.lava-blobs {
       artFlip = 1 - artFlip;
       const next = layers[artFlip], prev = layers[1 - artFlip];
       next.style.setProperty('--molten-art-img', 'url("' + url.replace(/"/g, '%22') + '")');
+      artFrom = from; artPic = probe;
+      edgeArt();
       next.classList.add('on');
       prev.classList.remove('on');
       artNow = url;
@@ -655,7 +579,7 @@ div.lava-blobs {
       log('art:', url.slice(0, 90));
     };
     if (url.startsWith('data:')) return show();
-    const probe = new Image();
+    probe = new Image();
     probe.onload = show;
     probe.onerror = () => { if (token === artToken && !artNow) setArt(FALLBACK); };
     probe.src = url;
@@ -1097,8 +1021,15 @@ div.lava-blobs {
     if (vs.buf.width !== bw || vs.buf.height !== bh) { vs.buf.width = bw; vs.buf.height = bh; }
     vs.bctx.drawImage(v, r.sx, r.sy, r.sw, r.sh, 0, 0, bw, bh);
     if (vCanvas) {
-      if (vCanvas.width !== bw || vCanvas.height !== bh) { vCanvas.width = bw; vCanvas.height = bh; }
-      vCanvas.getContext('2d').drawImage(vs.buf, 0, 0);
+      // lined up with the video on screen (the part without bars), or covering the window if it can't be placed
+      const shown = gwShown(v, v.videoWidth, v.videoHeight, r);
+      const o = shown && gwEdgeFrame(vs.buf, { sx: 0, sy: 0, sw: bw, sh: bh }, shown.rect, vCanvas, Math.max(256, bw * 2));
+      if (!o) {
+        if (vCanvas.width !== bw || vCanvas.height !== bh) { vCanvas.width = bw; vCanvas.height = bh; }
+        vCanvas.getContext('2d').drawImage(vs.buf, 0, 0);
+      }
+      vCanvas.style.transformOrigin = o ? o.ox + ' ' + o.oy : '';
+      vs.moved = false;
     }
     vs.lastTime = v.currentTime;
     vs.drawn = true;
@@ -1116,6 +1047,184 @@ div.lava-blobs {
   const lavaActive = () => ENABLED && lava.on;
 
   /* ---------- Enhanced lava: the blobs drawn as wax on the GPU ---------- */
+  // glassware:lavacore start: The lava's motion, stamped by tools/lava.py from tools/lava/core.js; edit it there
+  // gwLavaCore(o): the lava's motion, written once for every Molten script. The random shape of the motion is rolled
+  // once (and again on Shuffle, or per song for the blobs); speed and amount scale it, so moving those sliders changes
+  // the motion smoothly and keeps its place in the cycle. Enhanced lava's wax follows the same blob paths.
+  //   o.prefix    keyframe names start with it ('lava', 'mfd')
+  //   o.art       selector list of the picture and video layers (pulse, drift, tilt)
+  //   o.blobs     selector list of the blob layer (background-position paths)
+  //   o.motion()  { speed, amount } of the profile in use
+  //   o.pale()    the lighter wax colour every other blob gets
+  // Returns:
+  //   art()            the CSS (keyframes and rule) for the picture and video layers
+  //   blobs()          the CSS for the blob layer
+  //   reroll(which)    a new random shape: 'art', 'blobs' or 'both' (the next art() or blobs() starts it from the top)
+  //   stop(which)      the CSS was taken away: the next art() or blobs() starts from the top
+  //   scene(t, W, H)   where each wax shape is at time t (seconds) in a W x H window, for gwLava's scene
+  function gwLavaCore(o) {
+    const rnd = (a, b) => a + Math.random() * (b - a), r1 = n => Math.round(n * 100) / 100, sign = () => (Math.random() < 0.5 ? -1 : 1);
+    const STOPS = 9;
+    const newArt = () => ({
+      peak: rnd(0.04, 0.12), mid: Math.random(), drift: [0, 1, 2, 3].map(() => [rnd(-1, 1), rnd(-1, 1)]),
+      tilt: sign() * rnd(2, 6), back: rnd(0.6, 1.2), d: [rnd(8, 14), rnd(12, 20), rnd(16, 26)], ph: [Math.random(), Math.random(), Math.random()],
+    });
+    function newBlobs() {
+      const b = {
+        speed: [0, 1, 2, 3].map(() => rnd(0.7, 1.4)), sy: [130, 140, 150, 115].map(v => v + rnd(-12, 12)),
+        ey: [-25, -20, -15, -30].map(v => v + rnd(-10, 10)), x0: [0, 1, 2, 3].map(() => rnd(10, 90)), dx: [], wy: [], dur: rnd(70, 120), ph: Math.random(),
+      };
+      for (let i = 0; i < STOPS; i++) { b.dx.push([0, 1, 2, 3].map(() => rnd(-28, 28))); b.wy.push([0, 1, 2, 3].map(() => rnd(-10, 10))); }
+      return b;
+    }
+    let artBase = newArt(), blobBase = newBlobs(), artRun = null, blobRun = null, serial = 0;
+    // a new negative delay that keeps the animation at the same point of its cycle
+    function keepPhase(run, i, dur, ph) {
+      if (!run) return -ph * dur;
+      const elapsed = (performance.now() - run.at) / 1000 - run.delays[i];
+      return -(elapsed / run.durs[i]) * dur;
+    }
+    function art() {
+      const m = o.motion(), b = artBase, n = ++serial, p = o.prefix;
+      const peak = 1 + b.peak * m.amount, mid = 1 + b.peak * m.amount * (0.25 + 0.75 * b.mid);
+      let css = '@keyframes ' + p + '-pulse-r' + n + '{0%{transform:scale(1)}35%{transform:scale(' + r1(mid) + ')}65%{transform:scale(' + r1(peak) + ')}100%{transform:scale(1)}}';
+      css += '@keyframes ' + p + '-drift-r' + n + '{0%{transform:translate(0%,0%)}';
+      for (let i = 1; i <= 4; i++) css += (i * 20) + '%{transform:translate(' + r1(b.drift[i - 1][0] * 4 * m.amount) + '%,' + r1(b.drift[i - 1][1] * 4 * m.amount) + '%)}';
+      css += '100%{transform:translate(0%,0%)}}';
+      const a = b.tilt * m.amount;
+      css += '@keyframes ' + p + '-tilt-r' + n + '{0%{transform:rotate(' + r1(a) + 'deg)}50%{transform:rotate(' + r1(-a * b.back) + 'deg)}100%{transform:rotate(' + r1(a) + 'deg)}}';
+      const durs = b.d.map(x => x / m.speed), delays = durs.map((d, i) => keepPhase(artRun, i, d, b.ph[i]));
+      artRun = { durs, delays, at: performance.now() };
+      return css + o.art + '{animation-name:' + p + '-pulse-r' + n + ',' + p + '-drift-r' + n + ',' + p + '-tilt-r' + n + ';' +
+        'animation-duration:' + durs.map(x => r1(x) + 's').join(',') + ';animation-delay:' + delays.map(x => r1(x) + 's').join(',') + '}';
+    }
+    function blobs() {
+      const m = o.motion(), b = blobBase, name = o.prefix + '-blobs-r' + (++serial), x = b.x0.slice();
+      let css = '@keyframes ' + name + '{';
+      for (let i = 0; i < STOPS; i++) {
+        const t = i / (STOPS - 1), wob = Math.sin(Math.PI * t), pos = [];   // no wobble at the off-screen ends
+        for (let k = 0; k < 4; k++) {
+          x[k] = Math.min(95, Math.max(5, x[k] + b.dx[i][k] * m.amount));
+          const y = b.sy[k] + (b.ey[k] - b.sy[k]) * Math.pow(t, b.speed[k]) + b.wy[i][k] * m.amount * wob;
+          pos.push(Math.round(x[k]) + '% ' + Math.round(y) + '%');
+        }
+        css += r1(t * 100) + '%{background-position:' + pos.join(',') + '}';
+      }
+      const dur = b.dur / m.speed, delay = keepPhase(blobRun, 0, dur, b.ph);
+      blobRun = { durs: [dur], delays: [delay], at: performance.now() };
+      return css + '}' + o.blobs + '{animation-name:' + name + ';animation-duration:' + r1(dur) + 's;animation-delay:' + r1(delay) + 's}';
+    }
+    function reroll(which) {
+      if (which !== 'blobs') { artBase = newArt(); artRun = null; }
+      if (which !== 'art') { blobBase = newBlobs(); blobRun = null; }
+    }
+    function stop(which) {
+      if (which !== 'blobs') artRun = null;
+      if (which !== 'art') blobRun = null;
+    }
+    // Where each CSS blob is at time t, on the paths its keyframes follow (smoothly, where the CSS steps): the blob
+    // layer is 130% x 140% of the window, offset by 15%, and each blob a circle in a box of these sizes. Then slow wax
+    // rising and sinking behind them (Glass Arcade's background drift).
+    const BLOB_SIZE = [0.55, 0.40, 0.65, 0.35], BLOB_LAYER = [1, 2, 1, 0];
+    const DRIFT = Array.from({ length: 8 }, (_, i) => [((i * 0.6180339 + 0.13) % 1), ((i * 0.3819660 + 0.71) % 1), 18 + ((i * 0.7548776) % 1) * 26, (i * 2.3999632) % 6.283]);
+    function scene(t, W, H) {
+      const m = o.motion(), b = blobBase, dur = b.dur / m.speed;
+      const p = (t / dur + b.ph) % 2, u = p < 1 ? p : 2 - p;
+      const xs = [], ys = [], x = b.x0.slice();
+      for (let i = 0; i < STOPS; i++) {
+        const ti = i / (STOPS - 1), wob = Math.sin(Math.PI * ti);
+        for (let k = 0; k < 4; k++) x[k] = Math.min(95, Math.max(5, x[k] + b.dx[i][k] * m.amount));
+        xs.push(x.slice());
+        ys.push([0, 1, 2, 3].map(k => b.sy[k] + (b.ey[k] - b.sy[k]) * Math.pow(ti, b.speed[k]) + b.wy[i][k] * m.amount * wob));
+      }
+      const sp = u * (STOPS - 1), i0 = Math.floor(sp), i1 = Math.min(STOPS - 1, i0 + 1), f = sp - i0;
+      const Wl = W * 1.3, Hl = H * 1.4, out = [];
+      for (let k = 0; k < 4; k++) {
+        const X = xs[i0][k] + (xs[i1][k] - xs[i0][k]) * f, Y = ys[i0][k] + (ys[i1][k] - ys[i0][k]) * f;
+        const bw = Wl * BLOB_SIZE[k], bh = Hl * BLOB_SIZE[k];
+        out.push({ x: -0.15 * W + (Wl - bw) * X / 100 + bw / 2, y: -0.15 * H + (Hl - bh) * Y / 100 + bh / 2, r: Math.max(bw, bh) * 0.15, layer: BLOB_LAYER[k], rgb: k % 2 ? o.pale() : null });
+      }
+      const s = W / 400;
+      DRIFT.forEach(([dx, dy, r, ph], i) => {
+        const v = (0.025 + dy * 0.03) * m.speed, yy = ((dy + Math.sin(t * v + ph) * 0.55 + 0.5) % 1 + 1) % 1;
+        out.push({ x: dx * W + Math.sin(t * 0.2 * m.speed + ph * 2) * 20 * m.amount, y: yy * (H + 80) - 40, r: r * s * 0.8, layer: i % 3 === 0 ? 4 : 0 });
+      });
+      return out;
+    }
+    return { art, blobs, reroll, stop, scene };
+  }
+
+  // gwShown(el, sw, sh, crop): where a picture or video frame (sw x sh) actually shows inside the element el, which
+  // fits it the way its CSS says (contain, the default for video; cover; fill): { src: the part of the source that's on
+  // screen, rect: where that part is, in window pixels }. crop (source pixels) narrows it to the part worth showing,
+  // without bars baked into a video. Returns null while el isn't on screen.
+  function gwShown(el, sw, sh, crop) {
+    const b = el.getBoundingClientRect(); if (b.width < 2 || b.height < 2 || b.bottom < 0 || b.top > innerHeight) return null;
+    // a picture or video follows its object-fit; anything else (a player element showing a poster) fits it inside
+    const fit = /^(IMG|VIDEO|CANVAS)$/.test(el.tagName) ? getComputedStyle(el).objectFit : 'contain';
+    const sx = fit === 'fill' ? b.width / sw : 0, sy = sx ? b.height / sh : 0;
+    const k = sx ? 1 : (fit === 'cover' ? Math.max : Math.min)(b.width / sw, b.height / sh);
+    const kx = sx || k, ky = sy || k, fx = b.left + (b.width - sw * kx) / 2, fy = b.top + (b.height - sh * ky) / 2;
+    const c = crop || { sx: 0, sy: 0, sw, sh };
+    // the crop's place on screen, clipped to the element's box (cover spills over it)
+    const L = Math.max(b.left, fx + c.sx * kx), T = Math.max(b.top, fy + c.sy * ky);
+    const R = Math.min(b.right, fx + (c.sx + c.sw) * kx), B = Math.min(b.bottom, fy + (c.sy + c.sh) * ky);
+    if (R - L < 2 || B - T < 2) return null;
+    return { src: { sx: (L - fx) / kx, sy: (T - fy) / ky, sw: (R - L) / kx, sh: (B - T) / ky }, rect: { left: L, top: T, width: R - L, height: B - T } };
+  }
+
+  // Where a position:fixed layer's top and left are measured from: the window, unless an ancestor has a transform, a
+  // filter or will-change: transform (YouTube Music's player page has), which makes that ancestor the box it's fixed
+  // in. Looked up once a second per layer (the walk reads styles).
+  const gwBases = new WeakMap();
+  function gwFixedBase(el) {
+    const now = performance.now(), hit = gwBases.get(el);
+    let host = hit && now - hit.at < 1000 ? hit.host : undefined;
+    if (host === undefined) {
+      host = null;
+      for (let n = el.parentElement; n && n !== document.documentElement; n = n.parentElement) {
+        const c = getComputedStyle(n);
+        if (c.transform !== 'none' || c.filter !== 'none' || c.perspective !== 'none' || /transform|filter|perspective/.test(c.willChange) || /paint|layout|strict|content/.test(c.contain)) { host = n; break; }
+      }
+      gwBases.set(el, { host, at: now });
+    }
+    if (!host) return { x: 0, y: 0 };
+    const r = host.getBoundingClientRect();
+    return { x: r.left + host.clientLeft, y: r.top + host.clientTop };
+  }
+
+  // gwEdgeFrame(src, part, rect, out, width, layer): the lava's picture lined up with the media it comes from. Draws
+  // part ({ sx, sy, sw, sh } of src, a picture, video or canvas) into the canvas `out`, which fills the lava layer
+  // `layer` (out itself by default), exactly over `rect` (where that part shows, in window pixels, from gwShown), then
+  // pulls its outer rows and columns out to the layer's edges, so the blur flows straight out of the media's own edges.
+  // The layer's place is read from its computed style, untransformed (its on-screen box moves with the pulse and
+  // tilt; and a phone's vh isn't its window height). Sizes out to the layer's shape at the given width. Returns the
+  // media's centre in the layer as transform-origin percentages ({ ox, oy }), so pulse, drift and tilt pivot on the
+  // media; null if nothing showed.
+  function gwEdgeFrame(src, part, rect, out, width, layer) {
+    const el = layer || out, cs = getComputedStyle(el), px = v => parseFloat(v) || 0, base = gwFixedBase(el);
+    const lw = px(cs.width), lh = px(cs.height), ox = base.x + px(cs.left), oy = base.y + px(cs.top);
+    if (lw < 2 || lh < 2) return null;
+    const cw = Math.max(16, Math.round(width || 256)), ch = Math.max(16, Math.round(cw * lh / lw));
+    if (out.width !== cw || out.height !== ch) { out.width = cw; out.height = ch; }
+    const x = out.getContext('2d'), fx = cw / lw, fy = ch / lh;
+    const L = (rect.left - ox) * fx, T = (rect.top - oy) * fy, R = L + rect.width * fx, B = T + rect.height * fy;
+    x.clearRect(0, 0, cw, ch);
+    if (R - L < 1 || B - T < 1) return null;
+    // the edges are pulled out from a row and column a little inside the picture: the outermost ones often carry a
+    // dark border (a JPEG's, or a sliver of a video's bars that the crop left in)
+    const { sx, sy, sw, sh } = part, e = Math.min(1, sw / 4, sh / 4), i = Math.min(2, sw / 8, sh / 8);
+    const x0 = sx + i, y0 = sy + i, x1 = sx + sw - i - e, y1 = sy + sh - i - e, iw = sw - 2 * i, ih = sh - 2 * i;
+    const one = (a, b, c, d, dx, dy, dW, dH) => { if (dW > 0.5 && dH > 0.5) x.drawImage(src, a, b, c, d, dx, dy, dW, dH); };
+    one(x0, y0, e, ih, 0, T, L, B - T); one(x1, y0, e, ih, R, T, cw - R, B - T);                         // left and right
+    one(x0, y0, iw, e, L, 0, R - L, T); one(x0, y1, iw, e, L, B, R - L, ch - B);                         // top and bottom
+    one(x0, y0, e, e, 0, 0, L, T); one(x1, y0, e, e, R, 0, cw - R, T);                                   // the corners
+    one(x0, y1, e, e, 0, B, L, ch - B); one(x1, y1, e, e, R, B, cw - R, ch - B);
+    x.drawImage(src, sx, sy, sw, sh, L, T, R - L, B - T);
+    const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+    return { ox: ((cx - ox) / lw * 100).toFixed(2) + '%', oy: ((cy - oy) / lh * 100).toFixed(2) + '%' };
+  }
+  // glassware:lavacore end
   // glassware:lava start: Enhanced lava, stamped by tools/lava.py from tools/lava/lava.js; edit it there
   // Enhanced lava: wax drawn on the GPU (WebGL2), ported from Glass Arcade's lamp. One source, tools/lava/lava.js,
   // stamped into every lava script by tools/lava.py; edit it there. The wax replaces a script's CSS blobs and sits
@@ -1585,35 +1694,6 @@ div.lava-blobs {
   // glassware:lava end
   let GL = null, glFailed = false;
   const glWanted = () => lavaActive() && !!CONFIG.blobs && !!lava.enhancedLava && !glFailed && !!document.body;
-  // where each CSS blob is at time t, on the paths its keyframes follow (smoothly, where the CSS steps); the blob
-  // layer is 130% x 140% of the window, offset by 15%, and each blob a circle in a box of these sizes
-  const BLOB_SIZE = [0.55, 0.40, 0.65, 0.35], BLOB_LAYER = [1, 2, 1, 0];
-  const DRIFT = Array.from({ length: 8 }, (_, i) => [((i * 0.6180339 + 0.13) % 1), ((i * 0.3819660 + 0.71) % 1), 18 + ((i * 0.7548776) % 1) * 26, (i * 2.3999632) % 6.283]);
-  function waxScene(t, W, H) {
-    const m = motion(), b = blobBase, dur = b.dur / m.speed;
-    const p = (t / dur + b.ph) % 2, u = p < 1 ? p : 2 - p;
-    const xs = [], ys = [], x = b.x0.slice();
-    for (let i = 0; i < STOPS; i++) {
-      const ti = i / (STOPS - 1), wob = Math.sin(Math.PI * ti);
-      for (let k = 0; k < 4; k++) x[k] = Math.min(95, Math.max(5, x[k] + b.dx[i][k] * m.amount));
-      xs.push(x.slice());
-      ys.push([0, 1, 2, 3].map(k => b.sy[k] + (b.ey[k] - b.sy[k]) * Math.pow(ti, b.speed[k]) + b.wy[i][k] * m.amount * wob));
-    }
-    const sp = u * (STOPS - 1), i0 = Math.floor(sp), i1 = Math.min(STOPS - 1, i0 + 1), f = sp - i0;
-    const Wl = W * 1.3, Hl = H * 1.4, out = [];
-    for (let k = 0; k < 4; k++) {
-      const X = xs[i0][k] + (xs[i1][k] - xs[i0][k]) * f, Y = ys[i0][k] + (ys[i1][k] - ys[i0][k]) * f;
-      const bw = Wl * BLOB_SIZE[k], bh = Hl * BLOB_SIZE[k];
-      out.push({ x: -0.15 * W + (Wl - bw) * X / 100 + bw / 2, y: -0.15 * H + (Hl - bh) * Y / 100 + bh / 2, r: Math.max(bw, bh) * 0.15, layer: BLOB_LAYER[k], rgb: k % 2 ? waxPale() : null });
-    }
-    // and slow wax rising and sinking behind them (Glass Arcade's background drift)
-    const s = W / 400;
-    DRIFT.forEach(([dx, dy, r, ph], i) => {
-      const v = (0.025 + dy * 0.03) * m.speed, yy = ((dy + Math.sin(t * v + ph) * 0.55 + 0.5) % 1 + 1) % 1;
-      out.push({ x: dx * W + Math.sin(t * 0.2 * m.speed + ph * 2) * 20 * m.amount, y: yy * (H + 80) - 40, r: r * s * 0.8, layer: i % 3 === 0 ? 4 : 0 });
-    });
-    return out;
-  }
   // the wax takes the colour picked from the picture on screen, eased over a second or so
   let waxBody = [255, 120, 70], waxWant = null, waxDay = 0;
   const waxPale = () => waxBody.map(v => v + (255 - v) * 0.45);
@@ -1632,7 +1712,7 @@ div.lava-blobs {
   function glSync() {
     const want = glWanted();
     if (want && !GL) {
-      const L = gwLava({ z: -49, scene: waxScene, colors: waxColors, look: waxLook, light: false,
+      const L = gwLava({ z: -49, scene: CORE.scene, colors: waxColors, look: waxLook, light: false,
         lost: () => document.documentElement.removeAttribute('data-molten-gl'),
         back: () => document.documentElement.setAttribute('data-molten-gl', '') });
       if (!L.ok) { glFailed = true; return; }   // no WebGL2 or a shader that won't build: the CSS blobs stay
@@ -1681,7 +1761,7 @@ div.lava-blobs {
       }
       if (v && !document.hidden) {
         delay = (v.paused || v.ended) ? 300 : Math.round(1000 / Math.max(1, Math.min(60, CONFIG.videoFps || 15)));
-        if (!vs.drawn || v.currentTime !== vs.lastTime) drawVideo(v);
+        if (!vs.drawn || v.currentTime !== vs.lastTime || vs.moved) drawVideo(v);
       }
     } catch (e) {
       log('video loop error:', e && e.message);
@@ -3074,8 +3154,10 @@ div.lava-blobs {
     }
   }, 500);
   let scrollIdle = 0;
+  window.addEventListener('resize', () => { queueEdge(); vs.moved = true; }, { passive: true });
   window.addEventListener('scroll', () => {
     if (!ENABLED) return;
+    queueEdge(); vs.moved = true;   // the lava's picture and video follow their post
     if (lava.followScroll && !isPostPage()) scheduleArt(450);
     if (lava.pauseOnScroll) {
       if (!scrolling) { scrolling = true; document.documentElement.setAttribute('data-molten-scrolling', ''); }

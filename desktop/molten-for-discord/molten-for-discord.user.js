@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Molten for Discord
 // @namespace    jigglypug
-// @version      1.1.3
+// @version      1.1.4
 // @description  Molten glass for Discord: a lava-lamp background made from the image, video, stream or profile you're looking at (or the server's icon), frosted glass over it, favorite channels on the lava button, saved messages and reminders with notes, your own activity at a glance, glowing mentions and keywords, art-colored title bar and seek bar, Screenshot safe and privacy blur. Click the lava button in the top bar for settings.
 // @match        https://discord.com/*
 // @grant        GM_getValue
@@ -65,7 +65,7 @@
         master: true,
     };
     const ICON_SRC = 'data:image/webp;base64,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'; // app icon (assets/icons), embedded by tools/panel_icons.py
-    const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '1.1.3';
+    const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '1.1.4';
     const HOST = location.hostname;
     const PAGE = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
     const PURPLE = [88, 101, 242];
@@ -346,6 +346,7 @@ div.mfd-art,canvas.mfd-video{position:fixed;top:-15%;left:-15%;width:130%;height
   animation:mfd-pulse 10s ease-in-out infinite,mfd-drift 15s ease-in-out infinite,mfd-tilt 20s ease-in-out infinite;animation-composition:add;will-change:transform}
 div.mfd-art{z-index:-52;background:var(--mfd-art) center/cover no-repeat #111;opacity:0;transition:opacity .9s ease}
 div.mfd-art.on{opacity:1}
+div.mfd-art>canvas{position:absolute;inset:0;width:100%;height:100%;display:none}div.mfd-art.edge{background:#111}div.mfd-art.edge>canvas{display:block}
 canvas.mfd-video{z-index:-50;object-fit:cover;opacity:0;transition:opacity .6s ease}
 canvas.mfd-video.on{opacity:1}
 div.mfd-blobs{position:fixed;inset:-15%;height:140vh;z-index:-49;pointer-events:none;display:none;background-repeat:no-repeat;
@@ -380,54 +381,17 @@ html[data-mfd-still] :is(div.mfd-art,canvas.mfd-video,div.mfd-blobs){animation-p
     /* Random motion: its shape is rolled once (and again on Shuffle); speed and amount scale it, so moving
        those sliders changes the motion smoothly and keeps its place in the cycle. */
     const rnd = (a, b) => a + Math.random() * (b - a), r1 = n => Math.round(n * 100) / 100, sign = () => (Math.random() < 0.5 ? -1 : 1);
-    const STOPS = 9;
     const motion = () => { const p = P(); return { speed: Math.max(0.05, +p.motionSpeed || 1), amount: Math.max(0, +p.motionAmount || 0) }; };
-    const newArtBase = () => ({ peak: rnd(0.04, 0.12), mid: Math.random(), drift: [0, 1, 2, 3].map(() => [rnd(-1, 1), rnd(-1, 1)]), tilt: sign() * rnd(2, 6), back: rnd(0.6, 1.2), d: [rnd(8, 14), rnd(12, 20), rnd(16, 26)], ph: [Math.random(), Math.random(), Math.random()] });
-    function newBlobBase() {
-        const b = { speed: [0, 1, 2, 3].map(() => rnd(0.7, 1.4)), sy: [130, 140, 150, 115].map(v => v + rnd(-12, 12)), ey: [-25, -20, -15, -30].map(v => v + rnd(-10, 10)),
-            x0: [0, 1, 2, 3].map(() => rnd(10, 90)), dx: [], wy: [], dur: rnd(70, 120), ph: Math.random() };
-        for (let i = 0; i < STOPS; i++) { b.dx.push([0, 1, 2, 3].map(() => rnd(-28, 28))); b.wy.push([0, 1, 2, 3].map(() => rnd(-10, 10))); }
-        return b;
-    }
-    let artBase = newArtBase(), blobBase = newBlobBase(), artRun = null, blobRun = null, kf = 0;
-    function keepPhase(run, i, dur, ph) { if (!run) return -ph * dur; const el = (performance.now() - run.at) / 1000 - run.delays[i]; return -(el / run.durs[i]) * dur; }
-    function artKeyframes() {
-        const m = motion(), b = artBase, n = ++kf;
-        const peak = 1 + b.peak * m.amount, mid = 1 + b.peak * m.amount * (0.25 + 0.75 * b.mid);
-        let css = `@keyframes mfd-pulse-${n}{0%{transform:scale(1)}35%{transform:scale(${r1(mid)})}65%{transform:scale(${r1(peak)})}100%{transform:scale(1)}}`;
-        css += `@keyframes mfd-drift-${n}{0%{transform:translate(0%,0%)}`;
-        for (let i = 1; i <= 4; i++) css += `${i * 20}%{transform:translate(${r1(b.drift[i - 1][0] * 4 * m.amount)}%,${r1(b.drift[i - 1][1] * 4 * m.amount)}%)}`;
-        css += '100%{transform:translate(0%,0%)}}';
-        const a = b.tilt * m.amount;
-        css += `@keyframes mfd-tilt-${n}{0%{transform:rotate(${r1(a)}deg)}50%{transform:rotate(${r1(-a * b.back)}deg)}100%{transform:rotate(${r1(a)}deg)}}`;
-        const durs = b.d.map(x => x / m.speed), delays = durs.map((d, i) => keepPhase(artRun, i, d, b.ph[i]));
-        artRun = { durs, delays, at: performance.now() };
-        return css + `div.mfd-art,canvas.mfd-video{animation-name:mfd-pulse-${n},mfd-drift-${n},mfd-tilt-${n};animation-duration:${durs.map(x => r1(x) + 's')};animation-delay:${delays.map(x => r1(x) + 's')}}`;
-    }
-    function blobKeyframes() {
-        const m = motion(), b = blobBase, name = 'mfd-blobs-' + (++kf), x = b.x0.slice();
-        let css = `@keyframes ${name}{`;
-        for (let i = 0; i < STOPS; i++) {
-            const t = i / (STOPS - 1), wob = Math.sin(Math.PI * t), pos = [];
-            for (let k = 0; k < 4; k++) {
-                x[k] = Math.min(95, Math.max(5, x[k] + b.dx[i][k] * m.amount));
-                const y = b.sy[k] + (b.ey[k] - b.sy[k]) * Math.pow(t, b.speed[k]) + b.wy[i][k] * m.amount * wob;
-                pos.push(Math.round(x[k]) + '% ' + Math.round(y) + '%');
-            }
-            css += `${r1(t * 100)}%{background-position:${pos.join(',')}}`;
-        }
-        const dur = b.dur / m.speed, delay = keepPhase(blobRun, 0, dur, b.ph);
-        blobRun = { durs: [dur], delays: [delay], at: performance.now() };
-        return css + `}div.mfd-blobs{animation-name:${name};animation-duration:${r1(dur)}s;animation-delay:${r1(delay)}s}`;
-    }
+    // the motion itself (keyframes, rerolls, the wax's paths) is shared by every Molten script: gwLavaCore, below
+    const CORE = gwLavaCore({ prefix: 'mfd', art: 'div.mfd-art,canvas.mfd-video', blobs: 'div.mfd-blobs', motion, pale: () => waxPale() });
     function applyMotion() {
         const p = P();
-        if (p.randomize) artMotion.textContent = artKeyframes(); else { artMotion.textContent = ''; artRun = null; }
-        if (p.randomize && p.blobs) blobMotion.textContent = blobKeyframes(); else { blobMotion.textContent = ''; blobRun = null; }
+        if (p.randomize) artMotion.textContent = CORE.art(); else { artMotion.textContent = ''; CORE.stop('art'); }
+        if (p.randomize && p.blobs) blobMotion.textContent = CORE.blobs(); else { blobMotion.textContent = ''; CORE.stop('blobs'); }
     }
     function shuffle() {
         root.style.setProperty('--mfd-fade', '0');
-        setTimeout(() => { artBase = newArtBase(); blobBase = newBlobBase(); artRun = blobRun = null; applyMotion(); root.style.setProperty('--mfd-fade', '1'); }, 380);
+        setTimeout(() => { CORE.reroll('both'); applyMotion(); root.style.setProperty('--mfd-fade', '1'); }, 380);
     }
 
     /* ---------- generated art: Discord purple, or your color for a server ---------- */
@@ -458,14 +422,14 @@ html[data-mfd-still] :is(div.mfd-art,canvas.mfd-video,div.mfd-blobs){animation-p
     // A playing video or stream draws itself (below); otherwise the first of these that has something.
     function source() {
         const r = DC.route();
-        if (viewerNow && viewerNow.media.tagName === 'IMG' && S.followMedia) { const u = viewerNow.media.currentSrc || viewerNow.media.src; if (isHttp(u)) return { kind: 'media', url: u }; }
+        if (viewerNow && viewerNow.media.tagName === 'IMG' && S.followMedia) { const u = viewerNow.media.currentSrc || viewerNow.media.src; if (isHttp(u)) return { kind: 'media', url: u, el: viewerNow.media }; }
         if (S.voiceLava) {
             const sp = (S.voiceWhere === 'any' ? DC.inVoice() : DC.callScreen()) ? DC.speaker() : '';
             if (sp) { lastSpeaker = { url: sp, at: Date.now() }; return { kind: 'voice', url: sp }; }
             if (lastSpeaker && Date.now() - lastSpeaker.at < 4000) return { kind: 'voice', url: lastSpeaker.url };
         }
         if (S.profileLava) { const u = DC.profile(); if (u) return { kind: 'profile', url: u }; }
-        if (S.followMedia) { const u = centerMedia(); if (u) return { kind: 'media', url: u }; }
+        if (S.followMedia) { const u = centerMedia(); if (u) return { kind: 'media', url: u, el: centerMediaEl }; }
         if (S.serverTint && r.gid && r.gid !== '@me') {
             const mine = D.colors[r.gid];
             if (mine) return { kind: 'custom', url: paletteArt(rgbOf(mine)), color: rgbOf(mine) };
@@ -477,7 +441,9 @@ html[data-mfd-still] :is(div.mfd-art,canvas.mfd-video,div.mfd-blobs){animation-p
     let lastSpeaker = null;
     const SKIP_IMG = /\/(avatars|guild-avatars|embed\/avatars|emojis|stickers|icons|role-icons|banners|app-icons|clan-badges|avatar-decoration-presets)\//;
     // the picture in the chat closest to the middle of the messages, big enough to be a real image
+    let centerMediaEl = null;   // the picture centerMedia picked, for the edge frame
     function centerMedia() {
+        centerMediaEl = null;
         const list = DC.messages(); if (!list) return '';
         const sc = list.closest(C('scroller')) || list.parentElement;
         const box = sc ? sc.getBoundingClientRect() : { top: 0, bottom: innerHeight };
@@ -489,7 +455,7 @@ html[data-mfd-still] :is(div.mfd-art,canvas.mfd-video,div.mfd-blobs){animation-p
             const rc = img.getBoundingClientRect();
             if (rc.width < 80 || rc.height < 60 || rc.bottom < box.top || rc.top > box.bottom) continue;
             const d = Math.abs((rc.top + rc.bottom) / 2 - mid);
-            if (d < bestD) { best = src; bestD = d; }
+            if (d < bestD) { best = src; bestD = d; centerMediaEl = img; }
         }
         return best;
     }
@@ -504,23 +470,40 @@ html[data-mfd-still] :is(div.mfd-art,canvas.mfd-video,div.mfd-blobs){animation-p
         while (host && list.length < 2) { const d = document.createElement('div'); d.className = 'mfd-art'; d.setAttribute('aria-hidden', 'true'); host.prepend(d); list.push(d); }
         return list;
     }
+    // The picture lines up with the one it comes from in the chat or the viewer (gwEdgeFrame): drawn over it on a canvas
+    // in the art layer, its edges pulled out to the screen's, and pulse, drift and tilt pivoting on it. Avatars, a
+    // server's icon and the made-up art have nothing on screen to line up with, so they cover the window as before.
+    let artFrom = null, artPic = null, edgeQueued = 0;
+    function edgeArt() {
+        edgeQueued = 0;
+        const cur = artLayers()[artFlip]; if (!cur) return;
+        const shown = artFrom && artFrom.isConnected && artPic && artPic.naturalWidth ? gwShown(artFrom, artPic.naturalWidth, artPic.naturalHeight) : null;
+        let o = null;
+        if (shown) { const cv = cur.querySelector('canvas') || cur.appendChild(document.createElement('canvas')); o = gwEdgeFrame(artPic, shown.src, shown.rect, cv, 256, cur); }
+        cur.classList.toggle('edge', !!o);
+        cur.style.transformOrigin = o ? o.ox + ' ' + o.oy : '';
+    }
+    const queueEdge = () => { if (!edgeQueued) edgeQueued = requestAnimationFrame(edgeArt); };
     function setArt(src) {
         artKind = src.kind;
-        if (src.url === artNow) { colorFrom(src); return; }
+        if (src.url === artNow) { colorFrom(src); if ((src.el || null) !== artFrom) { artFrom = src.el || null; queueEdge(); } return; }
         const token = ++artToken;
+        let probe = null;
         const show = () => {
             if (token !== artToken) return;
             const layers = artLayers(); if (layers.length < 2) return;
             artFlip = 1 - artFlip;
             const next = layers[artFlip], prev = layers[1 - artFlip];
             next.style.setProperty('--mfd-art', 'url("' + src.url.replace(/"/g, '%22') + '")');
+            artFrom = src.el || null; artPic = probe;
+            edgeArt();
             next.classList.add('on'); prev.classList.remove('on');
             artNow = src.url;
             colorFrom(src);
             log('lava source:', src.kind);
         };
         if (src.url.startsWith('data:')) return show();
-        const probe = new Image();
+        probe = new Image();
         probe.onload = show;
         probe.onerror = () => { if (token === artToken) setArt({ kind: 'discord', url: paletteArt(PURPLE), color: PURPLE }); };
         probe.src = src.url;
@@ -586,12 +569,13 @@ html[data-mfd-still] :is(div.mfd-art,canvas.mfd-video,div.mfd-blobs){animation-p
         return alpha >= 0.3 && a[0] + a[1] + a[2] < 200;
     };
     // the empty full-screen layer beside the one the media sits in (Discord's "scrim"): inside an open modal dialog
-    // it counts however it's painted (the dark can sit on a ::before), outside one only if it's dark itself
+    // it counts however it's painted (the dark can sit on a ::before), outside one only if it's dark itself, or is the one
+    // already marked (our light glass makes it look empty, and the viewer used to switch off and on every second)
     function backdropFor(best, modal) {
         const top = document.getElementById('app-mount');
         for (let n = best; n && n.parentElement && n !== top && n !== document.body; n = n.parentElement)
             for (const sib of n.parentElement.children)
-                if (sib !== n && !sib.contains(best) && sib.childElementCount === 0 && !sib.textContent.trim() && big(sib, 0.9) && (modal && !modal.contains(sib) ? true : dim(sib))) return sib;
+                if (sib !== n && !sib.contains(best) && sib.childElementCount === 0 && !sib.textContent.trim() && big(sib, 0.9) && (modal && !modal.contains(sib) ? true : sib.hasAttribute('data-mfd-vbd') || dim(sib))) return sib;
         return null;
     }
     function findViewer() {
@@ -681,7 +665,14 @@ html[data-mfd-still] :is(div.mfd-art,canvas.mfd-video,div.mfd-blobs){animation-p
         if (!vs.buf) { vs.buf = document.createElement('canvas'); vs.bctx = vs.buf.getContext('2d', { willReadFrequently: true }); }
         if (vs.buf.width !== bw || vs.buf.height !== bh) { vs.buf.width = bw; vs.buf.height = bh; }
         vs.bctx.drawImage(v, r.sx, r.sy, r.sw, r.sh, 0, 0, bw, bh);
-        if (vCanvas) { if (vCanvas.width !== bw || vCanvas.height !== bh) { vCanvas.width = bw; vCanvas.height = bh; } vCanvas.getContext('2d').drawImage(vs.buf, 0, 0); }
+        if (vCanvas) {
+            // lined up with the video on screen (the part without bars), or covering the window if it can't be placed
+            const shown = gwShown(v, v.videoWidth, v.videoHeight, r);
+            const o = shown && gwEdgeFrame(vs.buf, { sx: 0, sy: 0, sw: bw, sh: bh }, shown.rect, vCanvas, Math.max(256, bw * 2));
+            if (!o) { if (vCanvas.width !== bw || vCanvas.height !== bh) { vCanvas.width = bw; vCanvas.height = bh; } vCanvas.getContext('2d').drawImage(vs.buf, 0, 0); }
+            vCanvas.style.transformOrigin = o ? o.ox + ' ' + o.oy : '';
+            vs.moved = false;
+        }
         vs.lastTime = v.currentTime; vs.drawn = true;
         // the video's own colors for the title bar and seek bar, every couple of seconds (when it lets us read them)
         if (!vs.tainted && now >= vs.colorAt) {
@@ -694,6 +685,184 @@ html[data-mfd-still] :is(div.mfd-art,canvas.mfd-video,div.mfd-blobs){animation-p
     const lavaActive = () => S.enabled && S.lavaOn;
 
     /* ---------- Enhanced lava: the blobs drawn as wax on the GPU ---------- */
+    // glassware:lavacore start: The lava's motion, stamped by tools/lava.py from tools/lava/core.js; edit it there
+    // gwLavaCore(o): the lava's motion, written once for every Molten script. The random shape of the motion is rolled
+    // once (and again on Shuffle, or per song for the blobs); speed and amount scale it, so moving those sliders changes
+    // the motion smoothly and keeps its place in the cycle. Enhanced lava's wax follows the same blob paths.
+    //   o.prefix    keyframe names start with it ('lava', 'mfd')
+    //   o.art       selector list of the picture and video layers (pulse, drift, tilt)
+    //   o.blobs     selector list of the blob layer (background-position paths)
+    //   o.motion()  { speed, amount } of the profile in use
+    //   o.pale()    the lighter wax colour every other blob gets
+    // Returns:
+    //   art()            the CSS (keyframes and rule) for the picture and video layers
+    //   blobs()          the CSS for the blob layer
+    //   reroll(which)    a new random shape: 'art', 'blobs' or 'both' (the next art() or blobs() starts it from the top)
+    //   stop(which)      the CSS was taken away: the next art() or blobs() starts from the top
+    //   scene(t, W, H)   where each wax shape is at time t (seconds) in a W x H window, for gwLava's scene
+    function gwLavaCore(o) {
+      const rnd = (a, b) => a + Math.random() * (b - a), r1 = n => Math.round(n * 100) / 100, sign = () => (Math.random() < 0.5 ? -1 : 1);
+      const STOPS = 9;
+      const newArt = () => ({
+        peak: rnd(0.04, 0.12), mid: Math.random(), drift: [0, 1, 2, 3].map(() => [rnd(-1, 1), rnd(-1, 1)]),
+        tilt: sign() * rnd(2, 6), back: rnd(0.6, 1.2), d: [rnd(8, 14), rnd(12, 20), rnd(16, 26)], ph: [Math.random(), Math.random(), Math.random()],
+      });
+      function newBlobs() {
+        const b = {
+          speed: [0, 1, 2, 3].map(() => rnd(0.7, 1.4)), sy: [130, 140, 150, 115].map(v => v + rnd(-12, 12)),
+          ey: [-25, -20, -15, -30].map(v => v + rnd(-10, 10)), x0: [0, 1, 2, 3].map(() => rnd(10, 90)), dx: [], wy: [], dur: rnd(70, 120), ph: Math.random(),
+        };
+        for (let i = 0; i < STOPS; i++) { b.dx.push([0, 1, 2, 3].map(() => rnd(-28, 28))); b.wy.push([0, 1, 2, 3].map(() => rnd(-10, 10))); }
+        return b;
+      }
+      let artBase = newArt(), blobBase = newBlobs(), artRun = null, blobRun = null, serial = 0;
+      // a new negative delay that keeps the animation at the same point of its cycle
+      function keepPhase(run, i, dur, ph) {
+        if (!run) return -ph * dur;
+        const elapsed = (performance.now() - run.at) / 1000 - run.delays[i];
+        return -(elapsed / run.durs[i]) * dur;
+      }
+      function art() {
+        const m = o.motion(), b = artBase, n = ++serial, p = o.prefix;
+        const peak = 1 + b.peak * m.amount, mid = 1 + b.peak * m.amount * (0.25 + 0.75 * b.mid);
+        let css = '@keyframes ' + p + '-pulse-r' + n + '{0%{transform:scale(1)}35%{transform:scale(' + r1(mid) + ')}65%{transform:scale(' + r1(peak) + ')}100%{transform:scale(1)}}';
+        css += '@keyframes ' + p + '-drift-r' + n + '{0%{transform:translate(0%,0%)}';
+        for (let i = 1; i <= 4; i++) css += (i * 20) + '%{transform:translate(' + r1(b.drift[i - 1][0] * 4 * m.amount) + '%,' + r1(b.drift[i - 1][1] * 4 * m.amount) + '%)}';
+        css += '100%{transform:translate(0%,0%)}}';
+        const a = b.tilt * m.amount;
+        css += '@keyframes ' + p + '-tilt-r' + n + '{0%{transform:rotate(' + r1(a) + 'deg)}50%{transform:rotate(' + r1(-a * b.back) + 'deg)}100%{transform:rotate(' + r1(a) + 'deg)}}';
+        const durs = b.d.map(x => x / m.speed), delays = durs.map((d, i) => keepPhase(artRun, i, d, b.ph[i]));
+        artRun = { durs, delays, at: performance.now() };
+        return css + o.art + '{animation-name:' + p + '-pulse-r' + n + ',' + p + '-drift-r' + n + ',' + p + '-tilt-r' + n + ';' +
+          'animation-duration:' + durs.map(x => r1(x) + 's').join(',') + ';animation-delay:' + delays.map(x => r1(x) + 's').join(',') + '}';
+      }
+      function blobs() {
+        const m = o.motion(), b = blobBase, name = o.prefix + '-blobs-r' + (++serial), x = b.x0.slice();
+        let css = '@keyframes ' + name + '{';
+        for (let i = 0; i < STOPS; i++) {
+          const t = i / (STOPS - 1), wob = Math.sin(Math.PI * t), pos = [];   // no wobble at the off-screen ends
+          for (let k = 0; k < 4; k++) {
+            x[k] = Math.min(95, Math.max(5, x[k] + b.dx[i][k] * m.amount));
+            const y = b.sy[k] + (b.ey[k] - b.sy[k]) * Math.pow(t, b.speed[k]) + b.wy[i][k] * m.amount * wob;
+            pos.push(Math.round(x[k]) + '% ' + Math.round(y) + '%');
+          }
+          css += r1(t * 100) + '%{background-position:' + pos.join(',') + '}';
+        }
+        const dur = b.dur / m.speed, delay = keepPhase(blobRun, 0, dur, b.ph);
+        blobRun = { durs: [dur], delays: [delay], at: performance.now() };
+        return css + '}' + o.blobs + '{animation-name:' + name + ';animation-duration:' + r1(dur) + 's;animation-delay:' + r1(delay) + 's}';
+      }
+      function reroll(which) {
+        if (which !== 'blobs') { artBase = newArt(); artRun = null; }
+        if (which !== 'art') { blobBase = newBlobs(); blobRun = null; }
+      }
+      function stop(which) {
+        if (which !== 'blobs') artRun = null;
+        if (which !== 'art') blobRun = null;
+      }
+      // Where each CSS blob is at time t, on the paths its keyframes follow (smoothly, where the CSS steps): the blob
+      // layer is 130% x 140% of the window, offset by 15%, and each blob a circle in a box of these sizes. Then slow wax
+      // rising and sinking behind them (Glass Arcade's background drift).
+      const BLOB_SIZE = [0.55, 0.40, 0.65, 0.35], BLOB_LAYER = [1, 2, 1, 0];
+      const DRIFT = Array.from({ length: 8 }, (_, i) => [((i * 0.6180339 + 0.13) % 1), ((i * 0.3819660 + 0.71) % 1), 18 + ((i * 0.7548776) % 1) * 26, (i * 2.3999632) % 6.283]);
+      function scene(t, W, H) {
+        const m = o.motion(), b = blobBase, dur = b.dur / m.speed;
+        const p = (t / dur + b.ph) % 2, u = p < 1 ? p : 2 - p;
+        const xs = [], ys = [], x = b.x0.slice();
+        for (let i = 0; i < STOPS; i++) {
+          const ti = i / (STOPS - 1), wob = Math.sin(Math.PI * ti);
+          for (let k = 0; k < 4; k++) x[k] = Math.min(95, Math.max(5, x[k] + b.dx[i][k] * m.amount));
+          xs.push(x.slice());
+          ys.push([0, 1, 2, 3].map(k => b.sy[k] + (b.ey[k] - b.sy[k]) * Math.pow(ti, b.speed[k]) + b.wy[i][k] * m.amount * wob));
+        }
+        const sp = u * (STOPS - 1), i0 = Math.floor(sp), i1 = Math.min(STOPS - 1, i0 + 1), f = sp - i0;
+        const Wl = W * 1.3, Hl = H * 1.4, out = [];
+        for (let k = 0; k < 4; k++) {
+          const X = xs[i0][k] + (xs[i1][k] - xs[i0][k]) * f, Y = ys[i0][k] + (ys[i1][k] - ys[i0][k]) * f;
+          const bw = Wl * BLOB_SIZE[k], bh = Hl * BLOB_SIZE[k];
+          out.push({ x: -0.15 * W + (Wl - bw) * X / 100 + bw / 2, y: -0.15 * H + (Hl - bh) * Y / 100 + bh / 2, r: Math.max(bw, bh) * 0.15, layer: BLOB_LAYER[k], rgb: k % 2 ? o.pale() : null });
+        }
+        const s = W / 400;
+        DRIFT.forEach(([dx, dy, r, ph], i) => {
+          const v = (0.025 + dy * 0.03) * m.speed, yy = ((dy + Math.sin(t * v + ph) * 0.55 + 0.5) % 1 + 1) % 1;
+          out.push({ x: dx * W + Math.sin(t * 0.2 * m.speed + ph * 2) * 20 * m.amount, y: yy * (H + 80) - 40, r: r * s * 0.8, layer: i % 3 === 0 ? 4 : 0 });
+        });
+        return out;
+      }
+      return { art, blobs, reroll, stop, scene };
+    }
+
+    // gwShown(el, sw, sh, crop): where a picture or video frame (sw x sh) actually shows inside the element el, which
+    // fits it the way its CSS says (contain, the default for video; cover; fill): { src: the part of the source that's on
+    // screen, rect: where that part is, in window pixels }. crop (source pixels) narrows it to the part worth showing,
+    // without bars baked into a video. Returns null while el isn't on screen.
+    function gwShown(el, sw, sh, crop) {
+      const b = el.getBoundingClientRect(); if (b.width < 2 || b.height < 2 || b.bottom < 0 || b.top > innerHeight) return null;
+      // a picture or video follows its object-fit; anything else (a player element showing a poster) fits it inside
+      const fit = /^(IMG|VIDEO|CANVAS)$/.test(el.tagName) ? getComputedStyle(el).objectFit : 'contain';
+      const sx = fit === 'fill' ? b.width / sw : 0, sy = sx ? b.height / sh : 0;
+      const k = sx ? 1 : (fit === 'cover' ? Math.max : Math.min)(b.width / sw, b.height / sh);
+      const kx = sx || k, ky = sy || k, fx = b.left + (b.width - sw * kx) / 2, fy = b.top + (b.height - sh * ky) / 2;
+      const c = crop || { sx: 0, sy: 0, sw, sh };
+      // the crop's place on screen, clipped to the element's box (cover spills over it)
+      const L = Math.max(b.left, fx + c.sx * kx), T = Math.max(b.top, fy + c.sy * ky);
+      const R = Math.min(b.right, fx + (c.sx + c.sw) * kx), B = Math.min(b.bottom, fy + (c.sy + c.sh) * ky);
+      if (R - L < 2 || B - T < 2) return null;
+      return { src: { sx: (L - fx) / kx, sy: (T - fy) / ky, sw: (R - L) / kx, sh: (B - T) / ky }, rect: { left: L, top: T, width: R - L, height: B - T } };
+    }
+
+    // Where a position:fixed layer's top and left are measured from: the window, unless an ancestor has a transform, a
+    // filter or will-change: transform (YouTube Music's player page has), which makes that ancestor the box it's fixed
+    // in. Looked up once a second per layer (the walk reads styles).
+    const gwBases = new WeakMap();
+    function gwFixedBase(el) {
+      const now = performance.now(), hit = gwBases.get(el);
+      let host = hit && now - hit.at < 1000 ? hit.host : undefined;
+      if (host === undefined) {
+        host = null;
+        for (let n = el.parentElement; n && n !== document.documentElement; n = n.parentElement) {
+          const c = getComputedStyle(n);
+          if (c.transform !== 'none' || c.filter !== 'none' || c.perspective !== 'none' || /transform|filter|perspective/.test(c.willChange) || /paint|layout|strict|content/.test(c.contain)) { host = n; break; }
+        }
+        gwBases.set(el, { host, at: now });
+      }
+      if (!host) return { x: 0, y: 0 };
+      const r = host.getBoundingClientRect();
+      return { x: r.left + host.clientLeft, y: r.top + host.clientTop };
+    }
+
+    // gwEdgeFrame(src, part, rect, out, width, layer): the lava's picture lined up with the media it comes from. Draws
+    // part ({ sx, sy, sw, sh } of src, a picture, video or canvas) into the canvas `out`, which fills the lava layer
+    // `layer` (out itself by default), exactly over `rect` (where that part shows, in window pixels, from gwShown), then
+    // pulls its outer rows and columns out to the layer's edges, so the blur flows straight out of the media's own edges.
+    // The layer's place is read from its computed style, untransformed (its on-screen box moves with the pulse and
+    // tilt; and a phone's vh isn't its window height). Sizes out to the layer's shape at the given width. Returns the
+    // media's centre in the layer as transform-origin percentages ({ ox, oy }), so pulse, drift and tilt pivot on the
+    // media; null if nothing showed.
+    function gwEdgeFrame(src, part, rect, out, width, layer) {
+      const el = layer || out, cs = getComputedStyle(el), px = v => parseFloat(v) || 0, base = gwFixedBase(el);
+      const lw = px(cs.width), lh = px(cs.height), ox = base.x + px(cs.left), oy = base.y + px(cs.top);
+      if (lw < 2 || lh < 2) return null;
+      const cw = Math.max(16, Math.round(width || 256)), ch = Math.max(16, Math.round(cw * lh / lw));
+      if (out.width !== cw || out.height !== ch) { out.width = cw; out.height = ch; }
+      const x = out.getContext('2d'), fx = cw / lw, fy = ch / lh;
+      const L = (rect.left - ox) * fx, T = (rect.top - oy) * fy, R = L + rect.width * fx, B = T + rect.height * fy;
+      x.clearRect(0, 0, cw, ch);
+      if (R - L < 1 || B - T < 1) return null;
+      // the edges are pulled out from a row and column a little inside the picture: the outermost ones often carry a
+      // dark border (a JPEG's, or a sliver of a video's bars that the crop left in)
+      const { sx, sy, sw, sh } = part, e = Math.min(1, sw / 4, sh / 4), i = Math.min(2, sw / 8, sh / 8);
+      const x0 = sx + i, y0 = sy + i, x1 = sx + sw - i - e, y1 = sy + sh - i - e, iw = sw - 2 * i, ih = sh - 2 * i;
+      const one = (a, b, c, d, dx, dy, dW, dH) => { if (dW > 0.5 && dH > 0.5) x.drawImage(src, a, b, c, d, dx, dy, dW, dH); };
+      one(x0, y0, e, ih, 0, T, L, B - T); one(x1, y0, e, ih, R, T, cw - R, B - T);                         // left and right
+      one(x0, y0, iw, e, L, 0, R - L, T); one(x0, y1, iw, e, L, B, R - L, ch - B);                         // top and bottom
+      one(x0, y0, e, e, 0, 0, L, T); one(x1, y0, e, e, R, 0, cw - R, T);                                   // the corners
+      one(x0, y1, e, e, 0, B, L, ch - B); one(x1, y1, e, e, R, B, cw - R, ch - B);
+      x.drawImage(src, sx, sy, sw, sh, L, T, R - L, B - T);
+      const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+      return { ox: ((cx - ox) / lw * 100).toFixed(2) + '%', oy: ((cy - oy) / lh * 100).toFixed(2) + '%' };
+    }
+    // glassware:lavacore end
     // glassware:lava start: Enhanced lava, stamped by tools/lava.py from tools/lava/lava.js; edit it there
     // Enhanced lava: wax drawn on the GPU (WebGL2), ported from Glass Arcade's lamp. One source, tools/lava/lava.js,
     // stamped into every lava script by tools/lava.py; edit it there. The wax replaces a script's CSS blobs and sits
@@ -1165,35 +1334,6 @@ html[data-mfd-still] :is(div.mfd-art,canvas.mfd-video,div.mfd-blobs){animation-p
     var WAX;
     WAX = { gl: null, failed: false, body: [88, 101, 242], want: null, day: 0, still: false };
     const glWanted = () => lavaActive() && !!P().blobs && !!S.enhancedLava && !WAX.failed && !!lavaHost();
-    // where each CSS blob is at time t, on the paths its keyframes follow (smoothly, where the CSS steps); the blob
-    // layer is 130% x 140% of the window, offset by 15%, and each blob a circle in a box of these sizes
-    const BLOB_SIZE = [0.55, 0.40, 0.65, 0.35], BLOB_LAYER = [1, 2, 1, 0];
-    const DRIFT = Array.from({ length: 8 }, (_, i) => [((i * 0.6180339 + 0.13) % 1), ((i * 0.3819660 + 0.71) % 1), 18 + ((i * 0.7548776) % 1) * 26, (i * 2.3999632) % 6.283]);
-    function waxScene(t, W, H) {
-        const m = motion(), b = blobBase, dur = b.dur / m.speed;
-        const p = (t / dur + b.ph) % 2, u = p < 1 ? p : 2 - p;
-        const xs = [], ys = [], x = b.x0.slice();
-        for (let i = 0; i < STOPS; i++) {
-            const ti = i / (STOPS - 1), wob = Math.sin(Math.PI * ti);
-            for (let k = 0; k < 4; k++) x[k] = Math.min(95, Math.max(5, x[k] + b.dx[i][k] * m.amount));
-            xs.push(x.slice());
-            ys.push([0, 1, 2, 3].map(k => b.sy[k] + (b.ey[k] - b.sy[k]) * Math.pow(ti, b.speed[k]) + b.wy[i][k] * m.amount * wob));
-        }
-        const sp = u * (STOPS - 1), i0 = Math.floor(sp), i1 = Math.min(STOPS - 1, i0 + 1), f = sp - i0;
-        const Wl = W * 1.3, Hl = H * 1.4, out = [];
-        for (let k = 0; k < 4; k++) {
-            const X = xs[i0][k] + (xs[i1][k] - xs[i0][k]) * f, Y = ys[i0][k] + (ys[i1][k] - ys[i0][k]) * f;
-            const bw = Wl * BLOB_SIZE[k], bh = Hl * BLOB_SIZE[k];
-            out.push({ x: -0.15 * W + (Wl - bw) * X / 100 + bw / 2, y: -0.15 * H + (Hl - bh) * Y / 100 + bh / 2, r: Math.max(bw, bh) * 0.15, layer: BLOB_LAYER[k], rgb: k % 2 ? waxPale() : null });
-        }
-        // and slow wax rising and sinking behind them (Glass Arcade's background drift)
-        const s = W / 400;
-        DRIFT.forEach(([dx, dy, r, ph], i) => {
-            const v = (0.025 + dy * 0.03) * m.speed, yy = ((dy + Math.sin(t * v + ph) * 0.55 + 0.5) % 1 + 1) % 1;
-            out.push({ x: dx * W + Math.sin(t * 0.2 * m.speed + ph * 2) * 20 * m.amount, y: yy * (H + 80) - 40, r: r * s * 0.8, layer: i % 3 === 0 ? 4 : 0 });
-        });
-        return out;
-    }
     // the wax takes the colour of the picture (or the playing video) the lava is made from, eased
     const waxPale = () => WAX.body.map(v => v + (255 - v) * 0.45);
     function waxColors() {
@@ -1218,7 +1358,7 @@ html[data-mfd-still] :is(div.mfd-art,canvas.mfd-video,div.mfd-blobs){animation-p
         if (!WAX) return;
         const want = glWanted();
         if (want && !WAX.gl) {
-            const L = gwLava({ z: -49, scene: waxScene, colors: waxColors, look: waxLook, light: false,
+            const L = gwLava({ z: -49, scene: CORE.scene, colors: waxColors, look: waxLook, light: false,
                 lost: () => attr('data-mfd-gl', false), back: () => attr('data-mfd-gl', true) });
             if (!L.ok) { WAX.failed = true; return; }   // no WebGL2 or a shader that won't build: the CSS blobs stay
             WAX.gl = L;
@@ -4232,11 +4372,13 @@ button{cursor:pointer}
         if (e !== eased) { eased = e; writeLavaVars(); applyMotion(); }
     }
     document.addEventListener('scroll', () => {
+        queueEdge(); vs.moved = true;   // the lava's picture and video follow the media in the chat
         if (!scrolling) { scrolling = true; stillness(); DROPS.pins(); }
         clearTimeout(scrollT);
         scrollT = setTimeout(() => { scrolling = false; stillness(); if (S.followMedia) scheduleArt(150); }, 220);
     }, { capture: true, passive: true });
     addEventListener('focus', stillness); addEventListener('blur', stillness);
+    addEventListener('resize', () => { queueEdge(); vs.moved = true; }, { passive: true });
     document.addEventListener('visibilitychange', () => { stillness(); if (!document.hidden) checkReminders(); });
 
     // One watcher for Discord's page, started once: new messages (keywords, Screenshot safe), popouts
@@ -4259,7 +4401,14 @@ button{cursor:pointer}
         if (S.mentionGlow && S.mentionBlobs) for (const n of added) if (n.nodeType === 1 && (n.matches('li[id^="chat-messages-"]') || n.querySelector('li[id^="chat-messages-"]'))) seedBlobs(n);
         SHOT.added(added);
         if (S.profileLava || S.followMedia) for (const n of added) if (n.nodeType === 1 && (n.querySelector('img') || n.tagName === 'IMG')) { scheduleArt(300); break; }
-        if (S.clearMedia) for (const n of added) if (n.nodeType === 1 && (/^(IMG|VIDEO)$/.test(n.tagName) || n.querySelector('img,video'))) { checkViewer(); break; }
+        if (S.clearMedia) for (const n of added) if (n.nodeType === 1 && (/^(IMG|VIDEO)$/.test(n.tagName) || n.querySelector('img,video'))) {
+            checkViewer();
+            // a picture that's still loading has no size yet, so it can't be told from a thumbnail: look again once it has
+            // one (otherwise the viewer's glass came only with the next second's check, or later in a background tab)
+            if (!viewerNow) for (const m of (/^(IMG|VIDEO)$/.test(n.tagName) ? [n] : qa('img,video', n)))
+                if (m.tagName === 'IMG' ? !m.complete : m.readyState < 1) m.addEventListener(m.tagName === 'IMG' ? 'load' : 'loadedmetadata', checkViewer, { once: true });
+            break;
+        }
     }
     const mo = new MutationObserver(list => {
         for (const m of list) { if (m.type === 'characterData') pending.push(m.target); else for (const n of m.addedNodes) pending.push(n); if (m.removedNodes.length && !frame && S.profileLava) scheduleArt(400); }
@@ -4296,7 +4445,7 @@ button{cursor:pointer}
             setVideoOn(!!v); lastVideo = v;
             if (v && !still) {
                 delay = v.paused || v.ended ? 300 : Math.round(1000 / Math.max(1, S.videoFps / (eased ? 2 : 1)));
-                if (!vs.drawn || v.currentTime !== vs.lastTime || v.srcObject) drawVideo(v);
+                if (!vs.drawn || v.currentTime !== vs.lastTime || v.srcObject || vs.moved) drawVideo(v);
             }
         } catch (e) { log('loop error:', e && e.message); }
         loopT = setTimeout(loop, delay);

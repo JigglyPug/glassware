@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 1.1.4 · 2026-12-10
+
+- A picture opened in a viewer Discord gives no recognisable names keeps its glass while it's open. Before, the glass switched off and back on every second.
+- A picture that's still loading when the viewer opens gets its glass as soon as it loads, not up to a second later.
+- The lava lines up with the picture or video it comes from, in the chat or the viewer: its colours flow straight out of its edges, the pulse and tilt turn around it, and it follows the chat as you scroll.
+
 ## 1.1.3 · 2026-12-10
 
 - The line at the bottom of the panel is shorter, so it fits on one line on Windows too.

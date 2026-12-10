@@ -4,7 +4,7 @@
 
 <img src="images/banner.svg" alt="Molten Tools: Molten glass and quality-of-life fixes for YouTube." width="100%">
 
-[![Install](https://img.shields.io/badge/Install-v3.9.3-ff0033?style=for-the-badge)](https://raw.githubusercontent.com/JigglyPug/glassware/main/desktop/molten-tools/molten-tools.user.js) [![Website](https://img.shields.io/badge/Website-product%20page-222?style=for-the-badge)](https://jigglypug.github.io/glassware/desktop/molten-tools/)
+[![Install](https://img.shields.io/badge/Install-v3.9.4-ff0033?style=for-the-badge)](https://raw.githubusercontent.com/JigglyPug/glassware/main/desktop/molten-tools/molten-tools.user.js) [![Website](https://img.shields.io/badge/Website-product%20page-222?style=for-the-badge)](https://jigglypug.github.io/glassware/desktop/molten-tools/)
 
 ![Runs on](https://img.shields.io/badge/runs%20on-YouTube%2C%20YouTube%20Music-555?style=flat-square) ![Platform](https://img.shields.io/badge/platform-Desktop-555?style=flat-square)
 
@@ -34,8 +34,8 @@ Molten Tools gives YouTube and YouTube Music a molten-glass lava background, plu
 
 ## What's new
 
+- **3.9.4** (2026-12-10): The lava lines up with what it comes from: on YouTube with the playing video, and on YouTube Music's player page with the album art. Its colours flow straight out of their edges, and the pulse and tilt turn around them, wherever they sit on the page.
 - **3.9.3** (2026-12-10): On YouTube Music, Enhanced lava now shows on the player page, the screen you get after opening a song or video. Before, the album art covered it there. The line at the bottom of the panel is shorter, so it fits on one line on Windows too. The Screenshot safe heading on the Account tab has its ◆ like the other headings.
 - **3.9.2** (2026-12-09): New Glass settings on the Lava tab: Bright edges, Text shadow and See-through video bars, the same as in Molten for Reddit and Discord. All three start on. Pause the lava while scrolling, with the performance settings. It starts on, and holds Enhanced lava's wax still too.
-- **3.9.1** (2026-12-09): Enhanced lava now reaches the bottom of the window. On pages with a bar across the top, a strip as tall as that bar was missing from the bottom of the wax.
 
 [Every change](CHANGES.md)

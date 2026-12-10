@@ -26,7 +26,8 @@ tools/build/                          what pages.py runs to write the READMEs, b
 tools/lib/                            shared by both: shot.js (the test browser), par.py, fonts.conf, tokens.json
 tools/seeds/, tools/kit/              demo data for screenshots and tests; the new-script template
 tools/siblings.json                   the features sibling scripts share, and why one goes without (see Where a script runs)
-tools/lava/                           the Enhanced lava renderer (lava.js), stamped into the lava scripts by tools/lava.py
+tools/lava/                           the lava's motion (core.js) and the Enhanced lava renderer (lava.js), stamped into
+                                      the lava scripts by tools/lava.py
 tools/trailer/                        rebuilds the landing page's trailer (assets/trailer/); its README says how the
                                       trailer is put together, scenes.json maps every scene by frame
 ```
@@ -440,6 +441,23 @@ in more shapes.
   focus, a filmic curve on brightness only, clear or solid wax, daylight for light themes). `python3 tools/lava.py`
   stamps it into every script in `LAVA` between `glassware:lava start` / `end`; `tools/check.py` fails if a copy was
   edited by hand or a script with the marker isn't listed. Change it there, stamp, and ship every script it touched.
+- **One motion.** `tools/lava/core.js` (`gwLavaCore`) is the lava's motion for every Molten script: the random keyframes
+  for the picture and video layers (pulse, drift, tilt) and the blobs' paths, the rerolls (Shuffle, a new song), the
+  speed and amount that scale them without losing their place in the cycle, and the scene Enhanced lava's wax follows
+  on those same paths. Each script passes its own selectors, keyframe prefix and motion settings. `tools/lava.py`
+  stamps it between `glassware:lavacore start` / `end`, next to the renderer, and checks it the same way. A change to
+  how the lava moves goes there, never into one script.
+- **Lined up with its media.** The lava's picture and video sit behind the media they come from, not the window's
+  centre: `gwShown` finds where a picture or video actually shows inside its element (contained, covered, without the
+  bars baked into a video), and `gwEdgeFrame` draws it there on a small canvas filling the lava layer, its outer rows
+  and columns pulled out to the layer's edges, and returns the media's centre as the layer's transform-origin so pulse,
+  drift and tilt pivot on it. The layer's place comes from its own computed style and the box it's fixed in (a
+  transformed ancestor, like YouTube Music's player page), never from the window's size (a phone's vh isn't its window
+  height). Media: a Reddit post's picture or video, a picture or video in Discord's chat or viewer, YouTube's playing
+  video, and the album art on YouTube Music's open player page (a canvas of its own there, `canvas.lava-edge`, since
+  the art is a pseudo-element). Anything else (a banner, an avatar, the made-up art, the player bar's thumbnail) covers
+  the window as before. The frames follow scrolling and resizing. `tools/tests/edgetest.py` checks it on all four
+  scripts with a picture whose every edge has its own colour; `tools/check.py` runs it when a lava script changes.
 - **It replaces only the blobs.** The blurred picture or video stays behind as the liquid; the canvas is see-through
   except where there's wax, at the blobs' z-index, and the CSS blobs step aside while it draws. The wax follows the
   blobs' own keyframe paths (worked out in JS, smoothly where the CSS steps) plus a slow drift behind them, and takes

@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 3.9.4 · 2026-12-10
+
+- The lava lines up with what it comes from: on YouTube with the playing video, and on YouTube Music's player page with the album art. Its colours flow straight out of their edges, and the pulse and tilt turn around them, wherever they sit on the page.
+
 ## 3.9.3 · 2026-12-10
 
 - On YouTube Music, Enhanced lava now shows on the player page, the screen you get after opening a song or video. Before, the album art covered it there.
