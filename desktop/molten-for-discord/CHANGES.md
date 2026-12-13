@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 1.1.5 · 2026-12-12
+
+- The lava stays centred on the picture or video it comes from. Before, its slow drift carried it up to about 100 pixels to one side and back.
+- A picture with a white frame (some album covers) no longer turns the whole lava pale grey: the colours come from just inside the frame.
+
 ## 1.1.4 · 2026-12-10
 
 - A picture opened in a viewer Discord gives no recognisable names keeps its glass while it's open. Before, the glass switched off and back on every second.

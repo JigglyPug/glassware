@@ -7,7 +7,9 @@ picture and video on Reddit (desktop and phone), a picture and a video in a Disc
 watch page, and the album art on YouTube Music's open player page (fixed inside a box that's moved down, like the real
 one). The source has a colour on each edge (red left, blue right, orange top, teal bottom, yellow inside), and
 tools/tests/edgetest.js reads the lava's canvas back: yellow must sit right behind the media, each edge's colour must
-be pulled out on its own side, and pulse, drift and tilt must pivot on the media's centre. Reddit also scrolls, and
+be pulled out on its own side (from inside the 2px white frame the picture has, like some album covers), pulse and
+tilt must pivot on the media's centre, and the drift is left out, so the copy's centre stays on the media's while it
+plays. Reddit also scrolls, and
 the frame has to follow. Video sources have black bars baked in, which the lava leaves out.
 
 Prints "== lava lined up: clean" or what didn't line up; exits 1 then.
@@ -50,6 +52,9 @@ def problems(case, got, err):
         wrong = [f'{k} showed {v[k]}' for k, c in WANT.items() if v.get(k) != c]
         if wrong: bad.append(f'{where}, {part}: ' + '; '.join(wrong) + ' (the lava isn\'t lined up with the media)')
         if any(abs(d) > 2 for d in v.get('pivotOff', [0, 0])): bad.append(f'{where}, {part}: the motion pivots {v["pivotOff"]} px off the media\'s centre')
+        mo = v.get('motion')
+        if mo is None and part != 'scrolled': bad.append(f'{where}, {part}: the motion wasn\'t measured')
+        elif mo and (mo['drift'] or mo['px'] > 3): bad.append(f'{where}, {part}: the motion carries the copy {mo["px"]} px off the media (drift {"on" if mo["drift"] else "off"}); it should stay centred on it')
     return bad
 
 if __name__ == '__main__':

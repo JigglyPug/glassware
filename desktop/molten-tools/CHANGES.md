@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 3.9.5 · 2026-12-12
+
+- The lava stays centred on the video or album art it comes from. Before, its slow drift carried it up to about 100 pixels to one side and back.
+- A picture with a white frame (some album covers) no longer turns the whole lava pale grey: the colours come from just inside the frame.
+
 ## 3.9.4 · 2026-12-10
 
 - The lava lines up with what it comes from: on YouTube with the playing video, and on YouTube Music's player page with the album art. Its colours flow straight out of their edges, and the pulse and tilt turn around them, wherever they sit on the page.

@@ -4,7 +4,7 @@
 
 <img src="images/banner.svg" alt="Molten for Reddit Mobile: Molten glass for Reddit, pocket size." width="100%">
 
-[![Install](https://img.shields.io/badge/Install-v1.5.4-ff4500?style=for-the-badge)](https://raw.githubusercontent.com/JigglyPug/glassware/main/mobile/molten-for-reddit-mobile/molten-for-reddit-mobile.user.js) [![Website](https://img.shields.io/badge/Website-product%20page-222?style=for-the-badge)](https://jigglypug.github.io/glassware/mobile/molten-for-reddit-mobile/)
+[![Install](https://img.shields.io/badge/Install-v1.5.5-ff4500?style=for-the-badge)](https://raw.githubusercontent.com/JigglyPug/glassware/main/mobile/molten-for-reddit-mobile/molten-for-reddit-mobile.user.js) [![Website](https://img.shields.io/badge/Website-product%20page-222?style=for-the-badge)](https://jigglypug.github.io/glassware/mobile/molten-for-reddit-mobile/)
 
 ![Runs on](https://img.shields.io/badge/runs%20on-reddit.com-555?style=flat-square) ![Platform](https://img.shields.io/badge/platform-Phone-555?style=flat-square)
 
@@ -32,8 +32,8 @@ This is the phone version of Molten for Reddit: a gentle lava background from th
 
 ## What's new
 
+- **1.5.5** (2026-12-12): The lava stays centred on the post it comes from. Before, its slow drift carried it up to about 100 pixels to one side and back. A picture with a white frame (some album covers) no longer turns the whole lava pale grey: the colours come from just inside the frame.
 - **1.5.4** (2026-12-10): The lava lines up with the post it comes from: its colours flow straight out of the picture's or video's edges, the pulse and tilt turn around it, and it follows the post as you scroll.
 - **1.5.3** (2026-12-10): The line at the bottom of the panel is shorter, so it fits on one line on narrow phones.
-- **1.5.2** (2026-12-09): The seek bar and wax now follow a playing video's colours as they change, every 2 seconds, instead of keeping its poster's colour.
 
 [Every change](CHANGES.md)

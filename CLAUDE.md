@@ -450,8 +450,10 @@ in more shapes.
 - **Lined up with its media.** The lava's picture and video sit behind the media they come from, not the window's
   centre: `gwShown` finds where a picture or video actually shows inside its element (contained, covered, without the
   bars baked into a video), and `gwEdgeFrame` draws it there on a small canvas filling the lava layer, its outer rows
-  and columns pulled out to the layer's edges, and returns the media's centre as the layer's transform-origin so pulse,
-  drift and tilt pivot on it. The layer's place comes from its own computed style and the box it's fixed in (a
+  and columns pulled out to the layer's edges, and returns the media's centre as the layer's transform-origin so pulse
+  and tilt pivot on it (`gwLined` marks the layer; it leaves the drift out, which slid the copy up to 4% of the layer, a
+  hundred pixels, off the media it matches). The edges come from 4% inside the picture, past a frame (some album
+  covers have a white one). The layer's place comes from its own computed style and the box it's fixed in (a
   transformed ancestor, like YouTube Music's player page), never from the window's size (a phone's vh isn't its window
   height). Media: a Reddit post's picture or video, a picture or video in Discord's chat or viewer, YouTube's playing
   video, and the album art on YouTube Music's open player page (a canvas of its own there, `canvas.lava-edge`, since

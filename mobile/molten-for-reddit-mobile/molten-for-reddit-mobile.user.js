@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Molten for Reddit Mobile
 // @namespace    molten-tools
-// @version      1.5.4
+// @version      1.5.5
 // @description  Molten glass for Reddit on your phone: a gentle lava-lamp background made from the post you're looking at, clear-glass posts and comments, best video quality, art-colored seek bar (and address bar, where the browser supports it), Arctic Shift profile lookup, and no "Open in app" nagging. Tap the lava button in the top bar for settings.
 // @match        https://www.reddit.com/*
 // @match        https://sh.reddit.com/*
@@ -559,7 +559,7 @@ div.lava-blobs {
       o = gwEdgeFrame(artPic, shown.src, shown.rect, cv, 192, cur);
     }
     cur.classList.toggle('edge', !!o);
-    cur.style.transformOrigin = o ? o.ox + ' ' + o.oy : '';
+    gwLined(cur, o);
   }
   const queueEdge = () => { if (!edgeQueued) edgeQueued = requestAnimationFrame(edgeArt); };
   function setArt(url) {
@@ -1037,7 +1037,7 @@ div.lava-blobs {
         if (vCanvas.width !== bw || vCanvas.height !== bh) { vCanvas.width = bw; vCanvas.height = bh; }
         vCanvas.getContext('2d').drawImage(vs.buf, 0, 0);
       }
-      vCanvas.style.transformOrigin = o ? o.ox + ' ' + o.oy : '';
+      gwLined(vCanvas, o);
       vs.moved = false;
     }
     vs.lastTime = v.currentTime;
@@ -1065,7 +1065,8 @@ div.lava-blobs {
   //   o.motion()  { speed, amount } of the profile in use
   //   o.pale()    the lighter wax colour every other blob gets
   // Returns:
-  //   art()            the CSS (keyframes and rule) for the picture and video layers
+  //   art()            the CSS (keyframes and rule) for the picture and video layers; one marked gw-lined
+  //                    (gwLined) leaves the drift out
   //   blobs()          the CSS for the blob layer
   //   reroll(which)    a new random shape: 'art', 'blobs' or 'both' (the next art() or blobs() starts it from the top)
   //   stop(which)      the CSS was taken away: the next art() or blobs() starts from the top
@@ -1103,8 +1104,13 @@ div.lava-blobs {
       css += '@keyframes ' + p + '-tilt-r' + n + '{0%{transform:rotate(' + r1(a) + 'deg)}50%{transform:rotate(' + r1(-a * b.back) + 'deg)}100%{transform:rotate(' + r1(a) + 'deg)}}';
       const durs = b.d.map(x => x / m.speed), delays = durs.map((d, i) => keepPhase(artRun, i, d, b.ph[i]));
       artRun = { durs, delays, at: performance.now() };
+      const d = durs.map(x => r1(x) + 's'), l = delays.map(x => r1(x) + 's');
+      // a layer lined up with its media (gwLined) keeps the pulse and the tilt, which turn around the media's centre,
+      // and leaves out the drift, which slid the copy up to 4% of the layer (a hundred pixels) off the media it matches
+      const lined = o.art.split(',').filter(x => !x.includes('::')).map(x => x.trim() + '.gw-lined').join(',');
       return css + o.art + '{animation-name:' + p + '-pulse-r' + n + ',' + p + '-drift-r' + n + ',' + p + '-tilt-r' + n + ';' +
-        'animation-duration:' + durs.map(x => r1(x) + 's').join(',') + ';animation-delay:' + delays.map(x => r1(x) + 's').join(',') + '}';
+        'animation-duration:' + d.join(',') + ';animation-delay:' + l.join(',') + '}' +
+        (lined ? lined + '{animation-name:' + p + '-pulse-r' + n + ',' + p + '-tilt-r' + n + ';animation-duration:' + d[0] + ',' + d[2] + ';animation-delay:' + l[0] + ',' + l[2] + '}' : '');
     }
     function blobs() {
       const m = o.motion(), b = blobBase, name = o.prefix + '-blobs-r' + (++serial), x = b.x0.slice();
@@ -1181,6 +1187,13 @@ div.lava-blobs {
     return { src: { sx: (L - fx) / kx, sy: (T - fy) / ky, sw: (R - L) / kx, sh: (B - T) / ky }, rect: { left: L, top: T, width: R - L, height: B - T } };
   }
 
+  // gwLined(layer, o): marks a layer lined up with its media (o from gwEdgeFrame) or not (o null): the motion pivots on
+  // the media's centre and leaves out the drift (art(), above), or goes back to covering the window.
+  function gwLined(layer, o) {
+    layer.style.transformOrigin = o ? o.ox + ' ' + o.oy : '';
+    layer.classList.toggle('gw-lined', !!o);
+  }
+
   // Where a position:fixed layer's top and left are measured from: the window, unless an ancestor has a transform, a
   // filter or will-change: transform (YouTube Music's player page has), which makes that ancestor the box it's fixed
   // in. Looked up once a second per layer (the walk reads styles).
@@ -1219,10 +1232,11 @@ div.lava-blobs {
     const L = (rect.left - ox) * fx, T = (rect.top - oy) * fy, R = L + rect.width * fx, B = T + rect.height * fy;
     x.clearRect(0, 0, cw, ch);
     if (R - L < 1 || B - T < 1) return null;
-    // the edges are pulled out from a row and column a little inside the picture: the outermost ones often carry a
-    // dark border (a JPEG's, or a sliver of a video's bars that the crop left in)
-    const { sx, sy, sw, sh } = part, e = Math.min(1, sw / 4, sh / 4), i = Math.min(2, sw / 8, sh / 8);
-    const x0 = sx + i, y0 = sy + i, x1 = sx + sw - i - e, y1 = sy + sh - i - e, iw = sw - 2 * i, ih = sh - 2 * i;
+    // the edges are pulled out from a row and column 4% inside the picture: the outermost ones often carry a frame
+    // (album covers with a white one washed the whole lava grey), a JPEG's dark border, or a sliver of a video's bars
+    const { sx, sy, sw, sh } = part, e = Math.min(1, sw / 4, sh / 4);
+    const ix = Math.min(Math.max(1.5, sw * 0.04), sw / 8), iy = Math.min(Math.max(1.5, sh * 0.04), sh / 8);
+    const x0 = sx + ix, y0 = sy + iy, x1 = sx + sw - ix - e, y1 = sy + sh - iy - e, iw = sw - 2 * ix, ih = sh - 2 * iy;
     const one = (a, b, c, d, dx, dy, dW, dH) => { if (dW > 0.5 && dH > 0.5) x.drawImage(src, a, b, c, d, dx, dy, dW, dH); };
     one(x0, y0, e, ih, 0, T, L, B - T); one(x1, y0, e, ih, R, T, cw - R, B - T);                         // left and right
     one(x0, y0, iw, e, L, 0, R - L, T); one(x0, y1, iw, e, L, B, R - L, ch - B);                         // top and bottom

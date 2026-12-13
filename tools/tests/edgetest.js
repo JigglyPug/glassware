@@ -9,10 +9,12 @@
   { const I = window.Image; window.Image = function (...a) { const i = new I(...a); i.crossOrigin = 'anonymous'; return i; }; window.Image.prototype = I.prototype; }
   const poll = async (f, ms) => { for (let t = 0; t < ms; t += 100) { const v = f(); if (v) return v; await w(100); } return f(); };
   const paint = (c, t) => {
-    const g = c.getContext('2d'), W = c.width, H = c.height, e = Math.max(3, Math.round(W / 20));
+    // each edge 8% deep, inside a 2px white frame (some album covers have one: the edges must come from inside it)
+    const g = c.getContext('2d'), W = c.width, H = c.height, ex = Math.round(W * 0.08), ey = Math.round(H * 0.08);
     g.fillStyle = '#ffd000'; g.fillRect(0, 0, W, H);
-    g.fillStyle = '#ff7a00'; g.fillRect(0, 0, W, e); g.fillStyle = '#00a0a0'; g.fillRect(0, H - e, W, e);
-    g.fillStyle = '#e00000'; g.fillRect(0, 0, e, H); g.fillStyle = '#0040ff'; g.fillRect(W - e, 0, e, H);
+    g.fillStyle = '#ff7a00'; g.fillRect(0, 0, W, ey); g.fillStyle = '#00a0a0'; g.fillRect(0, H - ey, W, ey);
+    g.fillStyle = '#e00000'; g.fillRect(0, 0, ex, H); g.fillStyle = '#0040ff'; g.fillRect(W - ex, 0, ex, H);
+    g.strokeStyle = '#fff'; g.lineWidth = 4; g.strokeRect(0, 0, W, H);
     if (t != null) { g.fillStyle = '#ffd000'; g.fillRect(W * 0.3, H * 0.3, W * 0.4, H * 0.4); g.fillStyle = 'rgba(0,0,0,' + (0.01 * (t % 2)) + ')'; g.fillRect(W * 0.4, H * 0.4, 4, 4); }
   };
   // what the lava canvas shows at a point of the window: the canvas fills its layer, placed as its computed style says
@@ -23,6 +25,17 @@
     return [d[0], d[1], d[2]];
   };
   const name = c => { const ref = { yellow: [255, 208, 0], orange: [255, 122, 0], teal: [0, 160, 160], red: [224, 0, 0], blue: [0, 64, 255] }; let best = '', bd = 1e9; for (const k in ref) { const d = ref[k].reduce((s, v, i) => s + (v - c[i]) ** 2, 0); if (d < bd) { bd = d; best = k; } } return bd < 6000 ? best : 'other ' + c.join(','); };
+  // how far the layer's motion carries the media's centre off itself (the transform pivots on the origin, so only a
+  // translation, the drift, moves it), sampled while it plays
+  const moved = async layer => {
+    let worst = 0;
+    for (let t = 0; t < 2000; t += 200) {
+      const cs = getComputedStyle(layer), m = new DOMMatrix(cs.transform === 'none' ? undefined : cs.transform), [ox, oy] = cs.transformOrigin.split(' ').map(parseFloat);
+      const q = new DOMMatrix().translate(ox, oy).multiply(m).translate(-ox, -oy).transformPoint(new DOMPoint(ox, oy));
+      worst = Math.max(worst, Math.hypot(q.x - ox, q.y - oy)); await w(200);
+    }
+    return { px: Math.round(worst), drift: /-drift-/.test(getComputedStyle(layer).animationName) };
+  };
   const look = (cv, layer, m) => {
     const r = m.getBoundingClientRect(), mx = (r.left + r.right) / 2, my = (r.top + r.bottom) / 2;
     const cs = getComputedStyle(layer), W = innerWidth, H = innerHeight, o = cs.transformOrigin.split(' ').map(parseFloat);
@@ -46,7 +59,9 @@
     si.append(img); pp.append(si); lay.append(pp); document.body.append(lay);
     const c = await poll(() => document.querySelector('ytmusic-player-page > canvas.lava-edge.on'), 8000);
     await w(300);
-    return { picture: c ? look(c, c, img) : 'the album art never lined up with the player page' };
+    const res = { picture: c ? look(c, c, img) : 'the album art never lined up with the player page' };
+    if (c) res.picture.motion = await moved(c);
+    return res;
   }
   // YouTube: the playing video on a watch page, left of centre with the recommendations beside it
   if (site === 'www.youtube.com') {
@@ -59,6 +74,7 @@
     const vc = await poll(() => { const c = document.querySelector('canvas.lava-video.on'); return c && c.style.transformOrigin ? c : null; }, 8000);
     await w(600);
     const out = { video: vc ? look(vc, vc, v) : 'the video layer never lined up with the video' };
+    if (vc) out.video.motion = await moved(vc);
     clearInterval(tick);
     return out;
   }
@@ -77,6 +93,7 @@
   const out = {};
   const art = await poll(() => document.querySelector('div.molten-art.on.edge, div.mfd-art.on.edge'), 8000);
   out.picture = art ? look(art.querySelector('canvas'), art, pic) : 'the art layer never lined up with the picture';
+  if (art) out.picture.motion = await moved(art);
   // scrolled: the frame follows the post
   // scrolled: the frame follows the post (waiting for it, not a fixed time: scroll events and frames come late when
   // several browsers share the machine; one that never follows still fails)
@@ -95,6 +112,7 @@
   const vc = await poll(() => { const c = document.querySelector('canvas.lava-video.on, canvas.mfd-video.on'); return c && c.style.transformOrigin ? c : null; }, 8000);
   await poll(() => getComputedStyle(document.documentElement).getPropertyValue('--x') === '' && false, 4500);   // the bars are found from a few frames, a second apart
   out.video = vc ? look(vc, vc, v) : 'the video layer never lined up with the video';
+  if (vc) out.video.motion = await moved(vc);
   clearInterval(tick);
   return out;
 })()
