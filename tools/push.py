@@ -11,7 +11,7 @@ failed local test, or main having moved on (pull and rebase, push again) means m
 """
 import json, os, subprocess, sys, tempfile, time
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REPO, HOLD, CHECK, WAIT = 'JigglyPug/glassware', 'ready', 'checks', 80 * 60
+REPO, HOLD, CHECK, WAIT = 'JigglyPug/glassware', 'ready', 'checks', 105 * 60   # past the job's 100-minute limit
 CHECKPY = os.path.join(R, 'tools', 'check.py')
 
 def sh(*a, ok=True):

@@ -91,7 +91,8 @@ def run(script, p, mode, seed=None, seedls=None):
     else: args += extra
     if seedls: args += ['--seedls', seedls]
     if tabs: args += ['--tabs', ','.join(tabs)]
-    r = subprocess.run(args, capture_output=True, text=True, timeout=240)
+    # 10 minutes: on GitHub's two cores, with every test running at once, one run took over 4
+    r = subprocess.run(args, capture_output=True, text=True, timeout=600)
     line = next((l for l in r.stdout.splitlines() if l.startswith('CARRY ')), None)
     # only a run that finished cleanly and reported everything counts
     if r.returncode != 0 or line is None:

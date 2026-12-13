@@ -17,7 +17,7 @@ jobs:
     # pinned, not ubuntu-latest: the test browsers draw with the exact fonts below (screenshots, issue #3)
     # (tools/lib/fonts.conf uses Ubuntu 24.04's fonts-inter, fonts-dejavu-core, fonts-dejavu-mono and fonts-noto-color-emoji, as locally)
     runs-on: ubuntu-24.04
-    timeout-minutes: 75
+    timeout-minutes: 100   # a run of every test (tools/ changed, weekly) took 61 minutes in December 2026
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
