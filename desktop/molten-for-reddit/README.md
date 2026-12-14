@@ -4,7 +4,7 @@
 
 <img src="images/banner.svg" alt="Molten for Reddit: Molten glass for new Reddit." width="100%">
 
-[![Install](https://img.shields.io/badge/Install-v2.5.5-ff4500?style=for-the-badge)](https://raw.githubusercontent.com/JigglyPug/glassware/main/desktop/molten-for-reddit/molten-for-reddit.user.js) [![Website](https://img.shields.io/badge/Website-product%20page-222?style=for-the-badge)](https://jigglypug.github.io/glassware/desktop/molten-for-reddit/)
+[![Install](https://img.shields.io/badge/Install-v2.5.6-ff4500?style=for-the-badge)](https://raw.githubusercontent.com/JigglyPug/glassware/main/desktop/molten-for-reddit/molten-for-reddit.user.js) [![Website](https://img.shields.io/badge/Website-product%20page-222?style=for-the-badge)](https://jigglypug.github.io/glassware/desktop/molten-for-reddit/)
 
 ![Runs on](https://img.shields.io/badge/runs%20on-reddit.com%20%28new%20Reddit%29-555?style=flat-square) ![Platform](https://img.shields.io/badge/platform-Desktop-555?style=flat-square)
 
@@ -34,8 +34,8 @@ Molten for Reddit puts a lava-lamp background made from the image or video you a
 
 ## What's new
 
+- **2.5.6** (2026-12-14): A post's picture or video fills the whole background again, the way it used to, now centred on the post instead of on the window. The stretched edges are gone, and the slow drift is back.
 - **2.5.5** (2026-12-12): The lava stays centred on the post it comes from. Before, its slow drift carried it up to about 100 pixels to one side and back. A picture with a white frame (some album covers) no longer turns the whole lava pale grey: the colours come from just inside the frame.
 - **2.5.4** (2026-12-10): The lava lines up with the post it comes from: a picture or video left of centre no longer gets a background centred on the window. Its colours flow straight out of the picture's edges, the pulse and tilt turn around it, and it follows the post as you scroll.
-- **2.5.3** (2026-12-10): The line at the bottom of the panel is shorter, so it fits on one line on Windows too.
 
 [Every change](CHANGES.md)

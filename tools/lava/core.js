@@ -7,8 +7,7 @@
   //   o.motion()  { speed, amount } of the profile in use
   //   o.pale()    the lighter wax colour every other blob gets
   // Returns:
-  //   art()            the CSS (keyframes and rule) for the picture and video layers; one marked gw-lined
-  //                    (gwLined) leaves the drift out
+  //   art()            the CSS (keyframes and rule) for the picture and video layers
   //   blobs()          the CSS for the blob layer
   //   reroll(which)    a new random shape: 'art', 'blobs' or 'both' (the next art() or blobs() starts it from the top)
   //   stop(which)      the CSS was taken away: the next art() or blobs() starts from the top
@@ -46,13 +45,8 @@
       css += '@keyframes ' + p + '-tilt-r' + n + '{0%{transform:rotate(' + r1(a) + 'deg)}50%{transform:rotate(' + r1(-a * b.back) + 'deg)}100%{transform:rotate(' + r1(a) + 'deg)}}';
       const durs = b.d.map(x => x / m.speed), delays = durs.map((d, i) => keepPhase(artRun, i, d, b.ph[i]));
       artRun = { durs, delays, at: performance.now() };
-      const d = durs.map(x => r1(x) + 's'), l = delays.map(x => r1(x) + 's');
-      // a layer lined up with its media (gwLined) keeps the pulse and the tilt, which turn around the media's centre,
-      // and leaves out the drift, which slid the copy up to 4% of the layer (a hundred pixels) off the media it matches
-      const lined = o.art.split(',').filter(x => !x.includes('::')).map(x => x.trim() + '.gw-lined').join(',');
       return css + o.art + '{animation-name:' + p + '-pulse-r' + n + ',' + p + '-drift-r' + n + ',' + p + '-tilt-r' + n + ';' +
-        'animation-duration:' + d.join(',') + ';animation-delay:' + l.join(',') + '}' +
-        (lined ? lined + '{animation-name:' + p + '-pulse-r' + n + ',' + p + '-tilt-r' + n + ';animation-duration:' + d[0] + ',' + d[2] + ';animation-delay:' + l[0] + ',' + l[2] + '}' : '');
+        'animation-duration:' + durs.map(x => r1(x) + 's').join(',') + ';animation-delay:' + delays.map(x => r1(x) + 's').join(',') + '}';
     }
     function blobs() {
       const m = o.motion(), b = blobBase, name = o.prefix + '-blobs-r' + (++serial), x = b.x0.slice();
@@ -129,11 +123,10 @@
     return { src: { sx: (L - fx) / kx, sy: (T - fy) / ky, sw: (R - L) / kx, sh: (B - T) / ky }, rect: { left: L, top: T, width: R - L, height: B - T } };
   }
 
-  // gwLined(layer, o): marks a layer lined up with its media (o from gwEdgeFrame) or not (o null): the motion pivots on
-  // the media's centre and leaves out the drift (art(), above), or goes back to covering the window.
-  function gwLined(layer, o) {
+  // gwCentred(layer, o): the motion of a layer whose picture is centred on its media (o from gwCentreFrame) pivots on the
+  // media's centre; with o null it pivots on the layer's own centre, as it always did.
+  function gwCentred(layer, o) {
     layer.style.transformOrigin = o ? o.ox + ' ' + o.oy : '';
-    layer.classList.toggle('gw-lined', !!o);
   }
 
   // Where a position:fixed layer's top and left are measured from: the window, unless an ancestor has a transform, a
@@ -156,35 +149,26 @@
     return { x: r.left + host.clientLeft, y: r.top + host.clientTop };
   }
 
-  // gwEdgeFrame(src, part, rect, out, width, layer): the lava's picture lined up with the media it comes from. Draws
-  // part ({ sx, sy, sw, sh } of src, a picture, video or canvas) into the canvas `out`, which fills the lava layer
-  // `layer` (out itself by default), exactly over `rect` (where that part shows, in window pixels, from gwShown), then
-  // pulls its outer rows and columns out to the layer's edges, so the blur flows straight out of the media's own edges.
-  // The layer's place is read from its computed style, untransformed (its on-screen box moves with the pulse and
-  // tilt; and a phone's vh isn't its window height). Sizes out to the layer's shape at the given width. Returns the
-  // media's centre in the layer as transform-origin percentages ({ ox, oy }), so pulse, drift and tilt pivot on the
-  // media; null if nothing showed.
-  function gwEdgeFrame(src, part, rect, out, width, layer) {
+  // gwCentreFrame(src, part, rect, out, width, layer): the lava's picture filling the background, centred on the media
+  // it comes from (the album art, the video, the post's picture) instead of the window. Draws part ({ sx, sy, sw, sh }
+  // of src, a picture, video or canvas) into the canvas `out`, which fills the lava layer `layer` (out itself by default),
+  // with the picture's centre on the centre of `rect` (where that part shows, in window pixels, from gwShown), zoomed
+  // like the lava always was (covering the layer) and as much more as it takes to still cover it from there, so no side
+  // is left empty when the media sits off-centre. The layer's place is read from its computed style, untransformed (its
+  // on-screen box moves with the pulse and tilt; and a phone's vh isn't its window height). Sizes out to the layer's
+  // shape at the given width. Returns the media's centre in the layer as transform-origin percentages ({ ox, oy }) for
+  // gwCentred, so pulse and tilt pivot on the media (the drift still wanders around it); null if nothing showed.
+  function gwCentreFrame(src, part, rect, out, width, layer) {
     const el = layer || out, cs = getComputedStyle(el), px = v => parseFloat(v) || 0, base = gwFixedBase(el);
     const lw = px(cs.width), lh = px(cs.height), ox = base.x + px(cs.left), oy = base.y + px(cs.top);
-    if (lw < 2 || lh < 2) return null;
+    if (lw < 2 || lh < 2 || part.sw < 1 || part.sh < 1) return null;
     const cw = Math.max(16, Math.round(width || 256)), ch = Math.max(16, Math.round(cw * lh / lw));
     if (out.width !== cw || out.height !== ch) { out.width = cw; out.height = ch; }
     const x = out.getContext('2d'), fx = cw / lw, fy = ch / lh;
-    const L = (rect.left - ox) * fx, T = (rect.top - oy) * fy, R = L + rect.width * fx, B = T + rect.height * fy;
+    // the media's centre in the layer, and the size that covers the layer from there: twice the way to its far edges
+    const cx = rect.left + rect.width / 2 - ox, cy = rect.top + rect.height / 2 - oy;
+    const k = Math.max(2 * Math.max(cx, lw - cx) / part.sw, 2 * Math.max(cy, lh - cy) / part.sh), dw = part.sw * k, dh = part.sh * k;
     x.clearRect(0, 0, cw, ch);
-    if (R - L < 1 || B - T < 1) return null;
-    // the edges are pulled out from a row and column 4% inside the picture: the outermost ones often carry a frame
-    // (album covers with a white one washed the whole lava grey), a JPEG's dark border, or a sliver of a video's bars
-    const { sx, sy, sw, sh } = part, e = Math.min(1, sw / 4, sh / 4);
-    const ix = Math.min(Math.max(1.5, sw * 0.04), sw / 8), iy = Math.min(Math.max(1.5, sh * 0.04), sh / 8);
-    const x0 = sx + ix, y0 = sy + iy, x1 = sx + sw - ix - e, y1 = sy + sh - iy - e, iw = sw - 2 * ix, ih = sh - 2 * iy;
-    const one = (a, b, c, d, dx, dy, dW, dH) => { if (dW > 0.5 && dH > 0.5) x.drawImage(src, a, b, c, d, dx, dy, dW, dH); };
-    one(x0, y0, e, ih, 0, T, L, B - T); one(x1, y0, e, ih, R, T, cw - R, B - T);                         // left and right
-    one(x0, y0, iw, e, L, 0, R - L, T); one(x0, y1, iw, e, L, B, R - L, ch - B);                         // top and bottom
-    one(x0, y0, e, e, 0, 0, L, T); one(x1, y0, e, e, R, 0, cw - R, T);                                   // the corners
-    one(x0, y1, e, e, 0, B, L, ch - B); one(x1, y1, e, e, R, B, cw - R, ch - B);
-    x.drawImage(src, sx, sy, sw, sh, L, T, R - L, B - T);
-    const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
-    return { ox: ((cx - ox) / lw * 100).toFixed(2) + '%', oy: ((cy - oy) / lh * 100).toFixed(2) + '%' };
+    x.drawImage(src, part.sx, part.sy, part.sw, part.sh, (cx - dw / 2) * fx, (cy - dh / 2) * fy, dw * fx, dh * fy);
+    return { ox: (cx / lw * 100).toFixed(2) + '%', oy: (cy / lh * 100).toFixed(2) + '%' };
   }

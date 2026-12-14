@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 1.1.6 · 2026-12-14
+
+- A picture or video from the chat fills the whole background again, the way it used to, now centred on it instead of on the window. The stretched edges are gone, and the slow drift is back.
+
 ## 1.1.5 · 2026-12-12
 
 - The lava stays centred on the picture or video it comes from. Before, its slow drift carried it up to about 100 pixels to one side and back.

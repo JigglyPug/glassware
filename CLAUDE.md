@@ -447,19 +447,20 @@ in more shapes.
   on those same paths. Each script passes its own selectors, keyframe prefix and motion settings. `tools/lava.py`
   stamps it between `glassware:lavacore start` / `end`, next to the renderer, and checks it the same way. A change to
   how the lava moves goes there, never into one script.
-- **Lined up with its media.** The lava's picture and video sit behind the media they come from, not the window's
-  centre: `gwShown` finds where a picture or video actually shows inside its element (contained, covered, without the
-  bars baked into a video), and `gwEdgeFrame` draws it there on a small canvas filling the lava layer, its outer rows
-  and columns pulled out to the layer's edges, and returns the media's centre as the layer's transform-origin so pulse
-  and tilt pivot on it (`gwLined` marks the layer; it leaves the drift out, which slid the copy up to 4% of the layer, a
-  hundred pixels, off the media it matches). The edges come from 4% inside the picture, past a frame (some album
-  covers have a white one). The layer's place comes from its own computed style and the box it's fixed in (a
-  transformed ancestor, like YouTube Music's player page), never from the window's size (a phone's vh isn't its window
-  height). Media: a Reddit post's picture or video, a picture or video in Discord's chat or viewer, YouTube's playing
-  video, and the album art on YouTube Music's open player page (a canvas of its own there, `canvas.lava-edge`, since
-  the art is a pseudo-element). Anything else (a banner, an avatar, the made-up art, the player bar's thumbnail) covers
-  the window as before. The frames follow scrolling and resizing. `tools/tests/edgetest.py` checks it on all four
-  scripts with a picture whose every edge has its own colour; `tools/check.py` runs it when a lava script changes.
+- **Centred on its media.** The lava's picture and video fill the whole background, centred on the media they come
+  from, not on the window: `gwShown` finds where a picture or video actually shows inside its element (contained,
+  covered, without the bars baked into a video), and `gwCentreFrame` draws it on a small canvas filling the lava layer,
+  scaled to cover the layer with its centre on the media's centre, and returns that centre as the layer's
+  transform-origin (`gwCentred`) so pulse and tilt pivot on it. The drift wanders around it as it always did. Nothing is
+  stretched or mirrored at the edges: an earlier look pulled the picture's outer rows out to the screen's edges, and
+  it felt empty. The layer's place comes from its own computed style and the box it's fixed in (a transformed ancestor,
+  like YouTube Music's player page), never from the window's size (a phone's vh isn't its window height). Media: a
+  Reddit post's picture or video, a picture or video in Discord's chat or viewer, YouTube's playing video, and the
+  album art on YouTube Music's open player page (a canvas of its own there, `canvas.lava-centre`, since the art is a
+  pseudo-element). Anything else (a banner, an avatar, the made-up art, the player bar's thumbnail) is centred on the
+  window as before. The frames follow scrolling and resizing. `tools/tests/centretest.py` checks it on all four scripts
+  with a picture in four coloured quarters (they must meet at the media's centre, and the picture must reach every
+  corner); `tools/check.py` runs it when a lava script changes.
 - **It replaces only the blobs.** The blurred picture or video stays behind as the liquid; the canvas is see-through
   except where there's wax, at the blobs' z-index, and the CSS blobs step aside while it draws. The wax follows the
   blobs' own keyframe paths (worked out in JS, smoothly where the CSS steps) plus a slow drift behind them, and takes

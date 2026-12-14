@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 3.9.6 · 2026-12-14
+
+- The album art and the video fill the whole background again, the way they used to, now centred on the art or video they come from instead of on the window. The stretched edges are gone, and the slow drift is back.
+
 ## 3.9.5 · 2026-12-12
 
 - The lava stays centred on the video or album art it comes from. Before, its slow drift carried it up to about 100 pixels to one side and back.

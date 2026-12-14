@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Molten for Reddit Mobile
 // @namespace    molten-tools
-// @version      1.5.5
+// @version      1.5.6
 // @description  Molten glass for Reddit on your phone: a gentle lava-lamp background made from the post you're looking at, clear-glass posts and comments, best video quality, art-colored seek bar (and address bar, where the browser supports it), Arctic Shift profile lookup, and no "Open in app" nagging. Tap the lava button in the top bar for settings.
 // @match        https://www.reddit.com/*
 // @match        https://sh.reddit.com/*
@@ -390,7 +390,7 @@ div.lava-blobs {
     SEL_ART + '{z-index:-52;background:var(--molten-art-img) center/cover no-repeat #111;opacity:0;transition:opacity .9s ease}' +
     SEL_ART + '.on{opacity:1}' +
     SEL_ART + '>canvas{position:absolute;inset:0;width:100%;height:100%;display:none}' +
-    SEL_ART + '.edge{background:#111}' + SEL_ART + '.edge>canvas{display:block}' +
+    SEL_ART + '.centred{background:#111}' + SEL_ART + '.centred>canvas{display:block}' +
     SEL_VIDEO + '{z-index:-50;object-fit:cover;opacity:0;transition:opacity .6s ease}' +
     SEL_VIDEO + '.on{opacity:1}' +
     'html:not([data-molten-on]) ' + SEL_ART + ',html:not([data-molten-on]) ' + SEL_VIDEO + ',' +
@@ -472,7 +472,7 @@ div.lava-blobs {
   const isProfile = () => /^\/(user|u)\/[^/]+/i.test(location.pathname) && !isPostPage();
 
   // Best picture inside one post: its video poster, else its largest real image.
-  let postArtEl = null;   // the element postArt's picture shows in (a player or a picture), for the edge frame
+  let postArtEl = null;   // the element postArt's picture shows in (a player or a picture), for gwCentreFrame
   function postArt(post) {
     postArtEl = null;
     if (!post) return '';
@@ -545,27 +545,27 @@ div.lava-blobs {
     }
     return list;
   }
-  // The picture lines up with the post it comes from (gwEdgeFrame): drawn over it on a canvas in the art layer, its
-  // edges pulled out to the screen's, and pulse, drift and tilt pivoting on it. With no post picture on screen (a
-  // subreddit's banner, the built-in art) it covers the window as before.
-  let artFrom = null, artPic = null, edgeQueued = 0;
-  function edgeArt() {
-    edgeQueued = 0;
+  // The picture fills the background centred on the post it comes from (gwCentreFrame), on a canvas in the art layer,
+  // and pulse and tilt pivot on it while the drift wanders around it. With no post picture on screen (a subreddit's
+  // banner, the built-in art) it's centred on the window as before.
+  let artFrom = null, artPic = null, centreQueued = 0;
+  function centreArt() {
+    centreQueued = 0;
     const cur = artLayers()[artFlip]; if (!cur) return;
     const shown = artFrom && artFrom.isConnected && artPic && artPic.naturalWidth ? gwShown(artFrom, artPic.naturalWidth, artPic.naturalHeight) : null;
     let o = null;
     if (shown) {
       const cv = cur.querySelector('canvas') || cur.appendChild(document.createElement('canvas'));
-      o = gwEdgeFrame(artPic, shown.src, shown.rect, cv, 192, cur);
+      o = gwCentreFrame(artPic, shown.src, shown.rect, cv, 384, cur);
     }
-    cur.classList.toggle('edge', !!o);
-    gwLined(cur, o);
+    cur.classList.toggle('centred', !!o);
+    gwCentred(cur, o);
   }
-  const queueEdge = () => { if (!edgeQueued) edgeQueued = requestAnimationFrame(edgeArt); };
+  const queueCentre = () => { if (!centreQueued) centreQueued = requestAnimationFrame(centreArt); };
   function setArt(url) {
     if (!url) url = FALLBACK;
     const from = artFromNext;
-    if (url === artNow) { if (from !== artFrom) { artFrom = from; queueEdge(); } return; }
+    if (url === artNow) { if (from !== artFrom) { artFrom = from; queueCentre(); } return; }
     const token = ++artToken;
     let probe = null;
     const show = () => {
@@ -576,7 +576,7 @@ div.lava-blobs {
       const next = layers[artFlip], prev = layers[1 - artFlip];
       next.style.setProperty('--molten-art-img', 'url("' + url.replace(/"/g, '%22') + '")');
       artFrom = from; artPic = probe;
-      edgeArt();
+      centreArt();
       next.classList.add('on');
       prev.classList.remove('on');
       artNow = url;
@@ -1030,14 +1030,14 @@ div.lava-blobs {
     if (vs.buf.width !== bw || vs.buf.height !== bh) { vs.buf.width = bw; vs.buf.height = bh; }
     vs.bctx.drawImage(v, r.sx, r.sy, r.sw, r.sh, 0, 0, bw, bh);
     if (vCanvas) {
-      // lined up with the video on screen (the part without bars), or covering the window if it can't be placed
+      // centred on the video on screen (the part without bars), or on the window if it can't be placed
       const shown = gwShown(v, v.videoWidth, v.videoHeight, r);
-      const o = shown && gwEdgeFrame(vs.buf, { sx: 0, sy: 0, sw: bw, sh: bh }, shown.rect, vCanvas, Math.max(192, bw));
+      const o = shown && gwCentreFrame(vs.buf, { sx: 0, sy: 0, sw: bw, sh: bh }, shown.rect, vCanvas, Math.max(192, bw));
       if (!o) {
         if (vCanvas.width !== bw || vCanvas.height !== bh) { vCanvas.width = bw; vCanvas.height = bh; }
         vCanvas.getContext('2d').drawImage(vs.buf, 0, 0);
       }
-      gwLined(vCanvas, o);
+      gwCentred(vCanvas, o);
       vs.moved = false;
     }
     vs.lastTime = v.currentTime;
@@ -1065,8 +1065,7 @@ div.lava-blobs {
   //   o.motion()  { speed, amount } of the profile in use
   //   o.pale()    the lighter wax colour every other blob gets
   // Returns:
-  //   art()            the CSS (keyframes and rule) for the picture and video layers; one marked gw-lined
-  //                    (gwLined) leaves the drift out
+  //   art()            the CSS (keyframes and rule) for the picture and video layers
   //   blobs()          the CSS for the blob layer
   //   reroll(which)    a new random shape: 'art', 'blobs' or 'both' (the next art() or blobs() starts it from the top)
   //   stop(which)      the CSS was taken away: the next art() or blobs() starts from the top
@@ -1104,13 +1103,8 @@ div.lava-blobs {
       css += '@keyframes ' + p + '-tilt-r' + n + '{0%{transform:rotate(' + r1(a) + 'deg)}50%{transform:rotate(' + r1(-a * b.back) + 'deg)}100%{transform:rotate(' + r1(a) + 'deg)}}';
       const durs = b.d.map(x => x / m.speed), delays = durs.map((d, i) => keepPhase(artRun, i, d, b.ph[i]));
       artRun = { durs, delays, at: performance.now() };
-      const d = durs.map(x => r1(x) + 's'), l = delays.map(x => r1(x) + 's');
-      // a layer lined up with its media (gwLined) keeps the pulse and the tilt, which turn around the media's centre,
-      // and leaves out the drift, which slid the copy up to 4% of the layer (a hundred pixels) off the media it matches
-      const lined = o.art.split(',').filter(x => !x.includes('::')).map(x => x.trim() + '.gw-lined').join(',');
       return css + o.art + '{animation-name:' + p + '-pulse-r' + n + ',' + p + '-drift-r' + n + ',' + p + '-tilt-r' + n + ';' +
-        'animation-duration:' + d.join(',') + ';animation-delay:' + l.join(',') + '}' +
-        (lined ? lined + '{animation-name:' + p + '-pulse-r' + n + ',' + p + '-tilt-r' + n + ';animation-duration:' + d[0] + ',' + d[2] + ';animation-delay:' + l[0] + ',' + l[2] + '}' : '');
+        'animation-duration:' + durs.map(x => r1(x) + 's').join(',') + ';animation-delay:' + delays.map(x => r1(x) + 's').join(',') + '}';
     }
     function blobs() {
       const m = o.motion(), b = blobBase, name = o.prefix + '-blobs-r' + (++serial), x = b.x0.slice();
@@ -1187,11 +1181,10 @@ div.lava-blobs {
     return { src: { sx: (L - fx) / kx, sy: (T - fy) / ky, sw: (R - L) / kx, sh: (B - T) / ky }, rect: { left: L, top: T, width: R - L, height: B - T } };
   }
 
-  // gwLined(layer, o): marks a layer lined up with its media (o from gwEdgeFrame) or not (o null): the motion pivots on
-  // the media's centre and leaves out the drift (art(), above), or goes back to covering the window.
-  function gwLined(layer, o) {
+  // gwCentred(layer, o): the motion of a layer whose picture is centred on its media (o from gwCentreFrame) pivots on the
+  // media's centre; with o null it pivots on the layer's own centre, as it always did.
+  function gwCentred(layer, o) {
     layer.style.transformOrigin = o ? o.ox + ' ' + o.oy : '';
-    layer.classList.toggle('gw-lined', !!o);
   }
 
   // Where a position:fixed layer's top and left are measured from: the window, unless an ancestor has a transform, a
@@ -1214,37 +1207,28 @@ div.lava-blobs {
     return { x: r.left + host.clientLeft, y: r.top + host.clientTop };
   }
 
-  // gwEdgeFrame(src, part, rect, out, width, layer): the lava's picture lined up with the media it comes from. Draws
-  // part ({ sx, sy, sw, sh } of src, a picture, video or canvas) into the canvas `out`, which fills the lava layer
-  // `layer` (out itself by default), exactly over `rect` (where that part shows, in window pixels, from gwShown), then
-  // pulls its outer rows and columns out to the layer's edges, so the blur flows straight out of the media's own edges.
-  // The layer's place is read from its computed style, untransformed (its on-screen box moves with the pulse and
-  // tilt; and a phone's vh isn't its window height). Sizes out to the layer's shape at the given width. Returns the
-  // media's centre in the layer as transform-origin percentages ({ ox, oy }), so pulse, drift and tilt pivot on the
-  // media; null if nothing showed.
-  function gwEdgeFrame(src, part, rect, out, width, layer) {
+  // gwCentreFrame(src, part, rect, out, width, layer): the lava's picture filling the background, centred on the media
+  // it comes from (the album art, the video, the post's picture) instead of the window. Draws part ({ sx, sy, sw, sh }
+  // of src, a picture, video or canvas) into the canvas `out`, which fills the lava layer `layer` (out itself by default),
+  // with the picture's centre on the centre of `rect` (where that part shows, in window pixels, from gwShown), zoomed
+  // like the lava always was (covering the layer) and as much more as it takes to still cover it from there, so no side
+  // is left empty when the media sits off-centre. The layer's place is read from its computed style, untransformed (its
+  // on-screen box moves with the pulse and tilt; and a phone's vh isn't its window height). Sizes out to the layer's
+  // shape at the given width. Returns the media's centre in the layer as transform-origin percentages ({ ox, oy }) for
+  // gwCentred, so pulse and tilt pivot on the media (the drift still wanders around it); null if nothing showed.
+  function gwCentreFrame(src, part, rect, out, width, layer) {
     const el = layer || out, cs = getComputedStyle(el), px = v => parseFloat(v) || 0, base = gwFixedBase(el);
     const lw = px(cs.width), lh = px(cs.height), ox = base.x + px(cs.left), oy = base.y + px(cs.top);
-    if (lw < 2 || lh < 2) return null;
+    if (lw < 2 || lh < 2 || part.sw < 1 || part.sh < 1) return null;
     const cw = Math.max(16, Math.round(width || 256)), ch = Math.max(16, Math.round(cw * lh / lw));
     if (out.width !== cw || out.height !== ch) { out.width = cw; out.height = ch; }
     const x = out.getContext('2d'), fx = cw / lw, fy = ch / lh;
-    const L = (rect.left - ox) * fx, T = (rect.top - oy) * fy, R = L + rect.width * fx, B = T + rect.height * fy;
+    // the media's centre in the layer, and the size that covers the layer from there: twice the way to its far edges
+    const cx = rect.left + rect.width / 2 - ox, cy = rect.top + rect.height / 2 - oy;
+    const k = Math.max(2 * Math.max(cx, lw - cx) / part.sw, 2 * Math.max(cy, lh - cy) / part.sh), dw = part.sw * k, dh = part.sh * k;
     x.clearRect(0, 0, cw, ch);
-    if (R - L < 1 || B - T < 1) return null;
-    // the edges are pulled out from a row and column 4% inside the picture: the outermost ones often carry a frame
-    // (album covers with a white one washed the whole lava grey), a JPEG's dark border, or a sliver of a video's bars
-    const { sx, sy, sw, sh } = part, e = Math.min(1, sw / 4, sh / 4);
-    const ix = Math.min(Math.max(1.5, sw * 0.04), sw / 8), iy = Math.min(Math.max(1.5, sh * 0.04), sh / 8);
-    const x0 = sx + ix, y0 = sy + iy, x1 = sx + sw - ix - e, y1 = sy + sh - iy - e, iw = sw - 2 * ix, ih = sh - 2 * iy;
-    const one = (a, b, c, d, dx, dy, dW, dH) => { if (dW > 0.5 && dH > 0.5) x.drawImage(src, a, b, c, d, dx, dy, dW, dH); };
-    one(x0, y0, e, ih, 0, T, L, B - T); one(x1, y0, e, ih, R, T, cw - R, B - T);                         // left and right
-    one(x0, y0, iw, e, L, 0, R - L, T); one(x0, y1, iw, e, L, B, R - L, ch - B);                         // top and bottom
-    one(x0, y0, e, e, 0, 0, L, T); one(x1, y0, e, e, R, 0, cw - R, T);                                   // the corners
-    one(x0, y1, e, e, 0, B, L, ch - B); one(x1, y1, e, e, R, B, cw - R, ch - B);
-    x.drawImage(src, sx, sy, sw, sh, L, T, R - L, B - T);
-    const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
-    return { ox: ((cx - ox) / lw * 100).toFixed(2) + '%', oy: ((cy - oy) / lh * 100).toFixed(2) + '%' };
+    x.drawImage(src, part.sx, part.sy, part.sw, part.sh, (cx - dw / 2) * fx, (cy - dh / 2) * fy, dw * fx, dh * fy);
+    return { ox: (cx / lw * 100).toFixed(2) + '%', oy: (cy / lh * 100).toFixed(2) + '%' };
   }
   // glassware:lavacore end
   // glassware:lava start: Enhanced lava, stamped by tools/lava.py from tools/lava/lava.js; edit it there
@@ -3164,7 +3148,7 @@ div.lava-blobs {
     }
   }, 500);
   let scrollIdle = 0, settleT = 0;
-  window.addEventListener('resize', () => { queueEdge(); vs.moved = true; }, { passive: true });
+  window.addEventListener('resize', () => { queueCentre(); vs.moved = true; }, { passive: true });
   /* After a scroll, phone browsers can leave the vote, comment and share buttons blank (they sit inside Reddit's own
      components) until something restyles the page: a tap, or any change in the panel. When scrolling stops, the
      page is restyled the same way (a value on the page root changes, which reaches inside every component) and the
@@ -3183,7 +3167,7 @@ div.lava-blobs {
   }
   window.addEventListener('scroll', () => {
     if (!ENABLED) return;
-    queueEdge(); vs.moved = true;   // the lava's picture and video follow their post
+    queueCentre(); vs.moved = true;   // the lava's picture and video follow their post
     if (lava.followScroll && !isPostPage()) scheduleArt(450);
     if (lava.pauseOnScroll) {
       if (!scrolling) { scrolling = true; document.documentElement.setAttribute('data-molten-scrolling', ''); }

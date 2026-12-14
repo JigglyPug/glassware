@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 1.5.6 · 2026-12-14
+
+- A post's picture or video fills the whole background again, the way it used to, now centred on the post instead of on the screen. The stretched edges are gone, and the slow drift is back.
+
 ## 1.5.5 · 2026-12-12
 
 - The lava stays centred on the post it comes from. Before, its slow drift carried it up to about 100 pixels to one side and back.

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Molten for Discord
 // @namespace    jigglypug
-// @version      1.1.5
+// @version      1.1.6
 // @description  Molten glass for Discord: a lava-lamp background made from the image, video, stream or profile you're looking at (or the server's icon), frosted glass over it, favorite channels on the lava button, saved messages and reminders with notes, your own activity at a glance, glowing mentions and keywords, art-colored title bar and seek bar, Screenshot safe and privacy blur. Click the lava button in the top bar for settings.
 // @match        https://discord.com/*
 // @grant        GM_getValue
@@ -65,7 +65,7 @@
         master: true,
     };
     const ICON_SRC = 'data:image/webp;base64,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'; // app icon (assets/icons), embedded by tools/panel_icons.py
-    const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '1.1.5';
+    const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '1.1.6';
     const HOST = location.hostname;
     const PAGE = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
     const PURPLE = [88, 101, 242];
@@ -346,7 +346,7 @@ div.mfd-art,canvas.mfd-video{position:fixed;top:-15%;left:-15%;width:130%;height
   animation:mfd-pulse 10s ease-in-out infinite,mfd-drift 15s ease-in-out infinite,mfd-tilt 20s ease-in-out infinite;animation-composition:add;will-change:transform}
 div.mfd-art{z-index:-52;background:var(--mfd-art) center/cover no-repeat #111;opacity:0;transition:opacity .9s ease}
 div.mfd-art.on{opacity:1}
-div.mfd-art>canvas{position:absolute;inset:0;width:100%;height:100%;display:none}div.mfd-art.edge{background:#111}div.mfd-art.edge>canvas{display:block}
+div.mfd-art>canvas{position:absolute;inset:0;width:100%;height:100%;display:none}div.mfd-art.centred{background:#111}div.mfd-art.centred>canvas{display:block}
 canvas.mfd-video{z-index:-50;object-fit:cover;opacity:0;transition:opacity .6s ease}
 canvas.mfd-video.on{opacity:1}
 div.mfd-blobs{position:fixed;inset:-15%;height:140vh;z-index:-49;pointer-events:none;display:none;background-repeat:no-repeat;
@@ -441,7 +441,7 @@ html[data-mfd-still] :is(div.mfd-art,canvas.mfd-video,div.mfd-blobs){animation-p
     let lastSpeaker = null;
     const SKIP_IMG = /\/(avatars|guild-avatars|embed\/avatars|emojis|stickers|icons|role-icons|banners|app-icons|clan-badges|avatar-decoration-presets)\//;
     // the picture in the chat closest to the middle of the messages, big enough to be a real image
-    let centerMediaEl = null;   // the picture centerMedia picked, for the edge frame
+    let centerMediaEl = null;   // the picture centerMedia picked, for gwCentreFrame
     function centerMedia() {
         centerMediaEl = null;
         const list = DC.messages(); if (!list) return '';
@@ -470,23 +470,23 @@ html[data-mfd-still] :is(div.mfd-art,canvas.mfd-video,div.mfd-blobs){animation-p
         while (host && list.length < 2) { const d = document.createElement('div'); d.className = 'mfd-art'; d.setAttribute('aria-hidden', 'true'); host.prepend(d); list.push(d); }
         return list;
     }
-    // The picture lines up with the one it comes from in the chat or the viewer (gwEdgeFrame): drawn over it on a canvas
-    // in the art layer, its edges pulled out to the screen's, and pulse, drift and tilt pivoting on it. Avatars, a
-    // server's icon and the made-up art have nothing on screen to line up with, so they cover the window as before.
-    let artFrom = null, artPic = null, edgeQueued = 0;
-    function edgeArt() {
-        edgeQueued = 0;
+    // The picture fills the background centred on the one it comes from in the chat or the viewer (gwCentreFrame), on a
+    // canvas in the art layer, and pulse and tilt pivot on it while the drift wanders around it. Avatars, a server's icon
+    // and the made-up art have nothing on screen to centre on, so they're centred on the window as before.
+    let artFrom = null, artPic = null, centreQueued = 0;
+    function centreArt() {
+        centreQueued = 0;
         const cur = artLayers()[artFlip]; if (!cur) return;
         const shown = artFrom && artFrom.isConnected && artPic && artPic.naturalWidth ? gwShown(artFrom, artPic.naturalWidth, artPic.naturalHeight) : null;
         let o = null;
-        if (shown) { const cv = cur.querySelector('canvas') || cur.appendChild(document.createElement('canvas')); o = gwEdgeFrame(artPic, shown.src, shown.rect, cv, 256, cur); }
-        cur.classList.toggle('edge', !!o);
-        gwLined(cur, o);
+        if (shown) { const cv = cur.querySelector('canvas') || cur.appendChild(document.createElement('canvas')); o = gwCentreFrame(artPic, shown.src, shown.rect, cv, 512, cur); }
+        cur.classList.toggle('centred', !!o);
+        gwCentred(cur, o);
     }
-    const queueEdge = () => { if (!edgeQueued) edgeQueued = requestAnimationFrame(edgeArt); };
+    const queueCentre = () => { if (!centreQueued) centreQueued = requestAnimationFrame(centreArt); };
     function setArt(src) {
         artKind = src.kind;
-        if (src.url === artNow) { colorFrom(src); if ((src.el || null) !== artFrom) { artFrom = src.el || null; queueEdge(); } return; }
+        if (src.url === artNow) { colorFrom(src); if ((src.el || null) !== artFrom) { artFrom = src.el || null; queueCentre(); } return; }
         const token = ++artToken;
         let probe = null;
         const show = () => {
@@ -496,7 +496,7 @@ html[data-mfd-still] :is(div.mfd-art,canvas.mfd-video,div.mfd-blobs){animation-p
             const next = layers[artFlip], prev = layers[1 - artFlip];
             next.style.setProperty('--mfd-art', 'url("' + src.url.replace(/"/g, '%22') + '")');
             artFrom = src.el || null; artPic = probe;
-            edgeArt();
+            centreArt();
             next.classList.add('on'); prev.classList.remove('on');
             artNow = src.url;
             colorFrom(src);
@@ -666,11 +666,11 @@ html[data-mfd-still] :is(div.mfd-art,canvas.mfd-video,div.mfd-blobs){animation-p
         if (vs.buf.width !== bw || vs.buf.height !== bh) { vs.buf.width = bw; vs.buf.height = bh; }
         vs.bctx.drawImage(v, r.sx, r.sy, r.sw, r.sh, 0, 0, bw, bh);
         if (vCanvas) {
-            // lined up with the video on screen (the part without bars), or covering the window if it can't be placed
+            // centred on the video on screen (the part without bars), or on the window if it can't be placed
             const shown = gwShown(v, v.videoWidth, v.videoHeight, r);
-            const o = shown && gwEdgeFrame(vs.buf, { sx: 0, sy: 0, sw: bw, sh: bh }, shown.rect, vCanvas, Math.max(256, bw * 2));
+            const o = shown && gwCentreFrame(vs.buf, { sx: 0, sy: 0, sw: bw, sh: bh }, shown.rect, vCanvas, Math.max(256, bw * 2));
             if (!o) { if (vCanvas.width !== bw || vCanvas.height !== bh) { vCanvas.width = bw; vCanvas.height = bh; } vCanvas.getContext('2d').drawImage(vs.buf, 0, 0); }
-            gwLined(vCanvas, o);
+            gwCentred(vCanvas, o);
             vs.moved = false;
         }
         vs.lastTime = v.currentTime; vs.drawn = true;
@@ -695,8 +695,7 @@ html[data-mfd-still] :is(div.mfd-art,canvas.mfd-video,div.mfd-blobs){animation-p
     //   o.motion()  { speed, amount } of the profile in use
     //   o.pale()    the lighter wax colour every other blob gets
     // Returns:
-    //   art()            the CSS (keyframes and rule) for the picture and video layers; one marked gw-lined
-    //                    (gwLined) leaves the drift out
+    //   art()            the CSS (keyframes and rule) for the picture and video layers
     //   blobs()          the CSS for the blob layer
     //   reroll(which)    a new random shape: 'art', 'blobs' or 'both' (the next art() or blobs() starts it from the top)
     //   stop(which)      the CSS was taken away: the next art() or blobs() starts from the top
@@ -734,13 +733,8 @@ html[data-mfd-still] :is(div.mfd-art,canvas.mfd-video,div.mfd-blobs){animation-p
         css += '@keyframes ' + p + '-tilt-r' + n + '{0%{transform:rotate(' + r1(a) + 'deg)}50%{transform:rotate(' + r1(-a * b.back) + 'deg)}100%{transform:rotate(' + r1(a) + 'deg)}}';
         const durs = b.d.map(x => x / m.speed), delays = durs.map((d, i) => keepPhase(artRun, i, d, b.ph[i]));
         artRun = { durs, delays, at: performance.now() };
-        const d = durs.map(x => r1(x) + 's'), l = delays.map(x => r1(x) + 's');
-        // a layer lined up with its media (gwLined) keeps the pulse and the tilt, which turn around the media's centre,
-        // and leaves out the drift, which slid the copy up to 4% of the layer (a hundred pixels) off the media it matches
-        const lined = o.art.split(',').filter(x => !x.includes('::')).map(x => x.trim() + '.gw-lined').join(',');
         return css + o.art + '{animation-name:' + p + '-pulse-r' + n + ',' + p + '-drift-r' + n + ',' + p + '-tilt-r' + n + ';' +
-          'animation-duration:' + d.join(',') + ';animation-delay:' + l.join(',') + '}' +
-          (lined ? lined + '{animation-name:' + p + '-pulse-r' + n + ',' + p + '-tilt-r' + n + ';animation-duration:' + d[0] + ',' + d[2] + ';animation-delay:' + l[0] + ',' + l[2] + '}' : '');
+          'animation-duration:' + durs.map(x => r1(x) + 's').join(',') + ';animation-delay:' + delays.map(x => r1(x) + 's').join(',') + '}';
       }
       function blobs() {
         const m = o.motion(), b = blobBase, name = o.prefix + '-blobs-r' + (++serial), x = b.x0.slice();
@@ -817,11 +811,10 @@ html[data-mfd-still] :is(div.mfd-art,canvas.mfd-video,div.mfd-blobs){animation-p
       return { src: { sx: (L - fx) / kx, sy: (T - fy) / ky, sw: (R - L) / kx, sh: (B - T) / ky }, rect: { left: L, top: T, width: R - L, height: B - T } };
     }
 
-    // gwLined(layer, o): marks a layer lined up with its media (o from gwEdgeFrame) or not (o null): the motion pivots on
-    // the media's centre and leaves out the drift (art(), above), or goes back to covering the window.
-    function gwLined(layer, o) {
+    // gwCentred(layer, o): the motion of a layer whose picture is centred on its media (o from gwCentreFrame) pivots on the
+    // media's centre; with o null it pivots on the layer's own centre, as it always did.
+    function gwCentred(layer, o) {
       layer.style.transformOrigin = o ? o.ox + ' ' + o.oy : '';
-      layer.classList.toggle('gw-lined', !!o);
     }
 
     // Where a position:fixed layer's top and left are measured from: the window, unless an ancestor has a transform, a
@@ -844,37 +837,28 @@ html[data-mfd-still] :is(div.mfd-art,canvas.mfd-video,div.mfd-blobs){animation-p
       return { x: r.left + host.clientLeft, y: r.top + host.clientTop };
     }
 
-    // gwEdgeFrame(src, part, rect, out, width, layer): the lava's picture lined up with the media it comes from. Draws
-    // part ({ sx, sy, sw, sh } of src, a picture, video or canvas) into the canvas `out`, which fills the lava layer
-    // `layer` (out itself by default), exactly over `rect` (where that part shows, in window pixels, from gwShown), then
-    // pulls its outer rows and columns out to the layer's edges, so the blur flows straight out of the media's own edges.
-    // The layer's place is read from its computed style, untransformed (its on-screen box moves with the pulse and
-    // tilt; and a phone's vh isn't its window height). Sizes out to the layer's shape at the given width. Returns the
-    // media's centre in the layer as transform-origin percentages ({ ox, oy }), so pulse, drift and tilt pivot on the
-    // media; null if nothing showed.
-    function gwEdgeFrame(src, part, rect, out, width, layer) {
+    // gwCentreFrame(src, part, rect, out, width, layer): the lava's picture filling the background, centred on the media
+    // it comes from (the album art, the video, the post's picture) instead of the window. Draws part ({ sx, sy, sw, sh }
+    // of src, a picture, video or canvas) into the canvas `out`, which fills the lava layer `layer` (out itself by default),
+    // with the picture's centre on the centre of `rect` (where that part shows, in window pixels, from gwShown), zoomed
+    // like the lava always was (covering the layer) and as much more as it takes to still cover it from there, so no side
+    // is left empty when the media sits off-centre. The layer's place is read from its computed style, untransformed (its
+    // on-screen box moves with the pulse and tilt; and a phone's vh isn't its window height). Sizes out to the layer's
+    // shape at the given width. Returns the media's centre in the layer as transform-origin percentages ({ ox, oy }) for
+    // gwCentred, so pulse and tilt pivot on the media (the drift still wanders around it); null if nothing showed.
+    function gwCentreFrame(src, part, rect, out, width, layer) {
       const el = layer || out, cs = getComputedStyle(el), px = v => parseFloat(v) || 0, base = gwFixedBase(el);
       const lw = px(cs.width), lh = px(cs.height), ox = base.x + px(cs.left), oy = base.y + px(cs.top);
-      if (lw < 2 || lh < 2) return null;
+      if (lw < 2 || lh < 2 || part.sw < 1 || part.sh < 1) return null;
       const cw = Math.max(16, Math.round(width || 256)), ch = Math.max(16, Math.round(cw * lh / lw));
       if (out.width !== cw || out.height !== ch) { out.width = cw; out.height = ch; }
       const x = out.getContext('2d'), fx = cw / lw, fy = ch / lh;
-      const L = (rect.left - ox) * fx, T = (rect.top - oy) * fy, R = L + rect.width * fx, B = T + rect.height * fy;
+      // the media's centre in the layer, and the size that covers the layer from there: twice the way to its far edges
+      const cx = rect.left + rect.width / 2 - ox, cy = rect.top + rect.height / 2 - oy;
+      const k = Math.max(2 * Math.max(cx, lw - cx) / part.sw, 2 * Math.max(cy, lh - cy) / part.sh), dw = part.sw * k, dh = part.sh * k;
       x.clearRect(0, 0, cw, ch);
-      if (R - L < 1 || B - T < 1) return null;
-      // the edges are pulled out from a row and column 4% inside the picture: the outermost ones often carry a frame
-      // (album covers with a white one washed the whole lava grey), a JPEG's dark border, or a sliver of a video's bars
-      const { sx, sy, sw, sh } = part, e = Math.min(1, sw / 4, sh / 4);
-      const ix = Math.min(Math.max(1.5, sw * 0.04), sw / 8), iy = Math.min(Math.max(1.5, sh * 0.04), sh / 8);
-      const x0 = sx + ix, y0 = sy + iy, x1 = sx + sw - ix - e, y1 = sy + sh - iy - e, iw = sw - 2 * ix, ih = sh - 2 * iy;
-      const one = (a, b, c, d, dx, dy, dW, dH) => { if (dW > 0.5 && dH > 0.5) x.drawImage(src, a, b, c, d, dx, dy, dW, dH); };
-      one(x0, y0, e, ih, 0, T, L, B - T); one(x1, y0, e, ih, R, T, cw - R, B - T);                         // left and right
-      one(x0, y0, iw, e, L, 0, R - L, T); one(x0, y1, iw, e, L, B, R - L, ch - B);                         // top and bottom
-      one(x0, y0, e, e, 0, 0, L, T); one(x1, y0, e, e, R, 0, cw - R, T);                                   // the corners
-      one(x0, y1, e, e, 0, B, L, ch - B); one(x1, y1, e, e, R, B, cw - R, ch - B);
-      x.drawImage(src, sx, sy, sw, sh, L, T, R - L, B - T);
-      const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
-      return { ox: ((cx - ox) / lw * 100).toFixed(2) + '%', oy: ((cy - oy) / lh * 100).toFixed(2) + '%' };
+      x.drawImage(src, part.sx, part.sy, part.sw, part.sh, (cx - dw / 2) * fx, (cy - dh / 2) * fy, dw * fx, dh * fy);
+      return { ox: (cx / lw * 100).toFixed(2) + '%', oy: (cy / lh * 100).toFixed(2) + '%' };
     }
     // glassware:lavacore end
     // glassware:lava start: Enhanced lava, stamped by tools/lava.py from tools/lava/lava.js; edit it there
@@ -4386,13 +4370,13 @@ button{cursor:pointer}
         if (e !== eased) { eased = e; writeLavaVars(); applyMotion(); }
     }
     document.addEventListener('scroll', () => {
-        queueEdge(); vs.moved = true;   // the lava's picture and video follow the media in the chat
+        queueCentre(); vs.moved = true;   // the lava's picture and video follow the media in the chat
         if (!scrolling) { scrolling = true; stillness(); DROPS.pins(); }
         clearTimeout(scrollT);
         scrollT = setTimeout(() => { scrolling = false; stillness(); if (S.followMedia) scheduleArt(150); }, 220);
     }, { capture: true, passive: true });
     addEventListener('focus', stillness); addEventListener('blur', stillness);
-    addEventListener('resize', () => { queueEdge(); vs.moved = true; }, { passive: true });
+    addEventListener('resize', () => { queueCentre(); vs.moved = true; }, { passive: true });
     document.addEventListener('visibilitychange', () => { stillness(); if (!document.hidden) checkReminders(); });
 
     // One watcher for Discord's page, started once: new messages (keywords, Screenshot safe), popouts

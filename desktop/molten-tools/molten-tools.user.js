@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Molten Tools
 // @namespace    jigglypug
-// @version      3.9.5
+// @version      3.9.6
 // @description  YouTube QOL tools for YouTube and YouTube Music: a molten-glass lava theme with profiles, automatic video quality, auto-dismiss for "Still watching?", a title bar and seek bar that match the album art, a default-account switcher, and a screenshot-safe mode that hides your account names. Click the red lava button in the top bar for settings.
 // @match        https://www.youtube.com/*
 // @match        https://music.youtube.com/*
@@ -3439,7 +3439,7 @@ html[data-lava-on] ytd-commentbox #underline .style-scope[class*="focus"] {
     '#browse-page::after,#search-page::after,ytmusic-player-page::after,' +
     'ytmusic-player-page[is-mweb-modernization-enabled] #main-panel::after';
   const SEL_VIDEO = 'canvas.lava-video';
-  const SEL_EDGE = 'canvas.lava-edge';   // YouTube Music's album art lined up with the player page's (edgeTick, below)
+  const SEL_CENTRE = 'canvas.lava-centre';   // YouTube Music's album art centred on the player page's (centreTick, below)
   const SEL_BLOBS = 'div.lava-blobs';
 
   // Live-editable variables (rewritten whenever a slider moves)
@@ -3475,15 +3475,15 @@ html[data-lava-on] ytd-commentbox #underline .style-scope[class*="focus"] {
 
   // Base look of the video canvas. Must be added BEFORE the random-motion rule below so that rule wins.
   addStyle(
-    SEL_VIDEO + ',' + SEL_EDGE + '{position:fixed;top:-15%;left:-15%;width:130%;height:140vh;object-fit:cover;' +
+    SEL_VIDEO + ',' + SEL_CENTRE + '{position:fixed;top:-15%;left:-15%;width:130%;height:140vh;object-fit:cover;' +
     'pointer-events:none;z-index:-50;' +
     'filter:blur(var(--bg-blur)) saturate(var(--bg-saturate)) brightness(var(--bg-brightness));' +
     'transform:scale(var(--bg-scale));transform-origin:center center;' +
     'animation:lava-pulse 10s ease-in-out infinite,lava-drift 15s ease-in-out infinite,' +
     'lava-tilt 20s ease-in-out infinite;animation-composition:add;will-change:transform;' +
     'opacity:0;transition:opacity .6s ease}' +
-    SEL_VIDEO + '.on,' + SEL_EDGE + '.on{opacity:var(--bg-player-opacity,1)}' +
-    'html[data-lava-still] ' + SEL_EDGE + '{animation:none!important}'
+    SEL_VIDEO + '.on,' + SEL_CENTRE + '.on{opacity:var(--bg-player-opacity,1)}' +
+    'html[data-lava-still] ' + SEL_CENTRE + '{animation:none!important}'
   );
 
   /* ----------------------------- RANDOM LAVA -----------------------------
@@ -3495,7 +3495,7 @@ html[data-lava-on] ytd-commentbox #underline .style-scope[class*="focus"] {
     amount: Math.max(0, Number(CONFIG.motionAmount) || 0),
   });
   // the motion itself (keyframes, rerolls, the wax's paths) is shared by every Molten script: gwLavaCore, below
-  const CORE = gwLavaCore({ prefix: 'lava', art: SEL_BEFORE + ',' + SEL_VIDEO + ',' + SEL_EDGE, blobs: SEL_AFTER + ',' + SEL_BLOBS, motion, pale: () => waxPale() });
+  const CORE = gwLavaCore({ prefix: 'lava', art: SEL_BEFORE + ',' + SEL_VIDEO + ',' + SEL_CENTRE, blobs: SEL_AFTER + ',' + SEL_BLOBS, motion, pale: () => waxPale() });
 
   // The blob layer fades out/in around a reseed so the new path never visibly jumps.
   addStyle(SEL_AFTER + ',' + SEL_BLOBS + '{opacity:var(--lava-fade,1);transition:opacity .35s ease}');
@@ -3536,9 +3536,9 @@ html[data-lava-on] ytd-commentbox #underline .style-scope[class*="focus"] {
     buf: null, bctx: null, small: null, sctx: null, cropBroken: false,
   };
   let vCanvases = [];
-  // the video moves when the page scrolls or the window changes size: its lined-up frame follows on the next tick
+  // the video moves when the page scrolls or the window changes size: its centred frame follows on the next tick
   addEventListener('scroll', () => { vs.moved = true; }, { passive: true, capture: true });
-  addEventListener('resize', () => { vs.moved = true; try { edgeKey = ''; } catch (e) { /* the art's part starts later */ } }, { passive: true });
+  addEventListener('resize', () => { vs.moved = true; try { centreKey = ''; } catch (e) { /* the art's part starts later */ } }, { passive: true });
 
   function findVideo() {
     const list = [].slice.call(document.querySelectorAll(
@@ -3662,13 +3662,13 @@ html[data-lava-on] ytd-commentbox #underline .style-scope[class*="focus"] {
     }
     if (vs.buf.width !== bw || vs.buf.height !== bh) { vs.buf.width = bw; vs.buf.height = bh; }
     vs.bctx.drawImage(v, r.sx, r.sy, r.sw, r.sh, 0, 0, bw, bh);
-    // lined up with the video on screen (the part without bars), or covering the window if it can't be placed
+    // centred on the video on screen (the part without bars), or on the window if it can't be placed
     const shown = gwShown(v, v.videoWidth, v.videoHeight, r);
     for (let i = 0; i < vCanvases.length; i++) {
       const c = vCanvases[i];
-      const o = shown && gwEdgeFrame(vs.buf, { sx: 0, sy: 0, sw: bw, sh: bh }, shown.rect, c, Math.max(256, bw * 2));
+      const o = shown && gwCentreFrame(vs.buf, { sx: 0, sy: 0, sw: bw, sh: bh }, shown.rect, c, Math.max(256, bw * 2));
       if (!o) { if (c.width !== bw || c.height !== bh) { c.width = bw; c.height = bh; } c.getContext('2d').drawImage(vs.buf, 0, 0); }
-      gwLined(c, o);
+      gwCentred(c, o);
     }
     vs.moved = false;
     vs.lastTime = v.currentTime;
@@ -3697,8 +3697,7 @@ html[data-lava-on] ytd-commentbox #underline .style-scope[class*="focus"] {
   //   o.motion()  { speed, amount } of the profile in use
   //   o.pale()    the lighter wax colour every other blob gets
   // Returns:
-  //   art()            the CSS (keyframes and rule) for the picture and video layers; one marked gw-lined
-  //                    (gwLined) leaves the drift out
+  //   art()            the CSS (keyframes and rule) for the picture and video layers
   //   blobs()          the CSS for the blob layer
   //   reroll(which)    a new random shape: 'art', 'blobs' or 'both' (the next art() or blobs() starts it from the top)
   //   stop(which)      the CSS was taken away: the next art() or blobs() starts from the top
@@ -3736,13 +3735,8 @@ html[data-lava-on] ytd-commentbox #underline .style-scope[class*="focus"] {
       css += '@keyframes ' + p + '-tilt-r' + n + '{0%{transform:rotate(' + r1(a) + 'deg)}50%{transform:rotate(' + r1(-a * b.back) + 'deg)}100%{transform:rotate(' + r1(a) + 'deg)}}';
       const durs = b.d.map(x => x / m.speed), delays = durs.map((d, i) => keepPhase(artRun, i, d, b.ph[i]));
       artRun = { durs, delays, at: performance.now() };
-      const d = durs.map(x => r1(x) + 's'), l = delays.map(x => r1(x) + 's');
-      // a layer lined up with its media (gwLined) keeps the pulse and the tilt, which turn around the media's centre,
-      // and leaves out the drift, which slid the copy up to 4% of the layer (a hundred pixels) off the media it matches
-      const lined = o.art.split(',').filter(x => !x.includes('::')).map(x => x.trim() + '.gw-lined').join(',');
       return css + o.art + '{animation-name:' + p + '-pulse-r' + n + ',' + p + '-drift-r' + n + ',' + p + '-tilt-r' + n + ';' +
-        'animation-duration:' + d.join(',') + ';animation-delay:' + l.join(',') + '}' +
-        (lined ? lined + '{animation-name:' + p + '-pulse-r' + n + ',' + p + '-tilt-r' + n + ';animation-duration:' + d[0] + ',' + d[2] + ';animation-delay:' + l[0] + ',' + l[2] + '}' : '');
+        'animation-duration:' + durs.map(x => r1(x) + 's').join(',') + ';animation-delay:' + delays.map(x => r1(x) + 's').join(',') + '}';
     }
     function blobs() {
       const m = o.motion(), b = blobBase, name = o.prefix + '-blobs-r' + (++serial), x = b.x0.slice();
@@ -3819,11 +3813,10 @@ html[data-lava-on] ytd-commentbox #underline .style-scope[class*="focus"] {
     return { src: { sx: (L - fx) / kx, sy: (T - fy) / ky, sw: (R - L) / kx, sh: (B - T) / ky }, rect: { left: L, top: T, width: R - L, height: B - T } };
   }
 
-  // gwLined(layer, o): marks a layer lined up with its media (o from gwEdgeFrame) or not (o null): the motion pivots on
-  // the media's centre and leaves out the drift (art(), above), or goes back to covering the window.
-  function gwLined(layer, o) {
+  // gwCentred(layer, o): the motion of a layer whose picture is centred on its media (o from gwCentreFrame) pivots on the
+  // media's centre; with o null it pivots on the layer's own centre, as it always did.
+  function gwCentred(layer, o) {
     layer.style.transformOrigin = o ? o.ox + ' ' + o.oy : '';
-    layer.classList.toggle('gw-lined', !!o);
   }
 
   // Where a position:fixed layer's top and left are measured from: the window, unless an ancestor has a transform, a
@@ -3846,37 +3839,28 @@ html[data-lava-on] ytd-commentbox #underline .style-scope[class*="focus"] {
     return { x: r.left + host.clientLeft, y: r.top + host.clientTop };
   }
 
-  // gwEdgeFrame(src, part, rect, out, width, layer): the lava's picture lined up with the media it comes from. Draws
-  // part ({ sx, sy, sw, sh } of src, a picture, video or canvas) into the canvas `out`, which fills the lava layer
-  // `layer` (out itself by default), exactly over `rect` (where that part shows, in window pixels, from gwShown), then
-  // pulls its outer rows and columns out to the layer's edges, so the blur flows straight out of the media's own edges.
-  // The layer's place is read from its computed style, untransformed (its on-screen box moves with the pulse and
-  // tilt; and a phone's vh isn't its window height). Sizes out to the layer's shape at the given width. Returns the
-  // media's centre in the layer as transform-origin percentages ({ ox, oy }), so pulse, drift and tilt pivot on the
-  // media; null if nothing showed.
-  function gwEdgeFrame(src, part, rect, out, width, layer) {
+  // gwCentreFrame(src, part, rect, out, width, layer): the lava's picture filling the background, centred on the media
+  // it comes from (the album art, the video, the post's picture) instead of the window. Draws part ({ sx, sy, sw, sh }
+  // of src, a picture, video or canvas) into the canvas `out`, which fills the lava layer `layer` (out itself by default),
+  // with the picture's centre on the centre of `rect` (where that part shows, in window pixels, from gwShown), zoomed
+  // like the lava always was (covering the layer) and as much more as it takes to still cover it from there, so no side
+  // is left empty when the media sits off-centre. The layer's place is read from its computed style, untransformed (its
+  // on-screen box moves with the pulse and tilt; and a phone's vh isn't its window height). Sizes out to the layer's
+  // shape at the given width. Returns the media's centre in the layer as transform-origin percentages ({ ox, oy }) for
+  // gwCentred, so pulse and tilt pivot on the media (the drift still wanders around it); null if nothing showed.
+  function gwCentreFrame(src, part, rect, out, width, layer) {
     const el = layer || out, cs = getComputedStyle(el), px = v => parseFloat(v) || 0, base = gwFixedBase(el);
     const lw = px(cs.width), lh = px(cs.height), ox = base.x + px(cs.left), oy = base.y + px(cs.top);
-    if (lw < 2 || lh < 2) return null;
+    if (lw < 2 || lh < 2 || part.sw < 1 || part.sh < 1) return null;
     const cw = Math.max(16, Math.round(width || 256)), ch = Math.max(16, Math.round(cw * lh / lw));
     if (out.width !== cw || out.height !== ch) { out.width = cw; out.height = ch; }
     const x = out.getContext('2d'), fx = cw / lw, fy = ch / lh;
-    const L = (rect.left - ox) * fx, T = (rect.top - oy) * fy, R = L + rect.width * fx, B = T + rect.height * fy;
+    // the media's centre in the layer, and the size that covers the layer from there: twice the way to its far edges
+    const cx = rect.left + rect.width / 2 - ox, cy = rect.top + rect.height / 2 - oy;
+    const k = Math.max(2 * Math.max(cx, lw - cx) / part.sw, 2 * Math.max(cy, lh - cy) / part.sh), dw = part.sw * k, dh = part.sh * k;
     x.clearRect(0, 0, cw, ch);
-    if (R - L < 1 || B - T < 1) return null;
-    // the edges are pulled out from a row and column 4% inside the picture: the outermost ones often carry a frame
-    // (album covers with a white one washed the whole lava grey), a JPEG's dark border, or a sliver of a video's bars
-    const { sx, sy, sw, sh } = part, e = Math.min(1, sw / 4, sh / 4);
-    const ix = Math.min(Math.max(1.5, sw * 0.04), sw / 8), iy = Math.min(Math.max(1.5, sh * 0.04), sh / 8);
-    const x0 = sx + ix, y0 = sy + iy, x1 = sx + sw - ix - e, y1 = sy + sh - iy - e, iw = sw - 2 * ix, ih = sh - 2 * iy;
-    const one = (a, b, c, d, dx, dy, dW, dH) => { if (dW > 0.5 && dH > 0.5) x.drawImage(src, a, b, c, d, dx, dy, dW, dH); };
-    one(x0, y0, e, ih, 0, T, L, B - T); one(x1, y0, e, ih, R, T, cw - R, B - T);                         // left and right
-    one(x0, y0, iw, e, L, 0, R - L, T); one(x0, y1, iw, e, L, B, R - L, ch - B);                         // top and bottom
-    one(x0, y0, e, e, 0, 0, L, T); one(x1, y0, e, e, R, 0, cw - R, T);                                   // the corners
-    one(x0, y1, e, e, 0, B, L, ch - B); one(x1, y1, e, e, R, B, cw - R, ch - B);
-    x.drawImage(src, sx, sy, sw, sh, L, T, R - L, B - T);
-    const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
-    return { ox: ((cx - ox) / lw * 100).toFixed(2) + '%', oy: ((cy - oy) / lh * 100).toFixed(2) + '%' };
+    x.drawImage(src, part.sx, part.sy, part.sw, part.sh, (cx - dw / 2) * fx, (cy - dh / 2) * fy, dw * fx, dh * fy);
+    return { ox: (cx / lw * 100).toFixed(2) + '%', oy: (cy / lh * 100).toFixed(2) + '%' };
   }
   // glassware:lavacore end
   // glassware:lava start: Enhanced lava, stamped by tools/lava.py from tools/lava/lava.js; edit it there
@@ -4722,7 +4706,7 @@ html[data-lava-on] ytd-commentbox #underline .style-scope[class*="focus"] {
         if (!v.paused) delay = Math.round(1000 / Math.max(1, Math.min(60, CONFIG.videoFps || 15)));
         if (!vs.drawn || v.currentTime !== vs.lastTime || vs.moved) drawVideo(v);
       }
-      if (IS_MUSIC) edgeTick();
+      if (IS_MUSIC) centreTick();
     } catch (e) {
       log('video loop error:', e && e.message);
     }
@@ -4730,25 +4714,25 @@ html[data-lava-on] ytd-commentbox #underline .style-scope[class*="focus"] {
   }
 
   /* ------------------------ ALBUM ART (YouTube Music) ------------------------ */
-  // While the player page is open, the album art lines up with the one it shows (gwEdgeFrame): drawn over it on a
-  // canvas in the player page, its edges pulled out to the screen's, pulse, drift and tilt pivoting on it. With the
-  // player page closed the art is only a small thumbnail in the player bar, so it covers the window as before.
-  let edgePic = null, edgeKey = '';
-  function edgeTick() {
+  // While the player page is open, the album art fills the background centred on the one it shows (gwCentreFrame), on
+  // a canvas in the player page, and pulse and tilt pivot on it while the drift wanders around it. With the player page
+  // closed the art is only a small thumbnail in the player bar, so it's centred on the window as before.
+  let centrePic = null, centreKey = '';
+  function centreTick() {
     const host = document.querySelector('ytmusic-player-page'), lay = document.querySelector('ytmusic-app-layout');
     const open = !!(host && lay && lay.hasAttribute('player-page-open'));
     const img = open ? document.querySelector('ytmusic-player-page #song-image img') : null;
-    const shown = img && edgePic && edgePic.naturalWidth ? gwShown(img, edgePic.naturalWidth, edgePic.naturalHeight) : null;
-    let c = host && host.querySelector(':scope > ' + SEL_EDGE);
-    if (!shown) { if (c) c.classList.remove('on'); edgeKey = ''; return; }
-    if (!c) { c = document.createElement('canvas'); c.className = SEL_EDGE.split('.')[1]; c.setAttribute('aria-hidden', 'true'); host.prepend(c); }
+    const shown = img && centrePic && centrePic.naturalWidth ? gwShown(img, centrePic.naturalWidth, centrePic.naturalHeight) : null;
+    let c = host && host.querySelector(':scope > ' + SEL_CENTRE);
+    if (!shown) { if (c) c.classList.remove('on'); centreKey = ''; return; }
+    if (!c) { c = document.createElement('canvas'); c.className = SEL_CENTRE.split('.')[1]; c.setAttribute('aria-hidden', 'true'); host.prepend(c); }
     // only when something moved: the art changed, or the picture moved or grew (the player page slides open)
-    const key = edgePic.src + '|' + [shown.rect.left, shown.rect.top, shown.rect.width, shown.rect.height, innerWidth, innerHeight].map(Math.round).join(',');
-    if (key === edgeKey) return;
-    edgeKey = key;
-    const o = gwEdgeFrame(edgePic, shown.src, shown.rect, c, 256);
+    const key = centrePic.src + '|' + [shown.rect.left, shown.rect.top, shown.rect.width, shown.rect.height, innerWidth, innerHeight].map(Math.round).join(',');
+    if (key === centreKey) return;
+    centreKey = key;
+    const o = gwCentreFrame(centrePic, shown.src, shown.rect, c, 512);
     c.classList.toggle('on', !!o);
-    gwLined(c, o);
+    gwCentred(c, o);
   }
   const VAR = '--lava-art';
   const page = pageWin;
@@ -4797,7 +4781,7 @@ html[data-lava-on] ytd-commentbox #underline .style-scope[class*="focus"] {
       const firstArt = current === '';
       current = token;
       setVar(url);
-      edgePic = probe; edgeKey = ''; edgeTick();
+      centrePic = probe; centreKey = ''; centreTick();
       if (!firstArt) reseedBlobs();
       TITLE.fromUrl(url);
       waxColorFor(url);
