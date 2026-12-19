@@ -484,6 +484,13 @@ in more shapes.
   switch is off, and in Molten for Discord pauses with the rest of the lava (scrolling, Discord in the background).
   `node tools/tests/lavatest.js` proves it on the renderer alone (no WebGL2, a failing shader, a lost context, a
   hidden tab, stop, every look, the phone tier); `tools/check.py` runs it whenever the renderer changes.
+- **Off means gone.** Turning a Molten script off removes every layer it drew (art, video, blobs, the centred canvas)
+  and stops the wax, since its styles go with it and a layer left behind would sit in the page at its own size and
+  push it down; turning the lava off stops the wax and the blobs (YouTube Music keeps its art, still and blurred).
+  `tools/tests/live.py` only sees the panel, so `tools/tests/offtest.py` flips the switches on a page with a song, a
+  video or a post and Enhanced lava on, and fails on a layer still showing, the wax still drawing, the media moved, or
+  the lava not coming back. A new layer or a new switch gets a case there; `tools/check.py` runs it when a lava script
+  changes.
 
 ## Performance
 

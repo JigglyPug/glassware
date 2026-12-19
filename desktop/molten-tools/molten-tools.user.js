@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Molten Tools
 // @namespace    jigglypug
-// @version      3.9.6
+// @version      3.9.7
 // @description  YouTube QOL tools for YouTube and YouTube Music: a molten-glass lava theme with profiles, automatic video quality, auto-dismiss for "Still watching?", a title bar and seek bar that match the album art, a default-account switcher, and a screenshot-safe mode that hides your account names. Click the red lava button in the top bar for settings.
 // @match        https://www.youtube.com/*
 // @match        https://music.youtube.com/*
@@ -4719,6 +4719,7 @@ html[data-lava-on] ytd-commentbox #underline .style-scope[class*="focus"] {
   // closed the art is only a small thumbnail in the player bar, so it's centred on the window as before.
   let centrePic = null, centreKey = '';
   function centreTick() {
+    if (!ENABLED) return;   // switched off: setEnabled took the canvas away, and nothing draws a new one
     const host = document.querySelector('ytmusic-player-page'), lay = document.querySelector('ytmusic-app-layout');
     const open = !!(host && lay && lay.hasAttribute('player-page-open'));
     const img = open ? document.querySelector('ytmusic-player-page #song-image img') : null;
@@ -5222,7 +5223,9 @@ html[data-lava-on] ytd-commentbox #underline .style-scope[class*="focus"] {
     } else {
       setOn(false);
       unpeel();
-      for (const c of document.querySelectorAll(SEL_VIDEO + ',' + SEL_BLOBS)) c.remove();
+      // the album art's canvas too: without the styles it would sit in the player page at its own size and push it down
+      for (const c of document.querySelectorAll(SEL_VIDEO + ',' + SEL_BLOBS + ',' + SEL_CENTRE)) c.remove();
+      centreKey = '';
       vCanvases = [];
       vs.drawn = false;
       root.removeAttribute('data-lava-still');
@@ -5232,6 +5235,7 @@ html[data-lava-on] ytd-commentbox #underline .style-scope[class*="focus"] {
     }
     PRIV.refresh();
     videoTick();
+    glSync();   // Enhanced lava's wax stops with everything else, and comes back with it
     syncButton();
     UI.refresh();
     console.log('[molten] Molten Tools ' + (on ? 'on' : 'off'));

@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 3.9.7 · 2026-12-19
+
+- Turning Molten Tools off on YouTube Music no longer leaves a copy of the album art at the top of the player page pushing everything down, and Enhanced lava's wax stops with it.
+
 ## 3.9.6 · 2026-12-14
 
 - The album art and the video fill the whole background again, the way they used to, now centred on the art or video they come from instead of on the window. The stretched edges are gone, and the slow drift is back.

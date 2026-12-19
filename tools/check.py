@@ -52,6 +52,7 @@ It checks, in order:
   hand-off   tools/tests/ownertest.py: Prism keeps standing by for a script that holds the title bar, also
              after being switched off and on (when Prism or the test changed)
   lava centred tools/tests/centretest.py: the lava's picture and video are centred on their media (when a lava script changes)
+  switching off tools/tests/offtest.py: turning a Molten script or its lava off leaves nothing behind (when a lava script changes)
   opened media tools/tests/mediatest.py: Discord's lava around opened media, YouTube Music's player-page wax,
              Looking-Glass's badge under viewers, Kaleidoscope's button clear of AniList's menu button
   your data  tools/tests/discorddata.py: Molten for Discord's export, import (an untrusted file) and erase (when it changed)
@@ -721,6 +722,17 @@ if wants(lv_tool, *[p in changed for p in ('desktop/molten-tools', 'desktop/molt
         if not l.startswith('== '): ok(False, l.strip())
     ok(r.returncode == 0 or any(not l.startswith('== ') for l in lines), 'the centred lava test failed: ' + ((r.stderr.strip().splitlines() or ['no output'])[-1]))
     if r.returncode == 0: print('  ✓ the lava\'s picture and video are centred on their media on Reddit, Discord, YouTube and YouTube Music')
+
+# tools/tests/offtest.py: switching a lava script off (and its lava) leaves nothing showing and nothing in the page's way
+of_tool = git('diff', '--quiet', 'origin/main', '--', 'tools/tests/offtest.py', 'tools/tests/offtest.js', 'tools/tests/fixtures/offpage.js', 'tools/lava/core.js', 'tools/lava/lava.js').returncode != 0
+if wants(of_tool, *[p in changed for p in ('desktop/molten-tools', 'desktop/molten-for-reddit', 'mobile/molten-for-reddit-mobile', 'desktop/molten-for-discord')]):
+    head('switching off')
+    r = subprocess.run([sys.executable, f'{HERE}/tests/offtest.py'], capture_output=True, text=True)
+    lines = [l for l in r.stdout.splitlines() if l.strip()]
+    for l in lines:
+        if not l.startswith('== '): ok(False, l.strip())
+    ok(r.returncode == 0 or any(not l.startswith('== ') for l in lines), 'the switching-off test failed: ' + ((r.stderr.strip().splitlines() or ['no output'])[-1]))
+    if r.returncode == 0: print('  ✓ turning a Molten script or its lava off leaves no layer, no wax and nothing pushing the page, and on brings it back')
 
 # ------------------------------------------------------------------ your data
 # tools/tests/discorddata.py: Molten for Discord's export, import (an untrusted file) and erase-with-OK
