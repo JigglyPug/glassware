@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 2.5.7 · 2026-12-31
+
+- Ready for add-ons: an add-on such as Aero Bubble can restyle this script once it's installed. Nothing changes until then.
+
 ## 2.5.6 · 2026-12-14
 
 - A post's picture or video fills the whole background again, the way it used to, now centred on the post instead of on the window. The stretched edges are gone, and the slow drift is back.

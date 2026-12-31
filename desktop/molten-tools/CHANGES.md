@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 3.9.8 · 2026-12-31
+
+- Ready for add-ons: an add-on such as Aero Bubble can restyle this script once it's installed. Nothing changes until then.
+
 ## 3.9.7 · 2026-12-19
 
 - Turning Molten Tools off on YouTube Music no longer leaves a copy of the album art at the top of the player page pushing everything down, and Enhanced lava's wax stops with it.

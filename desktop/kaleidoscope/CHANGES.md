@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 2.10.18 · 2026-12-31
+
+- Ready for add-ons: an add-on such as Aero Bubble can restyle this script once it's installed. Nothing changes until then.
+
 ## 2.10.17 · 2026-12-10
 
 - In a narrow window, where AniList moves its menu button to the bottom-right corner, the ✦ button now sits just above it instead of covering it.

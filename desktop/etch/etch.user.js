@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Etch
 // @namespace    jigglypug
-// @version      1.3.1
+// @version      1.3.2
 // @description  Meme captions synced to who's in the clip. Say what the captions are in your own words, and Etch times each one and renders a video sized for Discord. Syncs through your Claude account, or your own API key.
 // @match        *://discord.com/*
 // @match        *://*.discord.com/*
@@ -38,6 +38,15 @@
 // the leading ';' ends the library's last statement: Tampermonkey joins them with only a line break
 ;(function () {
     'use strict';
+
+    // The add-on hook (gwAddon, stamped by tools/frame.py): lets an add-on such as Aero Bubble restyle this script's
+    // parts. It does nothing until one is installed.
+    const ADDON = gwAddon('etch', {panel: '.panel', head: '.head', icon: '.logo, .icon', title: '.title', tagline: '.sub, .tagline', mode: '.mode', close: '.x',
+        context: '.ctx, .siteline', chip: '.chip, .pill', tabs: '.tabs', tab: '.tabs > button',
+        selected: '.tabs > .on, .tabs > [aria-selected=true], .seg > .on, .seg > [aria-checked=true], .seg > [aria-selected=true], .seg > [aria-pressed=true]',
+        body: '.body, .scroll', section: '.sec', label: '.sec > .label, .lbl', row: '.row', card: '.card, .master', switch: '.sw', segments: '.seg', segment: '.seg > button',
+        slider: 'input[type=range]', field: 'input[type=text], input[type=number], input[type=password], input[type=search], textarea', button: '.btn', footer: '.foot, .ft',
+        toast: '.toast', menu: '.menu', grip: '.grab'});
 
     /* ───────────────────────── the app ───────────────────────── */
 
@@ -254,7 +263,7 @@
         ]
     };
     const ICON_SRC = 'data:image/webp;base64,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'; // app icon (assets/icons), embedded by tools/panel_icons.py
-    const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '1.3.1';
+    const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '1.3.2';
     const HOST = location.hostname;
 
     /* ───────────────────────── storage ───────────────────────── */
@@ -1149,6 +1158,7 @@ ${lines.map((l, i) => `${i + 1}. ${l.text}`).join('\n')}${only ? `\nOnly answer 
             clearTimeout(this.hideT); this.hide();
             this.host = document.createElement('etch-alert');
             this.root = this.host.attachShadow({ mode: 'closed' });
+            ADDON.root(this.root);
             const dark = isDark(), tone = TONE[kind] || APP.accent;
             const ink = { done: dark ? '#57d68d' : '#14713b', warn: dark ? '#f0b232' : '#8a5a00', error: dark ? '#ff8a80' : '#b42318', working: dark ? APP.inkDark : APP.ink }[kind];
             this.root.append(h('style', { text: `
@@ -1416,6 +1426,60 @@ ${lines.map((l, i) => `${i + 1}. ${l.text}`).join('\n')}${only ? `\nOnly answer 
         sun: ['M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7', 'M12 2.5v2', 'M12 19.5v2', 'M2.5 12h2', 'M19.5 12h2', 'M5.3 5.3l1.4 1.4', 'M17.3 17.3l1.4 1.4', 'M5.3 18.7l1.4-1.4', 'M17.3 6.7l1.4-1.4'],
         moon: ['M20 14.6A8.2 8.2 0 1 1 9.4 4a6.6 6.6 0 0 0 10.6 10.6Z'],
     };
+    function gwAddon(name, parts, pageParts) {   // glassware:addon (lets an add-on such as Aero Bubble restyle this script, stamped by tools/frame.py)
+        // Nothing happens until an add-on is installed: the script lists itself on <html data-gw-scripts> and watches one
+        // attribute. While an add-on is on (<html data-gw-addon>, and this script not in data-gw-skip), its sheet
+        // (<style id="gw-addon-sheet">) is copied into every root this script registers (its shadow roots), and the parts it
+        // names are tagged data-gw="<part>": `parts` inside those roots, `pageParts` in the page (checked once a second).
+        // Turned off, the copies and the tags go at once. Colours the script reports go on <html data-gw-art-<name>>.
+        const roots = [], tagged = new Set(), FILTER = ['class', 'aria-checked', 'aria-selected', 'aria-pressed', 'hidden'];
+        let de = null, mo = null, queued = false, tick = 0;
+        const on = () => !!de && de.hasAttribute('data-gw-addon') && !(de.getAttribute('data-gw-skip') || '').split(' ').includes(name);
+        const tag = () => {
+            queued = false;
+            const want = new Map(), add = (e, k) => want.set(e, (want.get(e) || []).concat(k));
+            if (on()) {
+                for (const r of roots) for (const k in parts || {}) { if (r.matches && r.matches(parts[k])) add(r, k); for (const e of r.querySelectorAll(parts[k])) add(e, k); }
+                for (const k in pageParts || {}) for (const e of document.querySelectorAll(pageParts[k])) add(e, k);
+            }
+            for (const e of tagged) if (!want.has(e)) { e.removeAttribute('data-gw'); tagged.delete(e); }
+            for (const [e, ks] of want) { const v = ks.join(' '); if (e.getAttribute('data-gw') !== v) e.setAttribute('data-gw', v); tagged.add(e); }
+        };
+        const queue = () => { if (!queued) { queued = true; requestAnimationFrame(tag); } };
+        const sync = () => {
+            for (let i = roots.length - 1; i >= 0; i--) if (roots[i].nodeType === 1 && !roots[i].isConnected) roots.splice(i, 1);
+            const sheet = on() ? document.getElementById('gw-addon-sheet') : null, css = sheet ? sheet.textContent : '';
+            for (const r of roots) {
+                if (r.nodeType !== 11) continue;
+                let s = r.querySelector('style[data-gw-addon]');
+                if (!sheet) { if (s) s.remove(); continue; }
+                if (!s) { s = document.createElement('style'); s.setAttribute('data-gw-addon', ''); }
+                if (s.textContent !== css) s.textContent = css;
+                if (s !== r.lastElementChild) r.append(s);
+            }
+            if (sheet && !mo) { mo = new MutationObserver(queue); for (const r of roots) mo.observe(r, { childList: true, subtree: true, attributes: true, attributeFilter: FILTER }); if (pageParts) tick = setInterval(queue, 1000); }
+            if (!sheet && mo) { mo.disconnect(); mo = null; clearInterval(tick); }
+            tag();
+        };
+        // at document-start there may be no <html> yet: list the script and start watching once there is
+        const start = () => {
+            de = document.documentElement;
+            const listed = (de.getAttribute('data-gw-scripts') || '').split(' ').filter(Boolean);
+            if (!listed.includes(name)) de.setAttribute('data-gw-scripts', listed.concat(name).join(' '));
+            new MutationObserver(sync).observe(de, { attributes: true, attributeFilter: ['data-gw-addon', 'data-gw-skip'] });
+            sync();
+        };
+        if (document.documentElement) start();
+        else { const wait = new MutationObserver(() => { if (document.documentElement) { wait.disconnect(); start(); } }); wait.observe(document, { childList: true }); }
+        return {
+            root(r) { if (!r || roots.includes(r)) return; roots.push(r); if (mo) mo.observe(r, { childList: true, subtree: true, attributes: true, attributeFilter: FILTER }); if (de) sync(); },
+            art(cols) {
+                const v = (cols || []).filter(c => c && c.length >= 3).map(c => c.slice(0, 3).map(n => Math.round(n)).join(',')).join(' '), k = 'data-gw-art-' + name;
+                if (!de) return;
+                if (!v) de.removeAttribute(k); else if (de.getAttribute(k) !== v) de.setAttribute(k, v);
+            },
+        };
+    }   // glassware:addon end
     function gwCloseIcon() {   // glassware:icon (the close button's ×, stamped by tools/frame.py)
         const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg');
         for (const [k, v] of [['viewBox', '0 0 24 24'], ['width', '13'], ['height', '13'], ['fill', 'none'], ['stroke', 'currentColor'], ['stroke-width', '2.2'], ['stroke-linecap', 'round'], ['aria-hidden', 'true']]) s.setAttribute(k, v);
@@ -1627,6 +1691,7 @@ button{cursor:pointer}
             if (this.host) return;
             this.host = document.createElement(APP.slug + '-panel');
             this.root = this.host.attachShadow({ mode: 'closed' });
+            ADDON.root(this.root);
             this.root.append(h('style', { text: CSS }));
             this.panel = h('div', { class: 'panel', role: 'dialog', 'aria-label': APP.name });
             this.root.append(this.panel);

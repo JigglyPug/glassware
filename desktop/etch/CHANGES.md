@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 1.3.2 · 2026-12-31
+
+- Ready for add-ons: an add-on such as Aero Bubble can restyle this script once it's installed. Nothing changes until then.
+
 ## 1.3.1 · 2026-12-10
 
 - On Reddit, the Etch button opens its panel again.

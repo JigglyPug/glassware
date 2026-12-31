@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 1.1.7 · 2026-12-31
+
+- Ready for add-ons: an add-on such as Aero Bubble can restyle this script once it's installed. Nothing changes until then.
+
 ## 1.1.6 · 2026-12-14
 
 - A picture or video from the chat fills the whole background again, the way it used to, now centred on it instead of on the window. The stretched edges are gone, and the slow drift is back.

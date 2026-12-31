@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 2.2.17 · 2026-12-31
+
+- Ready for add-ons: an add-on such as Aero Bubble can restyle this script once it's installed. Nothing changes until then.
+
 ## 2.2.16 · 2026-12-10
 
 - The Manifest color and Site's own color rows say what they mean in plain words.

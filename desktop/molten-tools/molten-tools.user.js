@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Molten Tools
 // @namespace    jigglypug
-// @version      3.9.7
+// @version      3.9.8
 // @description  YouTube QOL tools for YouTube and YouTube Music: a molten-glass lava theme with profiles, automatic video quality, auto-dismiss for "Still watching?", a title bar and seek bar that match the album art, a default-account switcher, and a screenshot-safe mode that hides your account names. Click the red lava button in the top bar for settings.
 // @match        https://www.youtube.com/*
 // @match        https://music.youtube.com/*
@@ -53,6 +53,69 @@
     mo.observe(document, { childList: true });
     return;
   }
+
+  function gwAddon(name, parts, pageParts) {   // glassware:addon (lets an add-on such as Aero Bubble restyle this script, stamped by tools/frame.py)
+      // Nothing happens until an add-on is installed: the script lists itself on <html data-gw-scripts> and watches one
+      // attribute. While an add-on is on (<html data-gw-addon>, and this script not in data-gw-skip), its sheet
+      // (<style id="gw-addon-sheet">) is copied into every root this script registers (its shadow roots), and the parts it
+      // names are tagged data-gw="<part>": `parts` inside those roots, `pageParts` in the page (checked once a second).
+      // Turned off, the copies and the tags go at once. Colours the script reports go on <html data-gw-art-<name>>.
+      const roots = [], tagged = new Set(), FILTER = ['class', 'aria-checked', 'aria-selected', 'aria-pressed', 'hidden'];
+      let de = null, mo = null, queued = false, tick = 0;
+      const on = () => !!de && de.hasAttribute('data-gw-addon') && !(de.getAttribute('data-gw-skip') || '').split(' ').includes(name);
+      const tag = () => {
+          queued = false;
+          const want = new Map(), add = (e, k) => want.set(e, (want.get(e) || []).concat(k));
+          if (on()) {
+              for (const r of roots) for (const k in parts || {}) { if (r.matches && r.matches(parts[k])) add(r, k); for (const e of r.querySelectorAll(parts[k])) add(e, k); }
+              for (const k in pageParts || {}) for (const e of document.querySelectorAll(pageParts[k])) add(e, k);
+          }
+          for (const e of tagged) if (!want.has(e)) { e.removeAttribute('data-gw'); tagged.delete(e); }
+          for (const [e, ks] of want) { const v = ks.join(' '); if (e.getAttribute('data-gw') !== v) e.setAttribute('data-gw', v); tagged.add(e); }
+      };
+      const queue = () => { if (!queued) { queued = true; requestAnimationFrame(tag); } };
+      const sync = () => {
+          for (let i = roots.length - 1; i >= 0; i--) if (roots[i].nodeType === 1 && !roots[i].isConnected) roots.splice(i, 1);
+          const sheet = on() ? document.getElementById('gw-addon-sheet') : null, css = sheet ? sheet.textContent : '';
+          for (const r of roots) {
+              if (r.nodeType !== 11) continue;
+              let s = r.querySelector('style[data-gw-addon]');
+              if (!sheet) { if (s) s.remove(); continue; }
+              if (!s) { s = document.createElement('style'); s.setAttribute('data-gw-addon', ''); }
+              if (s.textContent !== css) s.textContent = css;
+              if (s !== r.lastElementChild) r.append(s);
+          }
+          if (sheet && !mo) { mo = new MutationObserver(queue); for (const r of roots) mo.observe(r, { childList: true, subtree: true, attributes: true, attributeFilter: FILTER }); if (pageParts) tick = setInterval(queue, 1000); }
+          if (!sheet && mo) { mo.disconnect(); mo = null; clearInterval(tick); }
+          tag();
+      };
+      // at document-start there may be no <html> yet: list the script and start watching once there is
+      const start = () => {
+          de = document.documentElement;
+          const listed = (de.getAttribute('data-gw-scripts') || '').split(' ').filter(Boolean);
+          if (!listed.includes(name)) de.setAttribute('data-gw-scripts', listed.concat(name).join(' '));
+          new MutationObserver(sync).observe(de, { attributes: true, attributeFilter: ['data-gw-addon', 'data-gw-skip'] });
+          sync();
+      };
+      if (document.documentElement) start();
+      else { const wait = new MutationObserver(() => { if (document.documentElement) { wait.disconnect(); start(); } }); wait.observe(document, { childList: true }); }
+      return {
+          root(r) { if (!r || roots.includes(r)) return; roots.push(r); if (mo) mo.observe(r, { childList: true, subtree: true, attributes: true, attributeFilter: FILTER }); if (de) sync(); },
+          art(cols) {
+              const v = (cols || []).filter(c => c && c.length >= 3).map(c => c.slice(0, 3).map(n => Math.round(n)).join(',')).join(' '), k = 'data-gw-art-' + name;
+              if (!de) return;
+              if (!v) de.removeAttribute(k); else if (de.getAttribute(k) !== v) de.setAttribute(k, v);
+          },
+      };
+  }   // glassware:addon end
+
+  // The add-on hook (gwAddon, stamped by tools/frame.py): lets an add-on such as Aero Bubble restyle this script's
+  // parts. It does nothing until one is installed.
+  const ADDON = gwAddon('molten-tools', {panel: '#ytt-panel', head: '.ytt-head', icon: '.ytt-icon', title: '.ytt-title', tagline: '.ytt-tagline', mode: '.ytt-mode', close: '.ytt-x',
+      context: '.ytt-ctx', chip: '.ytt-chip', tabs: '.ytt-tabs', tab: '.ytt-tab', selected: '.ytt-tab.on, .ytt-segbtn.on', body: '.ytt-body',
+      section: '.ytt-sec', label: '.ytt-label', row: '.ytt-row', card: '.ytt-master', switch: 'input.ytt-switch', segments: '.ytt-seg', segment: '.ytt-segbtn',
+      slider: 'input[type=range]', field: '.ytt-num, .ytt-text, .ytt-secret', button: '.ytt-btn, .ytt-pick', footer: '.ytt-foot', hint: '.ytt-hint, .ytt-note'},
+      {'lava-art': 'ytmusic-player-page, #browse-page, #search-page', 'lava-blobs': 'div.lava-blobs', 'lava-video': 'canvas.lava-video', 'lava-centre': 'canvas.lava-centre', 'lava-button': 'button.lava-float'});
 
   // =====================================================================
   //  Shared helpers
@@ -5143,11 +5206,12 @@ html[data-lava-on] ytd-commentbox #underline .style-scope[class*="focus"] {
     // an open panel's color swatches follow along (they show the color being faded to, not a frame of the fade)
     const told = () => document.dispatchEvent(new CustomEvent('ytt-colors'));
     function apply(col) {
+      ADDON.art([col]);   // for an add-on (Aero Bubble) to colour its scene from the same art
       if (gen.titleColor) show(tone(col)); else if (wanted || shown) show(null);
       setSeek(gen.seekColor ? seekTone(col) : null);
       told();
     }
-    function clear() { show(null); setSeek(null); told(); }
+    function clear() { show(null); setSeek(null); ADDON.art([]); told(); }
 
     async function fromUrl(url) {
       if (!active() || !url) return;
@@ -5913,6 +5977,7 @@ html[data-lava-on] ytd-commentbox #underline .style-scope[class*="focus"] {
       panelEl.addEventListener('click', e => e.stopPropagation());
 
       document.body.append(panelEl);
+      ADDON.root(panelEl);
       LOOK.apply();
       render();
       syncButton();

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kaleidoscope Mobile
 // @namespace    jigglypug.anime.kaleidoscope-mobile
-// @version      1.3.11
+// @version      1.3.12
 // @description  Phone-friendly Kaleidoscope prompt builder for AniList. Pick a mode (recent, top rated, wildcard, airing now, backlog), then Copy, Save or Share the prompt. Update builds a "what changed since last time" prompt from your list. Also finds sequels you haven't watched. Open it from the Tampermonkey menu or the small ✦ button.
 // @match        https://anilist.co/*
 // @noframes
@@ -29,6 +29,68 @@
 
 (function () {
   'use strict';
+
+  function gwAddon(name, parts, pageParts) {   // glassware:addon (lets an add-on such as Aero Bubble restyle this script, stamped by tools/frame.py)
+      // Nothing happens until an add-on is installed: the script lists itself on <html data-gw-scripts> and watches one
+      // attribute. While an add-on is on (<html data-gw-addon>, and this script not in data-gw-skip), its sheet
+      // (<style id="gw-addon-sheet">) is copied into every root this script registers (its shadow roots), and the parts it
+      // names are tagged data-gw="<part>": `parts` inside those roots, `pageParts` in the page (checked once a second).
+      // Turned off, the copies and the tags go at once. Colours the script reports go on <html data-gw-art-<name>>.
+      const roots = [], tagged = new Set(), FILTER = ['class', 'aria-checked', 'aria-selected', 'aria-pressed', 'hidden'];
+      let de = null, mo = null, queued = false, tick = 0;
+      const on = () => !!de && de.hasAttribute('data-gw-addon') && !(de.getAttribute('data-gw-skip') || '').split(' ').includes(name);
+      const tag = () => {
+          queued = false;
+          const want = new Map(), add = (e, k) => want.set(e, (want.get(e) || []).concat(k));
+          if (on()) {
+              for (const r of roots) for (const k in parts || {}) { if (r.matches && r.matches(parts[k])) add(r, k); for (const e of r.querySelectorAll(parts[k])) add(e, k); }
+              for (const k in pageParts || {}) for (const e of document.querySelectorAll(pageParts[k])) add(e, k);
+          }
+          for (const e of tagged) if (!want.has(e)) { e.removeAttribute('data-gw'); tagged.delete(e); }
+          for (const [e, ks] of want) { const v = ks.join(' '); if (e.getAttribute('data-gw') !== v) e.setAttribute('data-gw', v); tagged.add(e); }
+      };
+      const queue = () => { if (!queued) { queued = true; requestAnimationFrame(tag); } };
+      const sync = () => {
+          for (let i = roots.length - 1; i >= 0; i--) if (roots[i].nodeType === 1 && !roots[i].isConnected) roots.splice(i, 1);
+          const sheet = on() ? document.getElementById('gw-addon-sheet') : null, css = sheet ? sheet.textContent : '';
+          for (const r of roots) {
+              if (r.nodeType !== 11) continue;
+              let s = r.querySelector('style[data-gw-addon]');
+              if (!sheet) { if (s) s.remove(); continue; }
+              if (!s) { s = document.createElement('style'); s.setAttribute('data-gw-addon', ''); }
+              if (s.textContent !== css) s.textContent = css;
+              if (s !== r.lastElementChild) r.append(s);
+          }
+          if (sheet && !mo) { mo = new MutationObserver(queue); for (const r of roots) mo.observe(r, { childList: true, subtree: true, attributes: true, attributeFilter: FILTER }); if (pageParts) tick = setInterval(queue, 1000); }
+          if (!sheet && mo) { mo.disconnect(); mo = null; clearInterval(tick); }
+          tag();
+      };
+      // at document-start there may be no <html> yet: list the script and start watching once there is
+      const start = () => {
+          de = document.documentElement;
+          const listed = (de.getAttribute('data-gw-scripts') || '').split(' ').filter(Boolean);
+          if (!listed.includes(name)) de.setAttribute('data-gw-scripts', listed.concat(name).join(' '));
+          new MutationObserver(sync).observe(de, { attributes: true, attributeFilter: ['data-gw-addon', 'data-gw-skip'] });
+          sync();
+      };
+      if (document.documentElement) start();
+      else { const wait = new MutationObserver(() => { if (document.documentElement) { wait.disconnect(); start(); } }); wait.observe(document, { childList: true }); }
+      return {
+          root(r) { if (!r || roots.includes(r)) return; roots.push(r); if (mo) mo.observe(r, { childList: true, subtree: true, attributes: true, attributeFilter: FILTER }); if (de) sync(); },
+          art(cols) {
+              const v = (cols || []).filter(c => c && c.length >= 3).map(c => c.slice(0, 3).map(n => Math.round(n)).join(',')).join(' '), k = 'data-gw-art-' + name;
+              if (!de) return;
+              if (!v) de.removeAttribute(k); else if (de.getAttribute(k) !== v) de.setAttribute(k, v);
+          },
+      };
+  }   // glassware:addon end
+
+  // The add-on hook (gwAddon, stamped by tools/frame.py): lets an add-on such as Aero Bubble restyle this script's
+  // parts. It does nothing until one is installed.
+  const ADDON = gwAddon('kaleidoscope-mobile', {panel: '#kaleidoscope-panel', head: '.kld-head', icon: '.kld-icon', title: '.kld-title', tagline: '.kld-tagline', mode: '.kld-mode-sw', close: '.kld-x',
+      context: '.kld-ctx', tabs: '.kld-tabs', tab: '.kld-tab', selected: '.kld-tab.on, .kld-segbtn.on', body: '.kld-body', section: '.kld-sec',
+      label: '.kld-label', row: '.kld-row', switch: 'input.kld-switch', segments: '.kld-seg', segment: '.kld-segbtn', field: '.kld-text',
+      button: '.kld-btn, .kld-mode', footer: '.kld-footline', launcher: 'button.open'});
 
   const SETTINGS_KEY = 'kaleidoscopem.settings';
   const SNAPS_KEY = 'kaleidoscopem.snaps';
@@ -690,6 +752,7 @@
     const host = document.createElement('kaleidoscope-mobile');
     host.style.cssText = 'all:initial;position:fixed;top:0;left:0;width:0;height:0;overflow:visible;z-index:2147483647;display:block';
     const root = host.attachShadow({ mode: 'open' });
+    ADDON.root(root);
     const panelStyle = document.createElement('style');
     panelStyle.textContent = PANEL_CSS;
     root.append(panelStyle);

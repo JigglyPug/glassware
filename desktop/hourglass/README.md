@@ -4,7 +4,7 @@
 
 <img src="images/banner.svg" alt="Hourglass: Screen time and lockdown for every site." width="100%">
 
-[![Install](https://img.shields.io/badge/Install-v1.5.16-5b5bd6?style=for-the-badge)](https://raw.githubusercontent.com/JigglyPug/glassware/main/desktop/hourglass/hourglass.user.js) [![Website](https://img.shields.io/badge/Website-product%20page-222?style=for-the-badge)](https://jigglypug.github.io/glassware/desktop/hourglass/)
+[![Install](https://img.shields.io/badge/Install-v1.5.17-5b5bd6?style=for-the-badge)](https://raw.githubusercontent.com/JigglyPug/glassware/main/desktop/hourglass/hourglass.user.js) [![Website](https://img.shields.io/badge/Website-product%20page-222?style=for-the-badge)](https://jigglypug.github.io/glassware/desktop/hourglass/)
 
 ![Runs on](https://img.shields.io/badge/runs%20on-Every%20site-555?style=flat-square) ![Platform](https://img.shields.io/badge/platform-Desktop%20%2B%20phone-555?style=flat-square)
 
@@ -48,8 +48,8 @@ The same script switches to a phone layout on its own: a bottom-sheet menu, the 
 
 ## What's new
 
+- **1.5.17** (2026-12-31): Ready for add-ons: an add-on such as Aero Bubble can restyle this script once it's installed. Nothing changes until then.
 - **1.5.16** (2026-12-10): The line at the bottom of the panel is shorter, so it fits on one line on Windows too.
 - **1.5.15** (2026-11-21): Every animation plays whatever your device's motion setting says. With Windows' Animation effects off, the lava on the block screen and lockdown screen stood still, and pop-ups and switches appeared without moving.
-- **1.5.14** (2026-11-20): Under "How much are you online?", a short list fills the space below the chart: your busiest and quietest days and how many beat your average. The chart is a little taller too. "Reset all stats" asks first, in words, and only erases when you press OK. The main switch says "Everything is on. Turn off to stop every feature at once." and "Everything is off. Your settings are kept.", like the other scripts.
 
 [Every change](CHANGES.md)

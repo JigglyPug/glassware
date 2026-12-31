@@ -18,7 +18,7 @@ assets/lib/                           libraries a script @requires, copied uncha
                                       with their version (Etch's Mediabunny); a new version is a new file
 docs/                                 GitHub Pages site (generated, served from main /docs)
 tools/                                the commands you run: check.py, push.py, pages.py, screens.py,
-                                      new_script.py; frame.py, lava.py, panel_icons.py, live_glyphs.py and icons.js
+                                      new_script.py; frame.py (the panel frame and the add-on hook), lava.py, panel_icons.py, live_glyphs.py and icons.js
                                       (they write into the scripts, whose comments name them there, so
                                       they stay put); the pins (package.json, requirements*.txt)
 tools/tests/                          the tests check.py runs (and their helpers)
@@ -361,6 +361,40 @@ and keep existing ones on it.
   - After redrawing the icons: `node tools/icons.js`, scale them to 256px,
     `python3 tools/panel_icons.py`, update the shapes in `tools/live_glyphs.py` and run it, raise `?v=N`
     on every `@icon`, bump the versions, recapture, and run `python3 tools/pages.py`.
+
+## Add-ons (Aero Bubble and any later one)
+
+An add-on is a separate script that changes how the other scripts look. It reaches them only through the page, never
+their code, so it covers scripts added after it.
+
+- **Every script carries the hook.** `gwAddon(name, parts, pageParts)` is stamped by `tools/frame.py` between
+  `glassware:addon` markers, like the frame, and declared once at the start of each script as `const ADDON =
+  gwAddon('<script>', {…parts…})`. The script lists itself on `<html data-gw-scripts>` and watches one attribute; that's
+  all it does until an add-on is installed. The kit's template carries it, so a new script has it from the start.
+- **Parts have shared names.** Each script maps its own classes to the names an add-on styles: `panel`, `head`, `icon`,
+  `title`, `tagline`, `mode`, `close`, `context`, `chip`, `tabs`, `tab`, `selected`, `body`, `section`, `label`, `row`,
+  `card`, `switch`, `segments`, `segment`, `slider`, `field`, `button`, `footer`, `toast`, `menu`, `grip`, plus its own
+  (`block`, `launcher`, `hint`). `pageParts` names what a script draws in the page itself (`lava-art`, `lava-blobs`,
+  `lava-video`, `lava-centre`, `lava-button`), checked once a second while an add-on is on. A new part a panel adds (a
+  new kind of control) gets a name in its script's map in the same change.
+- **Register every root.** Each shadow root a script makes is handed to `ADDON.root(root)` right after
+  `attachShadow`, and an in-page panel once it's in the page: closed shadow roots can't be reached any other way.
+  `tools/check.py` fails a script that makes more shadow roots than it registers.
+- **Colours go on the page.** The Molten scripts report the art colour they picked with `ADDON.art([col])` (and
+  `ADDON.art([])` when there's none), as `<html data-gw-art-<script>>`, so an add-on can colour its scene from the
+  same art.
+- **The add-on's side.** It writes its sheet into `<style id="gw-addon-sheet">` and sets `<html data-gw-addon>` (any
+  value; it changes the value whenever the sheet changes). Each script then copies the sheet into its roots and tags
+  its parts `data-gw="<part>"`. `<html data-gw-skip="<script> …">` leaves those scripts as they are. Removing the
+  attribute removes every copy and tag at once.
+- **A look exception, nothing more.** While an add-on is on it may change the glass recipe, colours, textures, the font,
+  decoration, sound and motion. Everything else in this file still holds and is still checked: control sizes and the
+  frame, contrast in both themes, nothing spilling or overlapping, folds, live updates, the fixed wording, plain words,
+  privacy and security, and off means gone.
+- `tools/tests/hooktest.py` opens every script's panel and plays a made-up add-on against it: listed, nothing tagged or
+  copied before it turns on, the sheet reaching the panel (closed shadow roots too), the main parts tagged, a sheet
+  change reaching it, skipping undoing it, and nothing left when it turns off. `tools/check.py` runs it when a script,
+  the stamper or the test changes.
 
 ## Design tokens
 

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Prism
 // @namespace
-// @version      2.2.16
+// @version      2.2.17
 // @description  Colors your app title bars to match each site, from its icon, manifest, theme color or favicon. Clean frosted menu with a color dropper (Alt+Shift+P).
 // @match        *://*/*
 // @grant        GM_getValue
@@ -26,9 +26,18 @@
 (function () {
     'use strict';
 
+    // The add-on hook (gwAddon, stamped by tools/frame.py): lets an add-on such as Aero Bubble restyle this script's
+    // parts. It does nothing until one is installed.
+    const ADDON = gwAddon('prism', {panel: '.panel', head: '.head', icon: '.logo, .icon', title: '.title', tagline: '.sub, .tagline', mode: '.mode', close: '.x',
+        context: '.ctx, .siteline', chip: '.chip, .pill', tabs: '.tabs', tab: '.tabs > button',
+        selected: '.tabs > .on, .tabs > [aria-selected=true], .seg > .on, .seg > [aria-checked=true], .seg > [aria-selected=true], .seg > [aria-pressed=true]',
+        body: '.body, .scroll', section: '.sec', label: '.sec > .label, .lbl', row: '.row', card: '.card, .master', switch: '.sw', segments: '.seg', segment: '.seg > button',
+        slider: 'input[type=range]', field: 'input[type=text], input[type=number], input[type=password], input[type=search], textarea', button: '.btn', footer: '.foot, .ft',
+        toast: '.toast', menu: '.menu', grip: '.grab'});
+
     /* ───────────────────────── constants ───────────────────────── */
 
-    const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '2.2.16';
+    const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '2.2.17';
     const FALLBACK = '#121212';
     const ORIGIN = location.origin;
     const HOST = location.hostname;
@@ -695,6 +704,60 @@
         sun: ['M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7', 'M12 2.5v2', 'M12 19.5v2', 'M2.5 12h2', 'M19.5 12h2', 'M5.3 5.3l1.4 1.4', 'M17.3 17.3l1.4 1.4', 'M5.3 18.7l1.4-1.4', 'M17.3 6.7l1.4-1.4'],
         moon: ['M20 14.6A8.2 8.2 0 1 1 9.4 4a6.6 6.6 0 0 0 10.6 10.6Z'],
     };
+    function gwAddon(name, parts, pageParts) {   // glassware:addon (lets an add-on such as Aero Bubble restyle this script, stamped by tools/frame.py)
+        // Nothing happens until an add-on is installed: the script lists itself on <html data-gw-scripts> and watches one
+        // attribute. While an add-on is on (<html data-gw-addon>, and this script not in data-gw-skip), its sheet
+        // (<style id="gw-addon-sheet">) is copied into every root this script registers (its shadow roots), and the parts it
+        // names are tagged data-gw="<part>": `parts` inside those roots, `pageParts` in the page (checked once a second).
+        // Turned off, the copies and the tags go at once. Colours the script reports go on <html data-gw-art-<name>>.
+        const roots = [], tagged = new Set(), FILTER = ['class', 'aria-checked', 'aria-selected', 'aria-pressed', 'hidden'];
+        let de = null, mo = null, queued = false, tick = 0;
+        const on = () => !!de && de.hasAttribute('data-gw-addon') && !(de.getAttribute('data-gw-skip') || '').split(' ').includes(name);
+        const tag = () => {
+            queued = false;
+            const want = new Map(), add = (e, k) => want.set(e, (want.get(e) || []).concat(k));
+            if (on()) {
+                for (const r of roots) for (const k in parts || {}) { if (r.matches && r.matches(parts[k])) add(r, k); for (const e of r.querySelectorAll(parts[k])) add(e, k); }
+                for (const k in pageParts || {}) for (const e of document.querySelectorAll(pageParts[k])) add(e, k);
+            }
+            for (const e of tagged) if (!want.has(e)) { e.removeAttribute('data-gw'); tagged.delete(e); }
+            for (const [e, ks] of want) { const v = ks.join(' '); if (e.getAttribute('data-gw') !== v) e.setAttribute('data-gw', v); tagged.add(e); }
+        };
+        const queue = () => { if (!queued) { queued = true; requestAnimationFrame(tag); } };
+        const sync = () => {
+            for (let i = roots.length - 1; i >= 0; i--) if (roots[i].nodeType === 1 && !roots[i].isConnected) roots.splice(i, 1);
+            const sheet = on() ? document.getElementById('gw-addon-sheet') : null, css = sheet ? sheet.textContent : '';
+            for (const r of roots) {
+                if (r.nodeType !== 11) continue;
+                let s = r.querySelector('style[data-gw-addon]');
+                if (!sheet) { if (s) s.remove(); continue; }
+                if (!s) { s = document.createElement('style'); s.setAttribute('data-gw-addon', ''); }
+                if (s.textContent !== css) s.textContent = css;
+                if (s !== r.lastElementChild) r.append(s);
+            }
+            if (sheet && !mo) { mo = new MutationObserver(queue); for (const r of roots) mo.observe(r, { childList: true, subtree: true, attributes: true, attributeFilter: FILTER }); if (pageParts) tick = setInterval(queue, 1000); }
+            if (!sheet && mo) { mo.disconnect(); mo = null; clearInterval(tick); }
+            tag();
+        };
+        // at document-start there may be no <html> yet: list the script and start watching once there is
+        const start = () => {
+            de = document.documentElement;
+            const listed = (de.getAttribute('data-gw-scripts') || '').split(' ').filter(Boolean);
+            if (!listed.includes(name)) de.setAttribute('data-gw-scripts', listed.concat(name).join(' '));
+            new MutationObserver(sync).observe(de, { attributes: true, attributeFilter: ['data-gw-addon', 'data-gw-skip'] });
+            sync();
+        };
+        if (document.documentElement) start();
+        else { const wait = new MutationObserver(() => { if (document.documentElement) { wait.disconnect(); start(); } }); wait.observe(document, { childList: true }); }
+        return {
+            root(r) { if (!r || roots.includes(r)) return; roots.push(r); if (mo) mo.observe(r, { childList: true, subtree: true, attributes: true, attributeFilter: FILTER }); if (de) sync(); },
+            art(cols) {
+                const v = (cols || []).filter(c => c && c.length >= 3).map(c => c.slice(0, 3).map(n => Math.round(n)).join(',')).join(' '), k = 'data-gw-art-' + name;
+                if (!de) return;
+                if (!v) de.removeAttribute(k); else if (de.getAttribute(k) !== v) de.setAttribute(k, v);
+            },
+        };
+    }   // glassware:addon end
     function gwCloseIcon() {   // glassware:icon (the close button's ×, stamped by tools/frame.py)
         const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg');
         for (const [k, v] of [['viewBox', '0 0 24 24'], ['width', '13'], ['height', '13'], ['fill', 'none'], ['stroke', 'currentColor'], ['stroke-width', '2.2'], ['stroke-linecap', 'round'], ['aria-hidden', 'true']]) s.setAttribute(k, v);
@@ -850,6 +913,7 @@ kbd{font:10px var(--mono);padding:1px 4px;border-radius:4px;background:var(--ctl
             try {
                 const host = this.host = h('prism-menu', { style: 'all:initial;position:fixed;inset:auto;top:0;right:0;margin:0;padding:0;border:0;width:0;height:0;overflow:visible;background:transparent;z-index:2147483647;display:block' });
                 const root = this.root = host.attachShadow({ mode: 'closed' });
+                ADDON.root(root);
                 try { const sh = new CSSStyleSheet(); sh.replaceSync(CSS); root.adoptedStyleSheets = [sh]; }
                 catch { root.append(h('style', { text: CSS })); }
                 root.append(this.build());

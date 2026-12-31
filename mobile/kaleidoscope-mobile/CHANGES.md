@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 1.3.12 · 2026-12-31
+
+- Ready for add-ons: an add-on such as Aero Bubble can restyle this script once it's installed. Nothing changes until then.
+
 ## 1.3.11 · 2026-12-10
 
 - The line at the bottom of the panel is shorter, so it fits on one line on Windows too.

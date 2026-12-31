@@ -493,6 +493,12 @@ for p, src in {**S, **KIT}.items():
     if key in RUNS and RUNS[key] == 'desktop': continue
     n += 1; ok(src.count('gwSheetGestures(') >= 2, f'{slug} runs on phones: its sheet should call gwSheetGestures() (the stamped touch handling; tools/frame.py)')
     if key in RUNS: n += 1; ok(key in touchtest.PHONE, f'{slug} runs on phones: add it to PHONE in tools/tests/touchtest.py')
+# every script (and the kit) lets add-ons in: it declares the stamped hook and registers what it draws in (CLAUDE.md: Add-ons)
+for p, src in {**S, **KIT}.items():
+    plat, slug = info(p)
+    n += 1; ok("const ADDON = gwAddon(" in src, f'{slug}: no add-on hook; declare it with const ADDON = gwAddon(...) (CLAUDE.md: Add-ons)')
+    roots = src.count('ADDON.root('); shadows = src.count('.attachShadow(')
+    n += 1; ok(roots >= max(1, shadows), f'{slug}: registers {roots} root(s) with ADDON.root() for {shadows} shadow root(s); an add-on can\'t reach what isn\'t registered')
 from screens import JOBS
 from features import F
 from site_themes import THEME
@@ -733,6 +739,17 @@ if wants(of_tool, *[p in changed for p in ('desktop/molten-tools', 'desktop/molt
         if not l.startswith('== '): ok(False, l.strip())
     ok(r.returncode == 0 or any(not l.startswith('== ') for l in lines), 'the switching-off test failed: ' + ((r.stderr.strip().splitlines() or ['no output'])[-1]))
     if r.returncode == 0: print('  ✓ turning a Molten script or its lava off leaves no layer, no wax and nothing pushing the page, and on brings it back')
+
+# tools/tests/hooktest.py: every script lets add-ons in, and an add-on leaves nothing behind
+hk_tool = git('diff', '--quiet', 'origin/main', '--', 'tools/tests/hooktest.py', 'tools/tests/hooktest.js', 'tools/frame.py').returncode != 0
+if wants(hk_tool, *changed):
+    head('add-on hook')
+    r = subprocess.run([sys.executable, f'{HERE}/tests/hooktest.py', *([] if hk_tool or CI_ALL or '--all' in args else [c.split('/')[1] for c in changed])], capture_output=True, text=True)
+    lines = [l for l in r.stdout.splitlines() if l.strip()]
+    for l in lines:
+        if not l.startswith('== '): ok(False, l.strip())
+    ok(r.returncode == 0 or any(not l.startswith('== ') for l in lines), 'the add-on hook test failed: ' + ((r.stderr.strip().splitlines() or ['no output'])[-1]))
+    if r.returncode == 0: print('  ✓ every script lists itself, takes an add-on\'s sheet into its panel (closed shadow roots too) and drops it when the add-on goes')
 
 # ------------------------------------------------------------------ your data
 # tools/tests/discorddata.py: Molten for Discord's export, import (an untrusted file) and erase-with-OK
