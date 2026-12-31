@@ -33,7 +33,7 @@ Click the ✦ button on AniList and pick a mode. Kaleidoscope has Claude build a
 
 ## What's new
 
-- **2.10.18** (2026-12-31): Ready for add-ons: an add-on such as Aero Bubble can restyle this script once it's installed. Nothing changes until then.
+- **2.10.18** (2026-12-31): Ready for add-ons: an add-on such as Aero Bubble can restyle this script once it's installed. Nothing changes until then. Turning on Log to the console no longer stops Kaleidoscope working.
 - **2.10.17** (2026-12-10): In a narrow window, where AniList moves its menu button to the bottom-right corner, the ✦ button now sits just above it instead of covering it. The line at the bottom of the panel is shorter, so it fits on one line on Windows too. Nothing is written to the console unless you turn on Log to the console, in a new Troubleshooting section at the end of Settings.
 - **2.10.16** (2026-12-03): A new board's Claude chat is named after Kaleidoscope, the mode you used and the date, so it's easy to find in your recents.
 
