@@ -5,6 +5,7 @@ Newest first.
 ## 2.10.18 · 2026-12-31
 
 - Ready for add-ons: an add-on such as Aero Bubble can restyle this script once it's installed. Nothing changes until then.
+- Turning on Log to the console no longer stops Kaleidoscope working.
 
 ## 2.10.17 · 2026-12-10
 

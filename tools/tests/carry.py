@@ -20,7 +20,7 @@ install the new version as a separate script with fresh settings.
 A deliberate change (a setting really was retired) goes in tools/tests/settings_ok.txt as
 "<script> | <the line this prints>" so it stops being flagged.
 """
-import json, os, re, subprocess, sys, tempfile
+import re, json, os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); R = os.path.dirname(HERE)   # HERE is the tools folder
 sys.path[:0] = [HERE] + [os.path.join(HERE, d) for d in ('lib', 'build', 'tests')]
 from screens import JOBS, CLOCK
@@ -76,6 +76,12 @@ def old_source(p, back):
     v, c = rel[back]
     return git('show', f'{c}:{p}/{p.split("/")[1]}.user.js').stdout, v
 
+def unbreak(src):
+    """Old copies whose logging wrapper called itself (Kaleidoscope from the Dec 10 release until its fix) crash as soon
+    as console logging is on, which the exercise run turns on. Repair that one line in the test's copy so the settings
+    can still be compared; check.py now fails a wrapper like that before it ships."""
+    return re.sub(r'(const (\w+) = \(\.\.\.(\w+)\) => \{[^}]*?)\b\2\(\.\.\.\3\)', r'\1console.log(...\3)', src)
+
 def header(src, key):
     m = re.search(r'(?m)^//[ \t]*@' + key + r'(?:[ \t]+(.*?))?[ \t]*$', src); return (m.group(1) or '') if m else None   # one line only: an empty @namespace is valid
 
@@ -119,6 +125,7 @@ def check(p, back=0):
     slug = p.split('/')[1]; new_path = f'{R}/{p}/{slug}.user.js'
     old_src = live_source(p) if not back else old_source(p, back)[0]
     if old_src is None: return [], None              # a brand-new script has nobody to carry over
+    old_src = unbreak(old_src)
     new_src = open(new_path, encoding='utf-8').read()
     probs = []
     for k in ('name', 'namespace'):

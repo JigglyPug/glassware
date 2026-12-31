@@ -493,6 +493,12 @@ for p, src in {**S, **KIT}.items():
     if key in RUNS and RUNS[key] == 'desktop': continue
     n += 1; ok(src.count('gwSheetGestures(') >= 2, f'{slug} runs on phones: its sheet should call gwSheetGestures() (the stamped touch handling; tools/frame.py)')
     if key in RUNS: n += 1; ok(key in touchtest.PHONE, f'{slug} runs on phones: add it to PHONE in tools/tests/touchtest.py')
+# a logging wrapper hands its line to the console, never to itself (Kaleidoscope's klog once called klog, so turning
+# console logging on ended in a stack overflow)
+import re as _re
+for p, src in {**S, **KIT}.items():
+    for m in _re.finditer(r'const (\w+) = \(\.\.\.(\w+)\) => \{([^}]*)\}', src):
+        n += 1; ok(_re.search(r'(?<![\w.])' + m.group(1) + r'\(', m.group(3)) is None, f'{info(p)[1]}: {m.group(1)}() calls itself; it should hand its line to console.log')
 # every script (and the kit) lets add-ons in: it declares the stamped hook and registers what it draws in (CLAUDE.md: Add-ons)
 for p, src in {**S, **KIT}.items():
     plat, slug = info(p)

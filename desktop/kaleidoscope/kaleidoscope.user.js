@@ -105,7 +105,7 @@
   // Console logging is off unless "Log to the console" is on (Settings, Troubleshooting): it's there to follow a Claude
   // hand-off step by step. Read each time, so both sides (AniList and the claude.ai tab) follow the switch at once.
   const logOn = () => { try { const v = GM_getValue('kaleidoscope.settings', {}); return !!(v && v.debug === true); } catch (e) { return false; } };
-  const klog = (...a) => { if (logOn()) klog(...a); };
+  const klog = (...a) => { if (logOn()) console.log(...a); };
 
   const HANDOFF_KEY = 'kaleidoscope.handoff';
   const HANDOFF_TTL = 10 * 60 * 1000; // a prompt older than this is ignored on claude.ai (long enough to sign in)
