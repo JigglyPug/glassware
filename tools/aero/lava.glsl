@@ -35,6 +35,21 @@ const vec4 BUB[NB] = vec4[NB](vec4(-6.5, 5.6, -14.0, 0.75), vec4(-2.8, 1.3, -7.0
 const int NE = 7;
 const vec4 ERU[NE] = vec4[NE](vec4(-14.2, 12.6, -30.0, 0.85), vec4(-13.0, 14.6, -30.5, 0.62), vec4(-15.6, 16.2, -29.5, 0.5), vec4(-12.4, 17.8, -30.0, 0.42), vec4(-14.6, 19.4, -31.0, 0.32), vec4(-17.2, 13.8, -29.0, 0.4), vec4(-10.8, 12.9, -30.5, 0.36));
 
+// at night two jellyfish lamps float over the water, glowing (they aren't there by day)
+const vec4 JLAMP[2] = vec4[2](vec4(-3.6, 3.4, -11.0, 0.62), vec4(5.4, 4.6, -14.0, 0.5));
+float sdJelly(vec3 p, vec4 q){
+  vec3 c = p - q.xyz;
+  float bell = max(sdE(c, vec3(q.w, q.w*0.75, q.w)), -c.y);
+  float tent = 1e9;
+  for (int k = 0; k < 5; k++){ float a = float(k)*1.2566 + 0.3; vec3 tq = c - vec3(cos(a), 0.0, sin(a))*q.w*0.55; float tt = clamp(-tq.y/(q.w*2.8), 0.0, 1.0); tq.x -= sin(tt*5.0 + float(k))*0.1; tent = min(tent, max(length(tq.xz) - 0.03, max(tq.y, -tq.y - q.w*2.8))); }
+  return min(bell, tent);
+}
+vec3 LIME;
+vec3 jellyLight(vec3 p){
+  vec3 l = vec3(0.0);
+  for (int i = 0; i < 2; i++){ vec4 q = JLAMP[i]; float d = length(p - q.xyz); l += mix(vec3(0.4, 0.9, 1.0), vec3(0.75, 0.55, 1.0), float(i))*q.w*q.w*3.0/(1.0 + d*d*0.5); }
+  return l*NIGHT;
+}
 vec2 mapO(vec3 p, int oct){
   float dt = (p.y - terrainH(p.xz, oct))*0.42;
   vec2 r2 = vec2(dt, 1.0);
@@ -46,6 +61,7 @@ vec2 mapO(vec3 p, int oct){
   w = min(w, length(q - vec3(-0.05, 3.0, 0.03)) - 0.1);
   w = min(w, length(q - vec3(0.03, 3.5, 0.0)) - 0.065);
   if (w < r2.x) r2 = vec2(w, 5.0);
+  if (NIGHT > 0.5) for (int i = 0; i < 2; i++){ float d = sdJelly(p, JLAMP[i]); if (d < r2.x) r2 = vec2(d, 9.0); }
   for (int i = 0; i < NB; i++){ vec4 b = BUB[i]; float d = sdE(p - b.xyz - vec3(0.04, -0.3*b.w, 0.0), vec3(0.62, 0.46, 0.62)*b.w); if (d < r2.x) r2 = vec2(d, 5.0 + float(i % 3)); }
   for (int i = 0; i < NE; i++){ vec4 e = ERU[i]; float d = length(p - e.xyz) - e.w; if (d < r2.x) r2 = vec2(d, 5.0 + float((i + 1) % 3)); }
   return r2;
@@ -111,6 +127,10 @@ vec3 shadeO(vec3 p, vec3 rd, float m, bool cheap){
   float fr = pow(1.0 - max(dot(n, -rd), 0.0), 4.0);
   vec3 amb = mix(SEA*0.45, mix(MINT, vec3(1.0), 0.4)*0.9, n.y*0.5 + 0.5)*mix(1.0, 0.12, NIGHT);
   vec3 lavaL = (WAXO*2.2*exp(-length(p - (VC + vec3(0.0, 10.0, 0.0)))*0.22) + WAXO*1.4*exp(-length(p - (LC + vec3(0.0, 2.0, 0.0)))*1.2))*(1.0 + 1.5*NIGHT);
+  if (m > 8.5){
+    vec3 jc = mix(vec3(0.6, 0.95, 1.0), vec3(0.85, 0.65, 1.0), sst(0.0, 4.0, p.x));
+    return jc*jc*(0.9 + 1.4*pow(1.0 - max(dot(n, -rd), 0.0), 2.0)) + fr*0.15;
+  }
   if (m < 1.5){
     float r = length(p.xz - VC.xz);
     float ang = atan(p.z - VC.z, p.x - VC.x);
@@ -120,7 +140,7 @@ vec3 shadeO(vec3 p, vec3 rd, float m, bool cheap){
     vec3 alb = mix(rock, grass, grassAmt);
     float spec = mix(0.35, 0.9, grassAmt);
     float shine = mix(32.0, 90.0, grassAmt);
-    vec3 c = alb*(dif*sh*SUNC*1.2 + amb*0.55) + lavaL*alb*0.9;
+    vec3 c = alb*(dif*sh*SUNC*1.2 + amb*0.55 + jellyLight(p)) + lavaL*alb*0.9 + LIME*NIGHT*0.035*grassAmt*(0.5 + 0.5*fbm4(p.xz*3.0));
     c += spec*pow(max(dot(n, h), 0.0), shine)*sh*SUNC*1.4 + fr*env(reflect(rd, n))*mix(0.15, 0.45, grassAmt);
     float streams = 0.0;
     if (r < 10.5 && p.y > 1.2){
@@ -171,7 +191,7 @@ vec3 trace(vec3 ro, vec3 rd){
     base += SUNC*pow(max(dot(rr, SUN), 0.0), 900.0)*14.0;
     float foam = sst(-0.45, -0.05, depthT)*(0.55 + 0.45*noise(q*6.0));
     base = mix(base, vec3(1.0)*mix(1.05, 0.12, NIGHT), foam*0.85);
-    base += (WAXO*0.5*exp(-length(p - VC - vec3(0.0, 2.0, 0.0))*0.15) + WAXO*0.6*exp(-length(p - LC)*1.1))*(1.0 + 2.0*NIGHT);
+    base += (WAXO*0.5*exp(-length(p - VC - vec3(0.0, 2.0, 0.0))*0.15) + WAXO*0.6*exp(-length(p - LC)*1.1))*(1.0 + 2.0*NIGHT) + jellyLight(p)*0.35;
   } else if (ho.x > 0.0){
     base = shadeO(ro + rd*tO, rd, ho.y, false);
   } else base = sky(rd);
@@ -206,6 +226,7 @@ vec3 trace(vec3 ro, vec3 rd){
 void main(){
   // the wax shades are fixed mixes of W, so the picture stays affine in W channel by channel
   WAXO = W; WAXR = W*0.62; WAXY = mix(W, vec3(1.0), 0.22);
+  LIME = vec3(0.35, 1.0, 0.12);
   SEA = pow(vec3(89, 141, 214)/255.0, vec3(2.2)); MINT = pow(vec3(174, 188, 240)/255.0, vec3(2.2));
   ROCK = pow(vec3(114, 93, 127)/255.0, vec3(2.2))*0.55;
   GRASS = mix(vec3(0.16, 0.62, 0.06), MINT, 0.18);

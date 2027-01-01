@@ -170,10 +170,10 @@ S['desktop/aero-bubble'] = dict(name='Aero Bubble', tag='Every Glassware script,
  features=[
   '**Every script, one look**: Panels, menus, toasts and the block screen of every Glassware script change together, scripts added later too.',
   '**Coloured from the page**: The scene takes its colours from the album art, thumbnail or cover the Molten scripts already pick.',
-  '**Two styles**: Frutiger Lava puts the wax under thick glass. Aqua underwater fills the page with bubbles and sea light.',
+  '**Two styles**: Frutiger Lava puts the wax under thick glass. Aqua underwater is a coral reef full of bubbles, with sea light coming down from the surface.',
   '**Off means gone**: Turn it off, or skip one script or site, and that part looks exactly as before.',
  ],
- shots=[('look', 'Prism restyled, with the scene behind YouTube Music'), ('main', 'Settings panel'), ('scripts', 'Scripts')])
+ shots=[('look', 'Prism restyled, with the scene behind YouTube Music'), ('look-aqua', 'Aqua underwater, with caustic light on the reef'), ('main', 'Settings panel'), ('scripts', 'Scripts')])
 
 # Where each script runs. This, not the folder, decides the platform labels, the landing filter,
 # the README sections, the "Also on" links and the "More for..." links. Folders only fix the

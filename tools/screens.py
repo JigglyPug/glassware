@@ -9,7 +9,7 @@ cut from the top of the lead image. Hourglass also gets its phone shots (dashboa
 schedule, block screen, late-night nudge), and Molten for Discord its favorites list on hover.
 Run tools/pages.py afterwards to copy the images into the site.
 """
-import os, subprocess, sys, tempfile
+import json, os, subprocess, sys, tempfile
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lib'))
 from par import pmap
 QUIET = False   # tools/check.py sets this: it captures several scripts at once and prints its own lines
@@ -109,13 +109,15 @@ def aero_look(imgs=None):
     head = a[:a.index('// ==/UserScript==') + len('// ==/UserScript==')]
     body = ''.join(open(q, encoding='utf-8').read().split('// ==/UserScript==', 1)[1] for q in (f'{R}/desktop/prism/prism.user.js', f'{R}/desktop/aero-bubble/aero-bubble.user.js'))
     combo = tempfile.mktemp(suffix='.user.js'); open(combo, 'w', encoding='utf-8').write(head + body)
-    def one(ts):
-        theme, sfx = ts
+    # the default look (Frutiger Lava), and Aqua underwater with its caustic light
+    aqua = tempfile.mktemp(suffix='.json'); json.dump({'settings': {'enabled': True, 'style': 'aqua'}}, open(aqua, 'w'))
+    def one(job):
+        (theme, sfx), name, extra = job
         tmp = tempfile.mkdtemp()
-        cap(['node', f'{HERE}/lib/shot.js', combo, 'https://music.youtube.com/', f'{tmp}/look.png', '--cmd', 'Open Prism', '--clock', CLOCK,
-             '--theme', theme, '--vw', '1600', '--vh', '1000', '--init', f'{HERE}/seeds/aero-still.js', '--wait', '6000'])
-        webp(f'{tmp}/look.png', f'{imgs}/look{sfx}.webp')
-    pmap(one, THEMES)
+        cap(['node', f'{HERE}/lib/shot.js', combo, 'https://music.youtube.com/', f'{tmp}/{name}.png', '--cmd', 'Open Prism', '--clock', CLOCK,
+             '--theme', theme, '--vw', '1600', '--vh', '1000', '--init', f'{HERE}/seeds/aero-still.js', '--wait', '7000'] + extra)
+        webp(f'{tmp}/{name}.png', f'{imgs}/{name}{sfx}.webp')
+    pmap(one, [(ts, n, e) for ts in THEMES for n, e in (('look', []), ('look-aqua', ['--seed', aqua]))])
     if not QUIET: print('captured desktop/aero-bubble with Prism on YouTube Music')
 
 def run(p, imgs=None):

@@ -281,7 +281,7 @@ button{cursor:pointer}
 .label{display:flex;align-items:center;gap:7px;font:600 10.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink);margin-bottom:10px}
 .label::before{content:"";width:5px;height:5px;transform:rotate(45deg);background:var(--ink);box-shadow:0 0 6px rgba(var(--a-rgb),.9)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:30px}
-.row+.row,.row+.fold,.fold+.row{margin-top:10px}
+.row+.row,.row+.fold,.fold+.row,.fold+.fold{margin-top:10px}
 .tx{min-width:0}
 .t{font-weight:500}
 .d,.cnt{font-size:11.5px;color:var(--sub);margin-top:1px}

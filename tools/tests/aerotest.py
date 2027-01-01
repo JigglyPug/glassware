@@ -10,9 +10,13 @@ Each case is a browser run on a stand-in page (tools/tests/aerotest.js does the 
              to no art returns the style's own colour
   elsewhere  on a site it doesn't restyle: the sheet only, no scene, no site sheet, no sprites behind the page
   offsite    switched off for this site: nothing at all
-  night      Time of day set to Night: the site is restyled but keeps dark glass (by day, in cycle, YouTube Music turns light)
+  night      Time of day set to Night: the site is restyled but keeps dark glass (by day, in cycle, YouTube Music turns light),
+             and the panels get their green night glow
+  aqua       Aqua underwater: its own scene is drawn, the caustic light runs over it and over the panels
+  nocaustic  Caustic light off (Aqua): no caustic layer, nothing for the panels
   skip       a script on the skip list: <html data-gw-skip> names it, and Aero Bubble itself (its panel keeps the house glass)
-  prism      Prism beside it: Prism's closed panel is tagged and carries Aero's sheet and font; switched off, nothing stays
+  prism      Prism beside it: Prism's closed panel is tagged and carries Aero's sheet, font and caustic light; switched off,
+             nothing stays
 Any page error fails the case. Prints "== aero bubble: clean" or what wasn't; exits 1 then.
 """
 import json, os, subprocess, sys, tempfile
@@ -22,6 +26,9 @@ sys.path.insert(0, str(HERE / 'lib'))
 from par import pmap
 
 AERO = R / 'desktop/aero-bubble/aero-bubble.user.js'
+# the desktop scenes' size, as the script has them (stamped from assets/aero/scenes.json)
+_sc = json.loads(__import__('re').search(r'const SCENES = (\{.*?\});', AERO.read_text()).group(1))
+DESK = (_sc['lava-day-desk']['w'], _sc['lava-day-desk']['h'])
 DRIVE = (HERE / 'tests/aerotest.js').read_text()
 
 def combo(*paths):
@@ -39,6 +46,8 @@ CASES = {
     'offsite': (AERO, 'https://music.youtube.com/', {'offSites': ['music.youtube.com']}),
     'skip': (AERO, 'https://music.youtube.com/', {'skip': ['prism']}),
     'night': (AERO, 'https://music.youtube.com/', {'time': 'night'}),
+    'aqua': (AERO, 'https://music.youtube.com/', {'style': 'aqua'}),
+    'nocaustic': (AERO, 'https://music.youtube.com/', {'style': 'aqua', 'caustics': False}),
     'prism': ('prism', 'https://example.com/', {}),
 }
 
@@ -63,10 +72,12 @@ def problems(name, g, err):
         on = g['on']
         if not (on['sheet'] and on['site'] and on['addon'] and on['aeroSite'] == 'ytm'): bad.append(f'cycle: not everything came on: {on}')
         if not on['light']: bad.append('cycle: by day YouTube Music didn\'t turn light')
+        for v in ('--aero-cursor', '--aero-liquid'):
+            if v not in on['vars']: bad.append(f'cycle: no {v} on a restyled site (the pointer, the liquid glass)')
         for L in ('aero-scene', 'aero-veil', 'aero-live', 'aero-front'):
             if L not in on['layers']: bad.append(f'cycle: no {L} layer')
         if not g['scene']: bad.append('cycle: the scene was never drawn')
-        elif (g['scene']['w'], g['scene']['h']) != (1920, 1080): bad.append(f'cycle: the desktop scene is {g["scene"]["w"]}x{g["scene"]["h"]}')
+        elif (g['scene']['w'], g['scene']['h']) != DESK: bad.append(f'cycle: the desktop scene is {g["scene"]["w"]}x{g["scene"]["h"]}, not {DESK[0]}x{DESK[1]}')
         if not gone(g['off']): bad.append(f'cycle: switched off, something stayed: {g["off"]}')
         if not (g['again']['sheet'] and g['sceneAgain']): bad.append('cycle: switched back on, it didn\'t come back')
         if g['gel'] != 'rgb(20,210,90)': bad.append(f'cycle: the art colour didn\'t reach the sheet ({g["gel"]})')
@@ -80,12 +91,22 @@ def problems(name, g, err):
         if not gone(g['on']): bad.append(f'offsite: switched off for the site, yet: {g["on"]}')
     elif name == 'night':
         if g['on']['aeroSite'] != 'ytm' or g['on']['light']: bad.append(f'night: at night YouTube Music should keep dark glass: {g["on"]}')
+        if not g.get('glow') or g['glow'] == 'transparent': bad.append(f'night: the panels have no night glow ({g.get("glow")})')
+    elif name == 'aqua':
+        if not g['scene'] or (g['scene']['w'], g['scene']['h']) != DESK: bad.append(f'aqua: the Aqua scene wasn\'t drawn ({g["scene"]})')
+        if not g['caustic'].startswith('url(') or g['play'] != 'running': bad.append(f'aqua: the panels got no caustic light ({g["caustic"]!r}, {g["play"]!r})')
+        if not g['wrap'] or g['wrap']['style'] != 'aqua': bad.append(f'aqua: no caustic light over the scene ({g["wrap"]})')
+        elif any(w < 100 or h < 100 or cw < 1280 for w, h, cw in g['wrap']['canvases']): bad.append(f'aqua: the caustic layers don\'t cover the window ({g["wrap"]["canvases"]})')
+    elif name == 'nocaustic':
+        if g['wrap'] or g['caustic'] or g['play']: bad.append(f'nocaustic: Caustic light is off, yet it shows ({g["wrap"]}, {g["caustic"]!r})')
+        if not g['scene']: bad.append('nocaustic: the Aqua scene wasn\'t drawn')
     elif name == 'skip':
         if 'prism' not in (g['on']['skip'] or '').split() or 'aero-bubble' not in (g['on']['skip'] or '').split(): bad.append(f'skip: <html data-gw-skip> doesn\'t name prism and aero-bubble ({g["on"]["skip"]})')
     elif name == 'prism':
         if not g['panel']: bad.append('prism: Prism\'s panel wasn\'t tagged')
         if not g['hasSheet']: bad.append('prism: Aero\'s sheet didn\'t reach Prism\'s closed panel')
         if not g['font'] or 'Frutiger' not in g['font']: bad.append(f'prism: the panel kept its font ({g["font"]})')
+        if g.get('caustic') != 'fixed': bad.append(f'prism: the caustic light didn\'t reach Prism\'s panel ({g.get("caustic")})')
         if not gone(g['off']): bad.append(f'prism: switched off, something stayed: {g["off"]}')
     return bad
 

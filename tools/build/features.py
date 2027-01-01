@@ -3,7 +3,9 @@ F = {
 'desktop/aero-bubble': [
  ('Every script, one look', 'Panels, menus, toasts and the block screen of every Glassware script change together, scripts added later too.'),
  ('Coloured from the page', 'The scene takes its colours from the album art, thumbnail or cover the Molten scripts already pick.'),
- ('Two styles', 'Frutiger Lava puts the wax under thick glass. Aqua underwater fills the page with bubbles and sea light.'),
+ ('Two styles', 'Frutiger Lava puts the wax under thick glass. Aqua underwater is a coral reef full of bubbles, with sea light coming down from the surface.'),
+ ('Sea light and night lamps', 'Caustic light ripples over the water and faintly over every panel. By night, jellyfish lamps glow and the panels get a green rim.'),
+ ('Things that answer you', 'Bubbles pop when you point at them and clicks send out ripples. On YouTube the seek bar is a glass tube of flowing water, and on YouTube Music the bubbles and panel rims pulse with the song.'),
  ('Off means gone', 'Turn it off, or skip one script or site, and that part looks exactly as before.'),
 ],
 'desktop/etch': [

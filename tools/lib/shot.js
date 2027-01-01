@@ -479,6 +479,21 @@ function stubPage() {
         const kids = [...e.children].filter(k => vis(k) && !/absolute|fixed|sticky/.test(getComputedStyle(k).position) && !(k instanceof SVGElement));
         for (let i = 0; i < kids.length; i++) for (let j = i + 1; j < kids.length; j++) { const A = kids[i].getBoundingClientRect(), B = kids[j].getBoundingClientRect();
           const w = Math.min(A.right, B.right) - Math.max(A.left, B.left), h = Math.min(A.bottom, B.bottom) - Math.max(A.top, B.top); if (w > 2 && h > 2) add('overlaps', kids[i], 'with ' + name(kids[j]) + ' by ' + Math.round(w) + 'x' + Math.round(h)); }
+        // settings rows stacked with no space between: two unfilled siblings, one above the other, each across most
+        // of the width and each holding a control, with under 4px between them (two picker rows, each in its own
+        // wrapper, that a .row+.row rule never reached: the last line of one description ran into the next title)
+        const ctl = k => k.querySelector('button,input,[role=switch],[role=slider]');
+        const bare = k => { const c = getComputedStyle(k); return (c.backgroundColor === 'rgba(0, 0, 0, 0)' || c.backgroundColor === 'transparent') && c.backgroundImage === 'none' && !(parseFloat(c.borderTopWidth) > 0) && !(parseFloat(c.borderBottomWidth) > 0); };
+        const er = e.getBoundingClientRect();
+        for (let i = 0; i + 1 < kids.length; i++) { const A = kids[i].getBoundingClientRect(), B = kids[i + 1].getBoundingClientRect();
+          if (A.width < er.width * .6 || B.width < er.width * .6 || A.height < 20 || B.height < 20 || A.height > 160 || B.height > 160) continue;   // (rows, not the panel's header meeting its body)
+          if (!bare(kids[i]) || !bare(kids[i + 1]) || !ctl(kids[i]) || !ctl(kids[i + 1]) || !kids[i].textContent.trim() || !kids[i + 1].textContent.trim()) continue;
+          if (B.top - A.bottom > 4) continue;
+          // (measured between the text, not the boxes: rows with padding of their own may meet and still read apart)
+          const lines = k => { const ys = []; const tw = document.createTreeWalker(k, NodeFilter.SHOW_TEXT); while (tw.nextNode()) { if (!tw.currentNode.nodeValue.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(tw.currentNode); for (const q of rg.getClientRects()) if (q.height) ys.push(q); } return ys; };
+          const la = lines(kids[i]), lb = lines(kids[i + 1]); if (!la.length || !lb.length) continue;
+          const gap = Math.min(...lb.map(q => q.top)) - Math.max(...la.map(q => q.bottom));
+          if (gap < 4) add('rows touching', kids[i + 1], 'its text starts ' + Math.round(gap) + 'px below the text of ' + name(kids[i]) + '; space the rows apart like the others'); }
       }
       // button rows that wrap: a row of buttons (30px tall or more: actions, not chips) that spills onto a
       // second line has to land as a grid, every line's buttons in the same columns; anything else (2 then 2
@@ -659,6 +674,9 @@ function stubPage() {
         else if (e.matches('.seg:not([role=tablist]),.ytt-seg,.kld-seg')) { const bs = [...e.children].filter(b => b.tagName === 'BUTTON'); if (bs.length < 2) continue;
           const on = bs.find(b => b.classList.contains('on') || b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-checked') === 'true');
           out.push({ kind: 'choice', el: e, buttons: bs, label: label(e, e), value: on ? on.textContent.trim() : '' }); }
+        // a longer choice folded into a picker (the current choice on a button that opens the options): read as a
+        // choice too, so a row that grows from inline buttons to a picker is still matched and compared
+        else if (e.matches('button.pick[aria-expanded=false]')) out.push({ kind: 'choice', el: e, buttons: [], label: label(e, e), value: e.textContent.trim() });
       }
       return out;
     };

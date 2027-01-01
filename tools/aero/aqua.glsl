@@ -19,17 +19,54 @@ float floorH(vec2 xz){
 }
 // rocks and coral heads
 const int NR = 6;
-const vec4 ROCKS[NR] = vec4[NR](vec4(-7.0, 0.2, -14.0, 2.6), vec4(-3.5, -0.4, -10.0, 1.4), vec4(6.5, 0.0, -16.0, 3.0), vec4(3.2, -0.3, -9.0, 1.1), vec4(-14.0, 0.5, -26.0, 4.5), vec4(12.0, 0.4, -28.0, 4.0));
+const vec4 ROCKS[NR] = vec4[NR](vec4(-6.0, 0.2, -11.0, 2.2), vec4(-2.6, -0.3, -8.0, 1.3), vec4(5.4, 0.0, -12.0, 2.6), vec4(2.6, -0.3, -7.5, 1.0), vec4(-11.0, 0.5, -18.0, 3.5), vec4(10.0, 0.4, -19.0, 3.2));
 const int NG = 7;   // gel orbs
 const vec4 GEL[NG] = vec4[NG](vec4(-2.2, 4.6, -9.0, 0.75), vec4(1.6, 3.2, -7.5, 0.5), vec4(3.6, 6.2, -11.0, 0.9), vec4(-5.0, 7.6, -13.0, 0.6), vec4(0.4, 8.4, -14.0, 0.45), vec4(-1.0, 2.2, -6.0, 0.32), vec4(6.2, 3.6, -12.0, 0.55));
 const int NA = 5;   // air bubble columns (x, z, radius, phase)
 const vec4 AIR[NA] = vec4[NA](vec4(-3.6, -9.6, 0.16, 0.0), vec4(4.0, -10.5, 0.2, 2.1), vec4(-8.0, -15.0, 0.22, 4.0), vec4(0.8, -12.0, 0.13, 1.3), vec4(8.5, -17.0, 0.24, 3.3));
 
+// the reef's colours, one per coral head (pink, orange, violet, yellow, blue, red), like an aquarium lamp
+const vec3 CORAL[6] = vec3[6](vec3(1.0, 0.22, 0.55), vec3(1.0, 0.42, 0.06), vec3(0.55, 0.28, 0.95), vec3(0.88, 0.9, 0.18), vec3(0.15, 0.55, 1.0), vec3(0.95, 0.16, 0.1));
 float sdRock(vec3 p, vec4 r){
   vec3 q = p - r.xyz; q.y *= 1.35;
   float d = length(q) - r.w;
   d += (fbm4(p.xz*1.4 + p.y*0.9) - 0.5)*0.55*r.w*0.35;
-  return d*0.7;
+  d -= 0.05*sin(p.x*13.0)*sin(p.y*13.0)*sin(p.z*13.0);   // polyp bumps
+  return d*0.65;
+}
+// staghorn coral: branching arms from three anchors on the reef
+const vec3 STAG[3] = vec3[3](vec3(-6.0, 1.7, -11.0), vec3(5.4, 1.9, -12.0), vec3(-0.4, -0.3, -6.6));
+float sdStag(vec3 p, vec3 c){
+  float d = 1e9;
+  for (int k = 0; k < 7; k++){
+    float a = float(k)*0.9 + c.x, lean = 0.5 + 0.3*sin(float(k)*2.3);
+    vec3 tip = c + vec3(cos(a)*lean, 1.0 + 0.5*sin(float(k)*1.7), sin(a)*lean)*1.3;
+    d = min(d, sdCapsule(p, c, tip, 0.09 - 0.01*float(k % 3)));
+    vec3 tip2 = tip + vec3(cos(a + 0.8), 0.7, sin(a + 0.8))*0.5;
+    d = min(d, sdCapsule(p, tip, tip2, 0.06));
+  }
+  return d;
+}
+// anemones: a crown of soft tentacles on two of the heads
+const vec3 ANEM[2] = vec3[2](vec3(-2.6, 0.55, -8.0), vec3(2.6, 0.38, -7.5));
+float sdAnem(vec3 p, vec3 c){
+  float d = length(p - c) - 0.35;
+  for (int k = 0; k < 16; k++){
+    float a = float(k)*0.3927, r = 0.25 + 0.15*fract(float(k)*0.618);
+    vec3 b = c + vec3(cos(a)*r, 0.15, sin(a)*r);
+    vec3 t = b + vec3(cos(a)*0.35 + 0.15*sin(float(k)), 0.7 + 0.2*sin(float(k)*1.3), sin(a)*0.35);
+    d = smin(d, sdCapsule(p, b, t, 0.05), 0.06);
+  }
+  return d;
+}
+const int NJ = 2;   // jellyfish: see-through by day, glowing lamps at night
+const vec4 JEL[NJ] = vec4[NJ](vec4(-4.2, 6.0, -12.0, 0.7), vec4(4.6, 7.2, -15.0, 0.6));
+float sdJelly(vec3 p, vec4 q){
+  vec3 c = p - q.xyz;
+  float bell = max(sdE(c, vec3(q.w, q.w*0.75, q.w)), -c.y);
+  float tent = 1e9;
+  for (int k = 0; k < 5; k++){ float a = float(k)*1.2566 + 0.3; vec3 tq = c - vec3(cos(a), 0.0, sin(a))*q.w*0.55; float tt = clamp(-tq.y/(q.w*2.8), 0.0, 1.0); tq.x -= sin(tt*5.0 + float(k))*0.1; tent = min(tent, max(length(tq.xz) - 0.03, max(tq.y, -tq.y - q.w*2.8))); }
+  return min(bell, tent);
 }
 float sdWeed(vec3 p){
   // ribbons of weed rising from the rocks, swaying in one frozen current
@@ -49,7 +86,10 @@ float sdWeed(vec3 p){
 }
 vec2 mapO(vec3 p){
   vec2 r2 = vec2((p.y - floorH(p.xz))*0.6, 1.0);
-  for (int i = 0; i < NR; i++){ float d = sdRock(p, ROCKS[i]); if (d < r2.x) r2 = vec2(d, 2.0 + float(i % 2)*0.5); }
+  for (int i = 0; i < NR; i++){ float d = sdRock(p, ROCKS[i]); if (d < r2.x) r2 = vec2(d, 10.0 + float(i)); }
+  for (int i = 0; i < 3; i++){ float d = sdStag(p, STAG[i]); if (d < r2.x) r2 = vec2(d, 17.0 + float(i)); }
+  for (int i = 0; i < 2; i++){ float d = sdAnem(p, ANEM[i]); if (d < r2.x) r2 = vec2(d, 20.0); }
+  for (int i = 0; i < NJ; i++){ float d = sdJelly(p, JEL[i]); if (d < r2.x) r2 = vec2(d, 9.0); }
   float w = sdWeed(p); if (w < r2.x) r2 = vec2(w, 4.0);
   for (int i = 0; i < NG; i++){ vec4 g = GEL[i]; float d = length(p - g.xyz) - g.w; if (d < r2.x) r2 = vec2(d, 5.0 + float(i % 3)); }
   return r2;
@@ -99,6 +139,13 @@ vec3 surface(vec3 rd){
 }
 vec3 fogCol(vec3 rd){ return mix(DEEP, WATER, sst(-0.35, 0.75, rd.y)) + mix(WATER*1.6, vec3(0.6, 0.95, 1.0), 0.35)*pow(max(rd.y, 0.0), 2.5)*mix(0.55, 0.1, NIGHT) + SUNC*pow(max(dot(rd, SUN), 0.0), 6.0)*mix(0.35, 0.15, NIGHT); }
 vec3 gelCol(float m){ return m < 5.5 ? GELA : (m < 6.5 ? GELB : GELC); }
+vec3 LIME;
+// at night: the jellyfish lamps light what's around them
+vec3 glowAt(vec3 p){
+  vec3 l = vec3(0.0);
+  for (int i = 0; i < NJ; i++){ vec4 q = JEL[i]; float d = length(p - q.xyz); l += mix(vec3(0.4, 0.9, 1.0), vec3(0.75, 0.55, 1.0), float(i))*q.w*q.w*2.5/(1.0 + d*d*0.8); }
+  return l*NIGHT;
+}
 vec3 gelLight(vec3 p){
   vec3 l = vec3(0.0);
   for (int i = 0; i < NG; i++){ vec4 g = GEL[i]; float d = max(length(p - g.xyz) - g.w, 0.0); l += gelCol(5.0 + float(i % 3))*g.w*g.w/(1.0 + d*d*3.0); }
@@ -116,16 +163,25 @@ vec3 shade(vec3 p, vec3 rd, float m){
     float ca = caustic(p.xz);
     return sand*(light*0.55 + SUNC*ca*1.2*mix(1.0, 0.35, NIGHT)) + sand*gelLight(p)*0.5;
   }
-  if (m < 3.0){
-    vec3 rock = mix(vec3(0.22, 0.25, 0.3), vec3(0.35, 0.3, 0.32), fbm4(p.xz*2.0 + p.y));
-    float moss = sst(0.3, 0.8, n.y + (fbm4(p.xz*1.7) - 0.5));
-    vec3 alb = mix(rock, m < 2.25 ? vec3(0.15, 0.55, 0.25) : vec3(0.95, 0.45, 0.55), moss);   // weed-green moss or pink coral
-    return alb*(light + SUNC*caustic(p.xz + p.y)*0.6*max(n.y, 0.0)*mix(1.0, 0.3, NIGHT) + gelLight(p)*0.7) + fr*fogCol(reflect(rd, n))*0.3;
+  vec3 cz = SUNC*caustic(p.xz + p.y)*0.6*max(n.y, 0.0)*mix(1.0, 0.3, NIGHT);
+  if (m > 9.5){
+    // coral: vivid and a little glossy, brighter at the tips where the light reaches
+    vec3 alb = m < 16.5 ? CORAL[int(m - 10.0)] : (m < 19.5 ? vec3[3](vec3(1.0, 0.6, 0.1), vec3(0.95, 0.85, 0.3), vec3(1.0, 0.35, 0.5))[int(m - 17.0)] : vec3(1.0, 0.38, 0.62));
+    float tipl = sst(-0.2, 0.9, n.y + (fbm4(p.xz*3.0) - 0.5)*0.6);
+    alb *= 0.7 + 0.45*tipl;
+    // lit like an aquarium lamp: a mostly white fill, so the reef keeps its own colours under the blue water
+    vec3 fill = mix(amb, vec3(0.75, 0.78, 0.8)*mix(1.0, 0.12, NIGHT), 0.7);
+    vec3 c = alb*(SUNC*dif*mix(1.1, 0.5, NIGHT) + fill + cz + gelLight(p)*0.7 + glowAt(p)) + fr*fogCol(reflect(rd, n))*0.25 + pow(max(dot(n, h), 0.0), 40.0)*SUNC*0.35;
+    return c + LIME*NIGHT*0.25*pow(tipl, 3.0);
+  }
+  if (m > 8.5){
+    vec3 jc = mix(vec3(0.6, 0.95, 1.0), vec3(0.85, 0.65, 1.0), sst(-2.0, 2.0, p.x));
+    return jc*(0.22 + 0.45*dif)*mix(1.0, 0.2, NIGHT) + jc*NIGHT*(1.8 + 1.2*pow(1.0 - max(dot(n, -rd), 0.0), 2.0)) + fr*0.3*mix(1.0, 0.2, NIGHT);
   }
   if (m < 4.5){
     vec3 alb = vec3(0.12, 0.6, 0.22);
     float back = pow(max(dot(rd, SUN), 0.0), 3.0);   // light through the blades
-    return alb*(light*0.9 + SUNC*back*1.4 + gelLight(p)*0.6) + vec3(0.6, 1.0, 0.5)*back*0.2*mix(1.0, 0.2, NIGHT);
+    return alb*(light*0.9 + SUNC*back*1.4 + gelLight(p)*0.6 + glowAt(p)) + vec3(0.6, 1.0, 0.5)*back*0.2*mix(1.0, 0.2, NIGHT) + LIME*NIGHT*0.2*sst(0.0, 4.0, p.y - floorH(p.xz));
   }
   // gel orbs: glossy, a little see-through, glowing from inside at night
   vec3 gc = gelCol(m);
@@ -149,7 +205,7 @@ vec3 trace(vec3 ro, vec3 rd){
   else if (tS < 1e8) col = surface(rd);
   else col = fogCol(rd);
   // water between here and there: fades to the water colour, faster looking down into the deep
-  vec3 ext = vec3(0.055, 0.022, 0.016)*mix(1.0, 1.4, NIGHT);
+  vec3 ext = vec3(0.032, 0.016, 0.012)*mix(1.0, 1.4, NIGHT);
   vec3 tr = exp(-ext*tEnd);
   col = col*tr + fogCol(rd)*(1.0 - tr);
   // light shafts: the surface pattern projected down along the sun, summed along the ray
@@ -162,7 +218,7 @@ vec3 trace(vec3 ro, vec3 rd){
     shafts += beam*exp(-ext*(SURF - p.y + length(p - ro)))*dt*sst(SURF, SURF - 3.0, p.y);
   }
   col += shafts*mix(vec3(0.75, 1.0, 1.0), SUNC, 0.4)*mix(0.32, 0.14, NIGHT);
-  col += gelLight(ro + rd*min(tEnd, 12.0))*0.012;   // a glow in the water around the orbs
+  col += gelLight(ro + rd*min(tEnd, 12.0))*0.012 + glowAt(ro + rd*min(tEnd, 12.0))*0.03;   // a glow in the water around the orbs
   // air bubbles in front of everything they're in front of
   vec3 bn; float tb;
   if (airHit(ro, rd, bn, tb) > 0.5 && tb < tEnd){
@@ -176,6 +232,7 @@ vec3 trace(vec3 ro, vec3 rd){
 }
 void main(){
   GELA = W; GELB = W*0.62; GELC = mix(W, vec3(1.0), 0.22);
+  LIME = vec3(0.35, 1.0, 0.12);
   WATER = mix(vec3(0.02, 0.36, 0.62), vec3(0.002, 0.016, 0.075), NIGHT);
   DEEP = mix(vec3(0.001, 0.03, 0.16), vec3(0.0003, 0.003, 0.02), NIGHT);
   SUN = normalize(vec3(0.25, 0.9, -0.35));

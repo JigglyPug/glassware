@@ -393,31 +393,51 @@ their code, so it covers scripts added after it.
   decoration, sound and motion. Everything else in this file still holds and is still checked: control sizes and the
   frame, contrast in both themes, nothing spilling or overlapping, folds, live updates, the fixed wording, plain words,
   privacy and security, and off means gone.
-- **Aero Bubble's scenes are rendered, not drawn.** `python3 tools/aero/build.py` ray-traces each scene (Frutiger Lava
-  and Aqua underwater, day and night, desktop 1920×1080 and phone 1080×1920) in a headless browser's software GL, so it
-  runs the same anywhere and never on someone's graphics card, into `assets/aero/`. The scenes take their colour from
+- **Aero Bubble's scenes are rendered, not drawn.** `python3 tools/aero/build.py` renders each scene (Frutiger Lava
+  and Aqua underwater, day and night, desktop 1440×810 and phone 810×1440; the script scales them to the window) in
+  Blender's Cycles, path-traced on the CPU, from `tools/aero/blender/` (`lava.py`, `reef.py`, `sprites.py`, shared
+  pieces in `lib.py`; `pip install bpy`), into `assets/aero/`. Every model, material and texture there is made in code:
+  no outside assets. `view.py` tone-maps a render through the script's curve to look at, and adds the era's glow (a blur
+  added back, so linear). The wax colour only ever enters a material once (a diffuse, subsurface or emission colour
+  seen through clear glass), so a render stays near enough affine in it. Both wax passes take the same samples
+  (adaptive sampling off) so their difference holds no noise. The older shader renderer (`*.glsl`, `render.js`, a
+  headless browser's software GL) still works with `--shader`, for comparison. The scenes take their colour from
   the page's art without rendering again: every shader is affine in its wax colour `W`, channel by channel, so each scene
   is stored as E (black wax) and D (light per unit of wax colour), and the script draws E + art × D through one tone
   curve. A shader may only use `W` in ways that keep that true (sums and fixed multiples, never `W` times `W`), and only
-  `sst()`, never `smoothstep()`. The build fails on a NaN or negative pixel. Sprites are rendered over black and over
-  white, which gives their see-through edges. `python3 tools/aero/composetest.py` checks that the script's compositor
+  `sst()`, never `smoothstep()` (in the shaders). The build fails on a NaN or negative pixel, and saves each scene's
+  scales as soon as it's rendered, so a stopped run can't leave new pictures with old scales. Sprites are rendered over black and over
+  white, which gives their see-through edges; from sprite 11 on, whatever sits inside water or glass is found by the
+  nearest surface (`U()`), so a ray inside the water doesn't step past the fish in it. The caustic light is one seamless
+  tile drawn by `python3 tools/aero/caustic.py`. `python3 tools/aero/composetest.py` checks that the script's compositor
   (`aeroCompose`, between `aero:compose` markers) matches the build's curve on every scene; `tools/check.py` runs it
   when anything in `tools/aero/` or `assets/aero/` changes. A full rebuild takes about 45 minutes, so rebuild only
   what changed (`build.py <name> …`) and look at what it writes before committing.
 - **Aero Bubble itself.** It writes the sheet and the `<html>` variables (`--aero-gel`, the art colour; `--aero-ink`, the
-  text that stands out on it; `--aero-tint`, `--aero-font`, `--aero-veil`), and on YouTube, YouTube Music, Reddit,
-  Discord and AniList only, a site sheet, the scene and the live layers (`#aero-scene`, `#aero-veil`, `#aero-live`,
-  `#aero-front`). Its own panel keeps the house glass (it always skips itself), so its settings read the same whatever
-  the look. Its pictures come as `@resource` lines that `python3 tools/aero/stamp.py` writes with the scenes' scales and
+  text that stands out on it; `--aero-tint`, `--aero-font`, `--aero-veil`; `--aero-glow`, the panels' green rim by night; `--aero-caustic` and
+  `--aero-caustic-play`, the faint caustic light on each panel's `::after`, held fixed by the panel's backdrop-filter and
+  stepping 8 times a second on a layer of its own), and on YouTube, YouTube Music, Reddit,
+  Discord and AniList only, a site sheet, the scene and the live layers (`#aero-scene`, `#aero-caustics` in Aqua only,
+  `#aero-veil`, `#aero-live`, `#aero-front`). The scene's caustic light is two canvases the browser slides one tile along
+  and round again, so no script runs for it. Its own panel keeps the house glass (it always skips itself), so its settings read the same whatever
+  the look. Also on the five sites: a ripple on every click, bubbles that pop under the pointer, sparkles by day, the
+  seek bar as a glass tube, the play orb, lens flare on art (YouTube and YouTube Music), Aero scrollbars and hovers,
+  liquid glass on the site bars (`--aero-liquid`: a data-URL SVG displacement filter, which Chrome applies as a
+  backdrop filter even inside closed shadow roots) and an Aero pointer (`--aero-cursor`), both drawn once at start.
+  Music pulse listens to a `captureStream()` copy of YouTube Music's video (never its output, so the sound can't be cut)
+  and moves `--aero-pulse` at most 8 times a second. Time of day's Sun works out sunrise and sunset offline from the time
+  zone's standard offset. Its pictures come as `@resource` lines that `python3 tools/aero/stamp.py` writes with the scenes' scales and
   the compositor; `tools/check.py` fails if the script is out of step with `assets/aero/`.
   `python3 tools/tests/aerotest.py` turns it on, off and on again on a restyled site and checks that everything comes
   and goes (the off switch leaves nothing, not a variable), that other sites get only the panel sheet, that the skip and
-  site lists work, that a new art colour recolours the scene, and that Prism's closed panel carries the sheet.
+  site lists work, that a new art colour recolours the scene, that Aqua draws its own scene with caustic light over it and the panels, that Caustic light off leaves
+  none, that night gives the panels their glow, and that Prism's closed panel carries the sheet and the caustic light.
   `python3 tools/tests/audit.py --aero` audits every panel with Aero Bubble beside it: every rule holds except the
   glass recipe. Run it after any change to the sheet.
-  Its product page leads with a look shot (`screens.py aero-bubble` also runs `aero_look`: Prism restyled over the scene
-  on a stand-in YouTube Music page). The scene drifts and the sprites move, so that one picture isn't compared by
-  `tools/check.py`; its panels are, like every script's. Recapture it when the sheet, the scenes or the sprites change.
+  Its product page leads with two look shots (`screens.py aero-bubble` also runs `aero_look`: Prism restyled over the
+  scene on a stand-in YouTube Music page, in Frutiger Lava and in Aqua underwater). The scene drifts and the sprites move, so
+  those pictures aren't compared by
+  `tools/check.py`; its panels are, like every script's. Recapture them when the sheet, the scenes or the sprites change.
 - `tools/tests/hooktest.py` opens every script's panel and plays a made-up add-on against it: listed, nothing tagged or
   copied before it turns on, the sheet reaching the panel (closed shadow roots too), the main parts tagged, a sheet
   change reaching it, skipping undoing it, and nothing left when it turns off. `tools/check.py` runs it when a script,
@@ -628,8 +648,9 @@ python3 tools/check.py              # release check: everything below, plus the 
   and the last column of figures lines up on the right edge, so nothing sits bunched to one side next to
   an empty stretch. This is the rule, not just what the audit can see: the audit flags three or more like
   items whose row leaves 18% or more empty on one side ("bunched group") and grids whose last column
-  keeps its content at its left edge ("lopsided columns"), and proves both on
-  `tools/tests/fixtures/rows.user.js` before it starts. The pages follow it too. `node tools/lib/shot.js … --forcedark` opens a page
+  keeps its content at its left edge ("lopsided columns"), and settings rows stacked so one row's text runs straight
+  into the next ("rows touching": two picker rows, each in its own wrapper, that the spacing rule between rows never
+  reached), and proves all three on `tools/tests/fixtures/rows.user.js` before it starts. The pages follow it too. `node tools/lib/shot.js … --forcedark` opens a page
   the way browsers that darken pages themselves show it, to look at by eye. Fix what it finds before shipping; it should print
   "clean" for every script.
 - Panels that live in the page (not a shadow root) inherit the site's CSS: undo text rules like

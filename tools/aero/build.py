@@ -24,18 +24,48 @@ OUT = f'{R}/assets/aero'
 DESK = dict(w=1920, h=1080, K=0.466, YAW=0.0, PITCH=0.149, CAMY=1.6)
 PHONE = dict(w=1080, h=1920, K=0.88, YAW=0.1, PITCH=0.17, CAMY=1.7)
 CAMS = {('lava', 'desk'): DESK, ('lava', 'phone'): PHONE,      # underwater tilts up toward the surface
-        ('aqua', 'desk'): {**DESK, 'K': 0.55, 'PITCH': 0.28, 'CAMY': 3.2}, ('aqua', 'phone'): {**PHONE, 'K': 0.9, 'YAW': 0.0, 'PITCH': 0.3, 'CAMY': 3.2}}
+        ('aqua', 'desk'): {**DESK, 'K': 0.55, 'PITCH': 0.14, 'CAMY': 2.4}, ('aqua', 'phone'): {**PHONE, 'K': 0.9, 'YAW': 0.0, 'PITCH': 0.16, 'CAMY': 2.4},
+}
 SCENES = {}
 for style in ('lava', 'aqua'):
     for tod, night in (('day', 0), ('night', 1)):
         for dev in ('desk', 'phone'):
             SCENES[f'{style}-{tod}-{dev}'] = dict(shader=f'{style}.glsl', NIGHT=night, **CAMS[style, dev])
+# The scenes that ship are rendered in Blender (tools/aero/blender/: Cycles path tracing, the same layouts and cameras),
+# at 1440x810 (810x1440 on phones: the script scales them to the window), each at black and at white wax like the
+# shader scenes, with the era's glow added after. The shader versions above stay for previews and comparison.
+BLENDER = {'lava': 'lava.py', 'aqua': 'reef.py'}
+BL_SPP = 64
+BL_SIZE = {'desk': (1440, 810), 'phone': (810, 1440)}
+
+def blender_pass(style, dev, night, wax, w, h, spp):
+    f = tempfile.mktemp(suffix='.exr')
+    args = [sys.executable, f'{HERE}/blender/{BLENDER[style]}', '--out', f, '--w', str(w), '--h', str(h), '--samples', str(spp),
+            '--night', str(night), '--wax', ','.join(map(str, wax)), '--phone', '1' if dev == 'phone' else '0']
+    r = subprocess.run(args, capture_output=True, text=True)
+    if r.returncode or not os.path.exists(f): sys.exit(f'{style}: Blender render failed: {(r.stderr or r.stdout)[-2000:]}')
+    sys.path.insert(0, f'{HERE}/blender'); import view
+    a = view.glow(np.maximum(view.read_exr(f), 0)); os.remove(f)
+    return a
+
+def blender_scene(name, small=False):
+    style, tod, dev = name.split('-'); night = 1 if tod == 'night' else 0
+    w, h = BL_SIZE[dev]
+    if small: w, h = w // 3, h // 3
+    spp = 16 if small else BL_SPP
+    E = blender_pass(style, dev, night, (0, 0, 0), w, h, spp)
+    F = blender_pass(style, dev, night, (1, 1, 1), w, h, spp)
+    return E, np.maximum(F - E, 0)
 SPP = 4
 # Sprites: (number in sprite.glsl, turn, tilt, stored size in px). Rendered at twice the size, then scaled down.
 SPRITES = {'bubble': (0, 0.0, 0.0, 256), 'globe': (1, 0.5, 0.25, 320), 'fish-yellow': (2, 0.35, 0.0, 256),
            'fish-clown': (3, 0.35, 0.0, 256), 'fish-tang': (4, 0.35, 0.0, 256), 'jelly': (5, 0.0, 0.3, 256),
            'leaf': (6, 0.2, 0.35, 256), 'drop': (7, 0.0, 0.2, 192), 'player': (8, 0.35, 0.2, 256),
-           'phone': (9, 0.45, 0.2, 256), 'controller': (10, 0.3, 0.45, 256)}
+           'phone': (9, 0.45, 0.2, 256), 'controller': (10, 0.3, 0.45, 256),
+           'goldfish': (11, 0.35, 0.0, 256), 'fish-trigger': (12, 0.35, 0.0, 256), 'fish-angel': (13, 0.35, 0.0, 256),
+           'cd': (14, 0.5, 0.55, 224), 'minidisc': (15, 0.4, 0.3, 224), 'butterfly': (16, 0.5, 0.6, 224), 'drop-globe': (17, 0.0, 0.15, 224),
+           'heart-tank': (18, 0.3, 0.1, 256), 'city-sphere': (19, 0.4, 0.2, 288), 'star': (20, 0.35, 0.2, 160), 'note': (21, 0.3, 0.1, 160),
+           'jelly-lamp': (22, 0.0, 0.2, 256)}
 
 def render(shader, w, h, spp, **u):
     f = tempfile.mktemp(suffix='.f32')
@@ -70,6 +100,7 @@ def decode(img, s): return (np.asarray(img, np.float32)/255) ** 2.2 * s
 def srgb2lin(c): return (np.array(c, np.float32)/255) ** 2.2
 
 def scene(name, small=False):
+    if name.split('-')[0] in BLENDER and '--shader' not in sys.argv: return blender_scene(name, small)
     sc = dict(SCENES[name]); shader = sc.pop('shader'); w, h = sc.pop('w'), sc.pop('h')
     if small: w, h = w//3, h//3
     spp = 1 if small else SPP
@@ -89,11 +120,23 @@ def preview(name):
     img = Image.fromarray(np.concatenate(tiles, axis=1 if E.shape[0] > E.shape[1] else 0))
     p = f'/tmp/aero-{name}.png'; img.save(p); print(p)
 
+def blender_sprite(name, bg, px, spp, yaw, tilt):
+    f = tempfile.mktemp(suffix='.exr')
+    r = subprocess.run([sys.executable, f'{HERE}/blender/sprites.py', '--name', name, '--bg', str(bg), '--out', f, '--px', str(px),
+                        '--samples', str(spp), '--yaw', str(yaw), '--tilt', str(tilt)], capture_output=True, text=True)
+    if r.returncode or not os.path.exists(f): sys.exit(f'{name}: Blender render failed: {(r.stderr or r.stdout)[-2000:]}')
+    sys.path.insert(0, f'{HERE}/blender'); import view
+    a = view.read_exr(f); os.remove(f); return a
+
 def sprite(name, small=False):
     n, yaw, tilt, size = SPRITES[name]
     px = size if small else size*2
-    B = render('sprite.glsl', px, px, 1 if small else SPP, SPR=n, BG=0, YAW=yaw, TILT=tilt)
-    Wt = render('sprite.glsl', px, px, 1 if small else SPP, SPR=n, BG=1, YAW=yaw, TILT=tilt)
+    if '--shader' in sys.argv:
+        B = render('sprite.glsl', px, px, 1 if small else SPP, SPR=n, BG=0, YAW=yaw, TILT=tilt)
+        Wt = render('sprite.glsl', px, px, 1 if small else SPP, SPR=n, BG=1, YAW=yaw, TILT=tilt)
+    else:   # the sprites that ship come from Blender (tools/aero/blender/sprites.py), matted the same way
+        B = blender_sprite(name, 0, px, 16 if small else 64, yaw, tilt)
+        Wt = blender_sprite(name, 1, px, 16 if small else 64, yaw, tilt)
     for k, a in (('black', B), ('white', Wt)):
         if not np.isfinite(a).all() or (a < -1e-3).any(): sys.exit(f'{name}: broken pixels over {k}')
     # what shows through is the difference between the two backgrounds; the rest is the object's own light
@@ -134,7 +177,8 @@ def build(names):
         # what the script will draw, from the stored pictures (so encoding losses show too)
         E2 = decode(Image.open(f'{OUT}/scenes/{name}-e.webp'), se); D2 = decode(Image.open(f'{OUT}/scenes/{name}-d.webp'), sd)
         Image.fromarray(tonemap(E2 + srgb2lin(SAMPLES['orange'])*D2)).save(f'/tmp/aero-{name}-check.jpg', quality=90)
-    json.dump(dict(sorted(meta.items())), open(meta_p, 'w'), indent=1)
+        # saved after every scene: a run stopped part way must never leave new pictures with old scales
+        json.dump(dict(sorted(meta.items())), open(meta_p, 'w'), indent=1)
 
 if __name__ == '__main__':
     a = sys.argv[1:]

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Aero Bubble
 // @namespace    jigglypug
-// @version      1.1.0
+// @version      1.2.0
 // @description  An add-on that restyles every Glassware script and the sites they run on in a glossy Frutiger look: lava under glass or an Aqua sea, with bubbles, fish and sound. Optional; turn it off and everything goes back.
 // @match        *://*/*
 // @grant        GM_getValue
@@ -9,33 +9,46 @@
 // @grant        GM_addValueChangeListener
 // @grant        GM_registerMenuCommand
 // @grant        GM_getResourceURL
-// @resource     aqua-day-desk-e    https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/scenes/aqua-day-desk-e.webp?v=c10120c9
-// @resource     aqua-day-desk-d    https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/scenes/aqua-day-desk-d.webp?v=e0d46c60
-// @resource     aqua-day-phone-e   https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/scenes/aqua-day-phone-e.webp?v=21aa948a
-// @resource     aqua-day-phone-d   https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/scenes/aqua-day-phone-d.webp?v=e65c4ec8
-// @resource     aqua-night-desk-e  https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/scenes/aqua-night-desk-e.webp?v=645c0cd4
-// @resource     aqua-night-desk-d  https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/scenes/aqua-night-desk-d.webp?v=afbbe388
-// @resource     aqua-night-phone-e https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/scenes/aqua-night-phone-e.webp?v=9ed74793
-// @resource     aqua-night-phone-d https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/scenes/aqua-night-phone-d.webp?v=24eba18b
-// @resource     lava-day-desk-e    https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/scenes/lava-day-desk-e.webp?v=232b4b99
-// @resource     lava-day-desk-d    https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/scenes/lava-day-desk-d.webp?v=4554d898
-// @resource     lava-day-phone-e   https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/scenes/lava-day-phone-e.webp?v=bcf553a8
-// @resource     lava-day-phone-d   https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/scenes/lava-day-phone-d.webp?v=fd7f9e61
-// @resource     lava-night-desk-e  https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/scenes/lava-night-desk-e.webp?v=c66eb197
-// @resource     lava-night-desk-d  https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/scenes/lava-night-desk-d.webp?v=6543539e
-// @resource     lava-night-phone-e https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/scenes/lava-night-phone-e.webp?v=52a02c78
-// @resource     lava-night-phone-d https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/scenes/lava-night-phone-d.webp?v=1b581437
-// @resource     bubble             https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/sprites/bubble.webp?v=66a2dd39
-// @resource     controller         https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/sprites/controller.webp?v=18bd3b85
-// @resource     drop               https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/sprites/drop.webp?v=2e08b2a2
-// @resource     fish-clown         https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/sprites/fish-clown.webp?v=96f14305
-// @resource     fish-tang          https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/sprites/fish-tang.webp?v=5cf09c86
-// @resource     fish-yellow        https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/sprites/fish-yellow.webp?v=608d4394
-// @resource     globe              https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/sprites/globe.webp?v=4cd13b53
-// @resource     jelly              https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/sprites/jelly.webp?v=1afe413e
-// @resource     leaf               https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/sprites/leaf.webp?v=15bd3511
-// @resource     phone              https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/sprites/phone.webp?v=196f2825
-// @resource     player             https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/sprites/player.webp?v=d6954cec
+// @resource     aqua-day-desk-e    https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/scenes/aqua-day-desk-e.webp?v=8d1e3f4f
+// @resource     aqua-day-desk-d    https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/scenes/aqua-day-desk-d.webp?v=2b60d53b
+// @resource     aqua-day-phone-e   https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/scenes/aqua-day-phone-e.webp?v=a81ac326
+// @resource     aqua-day-phone-d   https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/scenes/aqua-day-phone-d.webp?v=d15c2385
+// @resource     aqua-night-desk-e  https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/scenes/aqua-night-desk-e.webp?v=eb9e43d1
+// @resource     aqua-night-desk-d  https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/scenes/aqua-night-desk-d.webp?v=9eed741a
+// @resource     aqua-night-phone-e https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/scenes/aqua-night-phone-e.webp?v=e7413371
+// @resource     aqua-night-phone-d https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/scenes/aqua-night-phone-d.webp?v=3d84bc50
+// @resource     lava-day-desk-e    https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/scenes/lava-day-desk-e.webp?v=3bc17bcf
+// @resource     lava-day-desk-d    https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/scenes/lava-day-desk-d.webp?v=415b2838
+// @resource     lava-day-phone-e   https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/scenes/lava-day-phone-e.webp?v=c21b4615
+// @resource     lava-day-phone-d   https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/scenes/lava-day-phone-d.webp?v=8e42f3db
+// @resource     lava-night-desk-e  https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/scenes/lava-night-desk-e.webp?v=7dbff14a
+// @resource     lava-night-desk-d  https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/scenes/lava-night-desk-d.webp?v=5cf79001
+// @resource     lava-night-phone-e https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/scenes/lava-night-phone-e.webp?v=a4a4ec44
+// @resource     lava-night-phone-d https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/scenes/lava-night-phone-d.webp?v=4ce10ac5
+// @resource     bubble             https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/sprites/bubble.webp?v=103de4d6
+// @resource     butterfly          https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/sprites/butterfly.webp?v=523cc1c9
+// @resource     caustic            https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/sprites/caustic.webp?v=0b7c6475
+// @resource     cd                 https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/sprites/cd.webp?v=24243975
+// @resource     city-sphere        https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/sprites/city-sphere.webp?v=2c5c4ce1
+// @resource     controller         https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/sprites/controller.webp?v=3cf7f175
+// @resource     drop-globe         https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/sprites/drop-globe.webp?v=ef5c44ca
+// @resource     drop               https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/sprites/drop.webp?v=8399706a
+// @resource     fish-angel         https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/sprites/fish-angel.webp?v=a44046f3
+// @resource     fish-clown         https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/sprites/fish-clown.webp?v=94796147
+// @resource     fish-tang          https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/sprites/fish-tang.webp?v=4976c9ef
+// @resource     fish-trigger       https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/sprites/fish-trigger.webp?v=8bc74381
+// @resource     fish-yellow        https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/sprites/fish-yellow.webp?v=85d3ad04
+// @resource     globe              https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/sprites/globe.webp?v=7b1f4c63
+// @resource     goldfish           https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/sprites/goldfish.webp?v=11a08c2a
+// @resource     heart-tank         https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/sprites/heart-tank.webp?v=ce83c2d3
+// @resource     jelly-lamp         https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/sprites/jelly-lamp.webp?v=59db466e
+// @resource     jelly              https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/sprites/jelly.webp?v=32ac3163
+// @resource     leaf               https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/sprites/leaf.webp?v=61e6996b
+// @resource     minidisc           https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/sprites/minidisc.webp?v=d9f30f15
+// @resource     note               https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/sprites/note.webp?v=c87647b4
+// @resource     phone              https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/sprites/phone.webp?v=f3a3649b
+// @resource     player             https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/sprites/player.webp?v=b4ac3490
+// @resource     star               https://raw.githubusercontent.com/JigglyPug/glassware/main/assets/aero/sprites/star.webp?v=9212abc6
 // @run-at       document-idle
 // @noframes
 // @author       JigglyPug
@@ -87,7 +100,7 @@
                                         "key": "style",
                                         "type": "choice",
                                         "title": "Style",
-                                        "desc": "Lava under glass, or bubbles and sea light",
+                                        "desc": "Lava under glass, or a coral reef full of bubbles",
                                         "options": [
                                                 [
                                                         "lava",
@@ -104,7 +117,7 @@
                                         "key": "time",
                                         "type": "choice",
                                         "title": "Time of day",
-                                        "desc": "Device follows your light or dark setting",
+                                        "desc": "Device follows your light or dark setting. Sun follows your sunrise and sunset",
                                         "options": [
                                                 [
                                                         "day",
@@ -117,6 +130,10 @@
                                                 [
                                                         "auto",
                                                         "Device"
+                                                ],
+                                                [
+                                                        "sun",
+                                                        "Sun"
                                                 ]
                                         ],
                                         "default": "day"
@@ -170,7 +187,21 @@
                                         "key": "gadgets",
                                         "type": "toggle",
                                         "title": "Gadgets",
-                                        "desc": "Glossy music players, phones and controllers float by",
+                                        "desc": "Glossy music players, phones, controllers, CDs and MiniDiscs float by",
+                                        "default": true
+                                },
+                                {
+                                        "key": "caustics",
+                                        "type": "toggle",
+                                        "title": "Caustic light",
+                                        "desc": "Rippling sea light on the scene and the panels",
+                                        "default": true
+                                },
+                                {
+                                        "key": "pulse",
+                                        "type": "toggle",
+                                        "title": "Music pulse",
+                                        "desc": "Bubbles and panel rims pulse with the song on YouTube Music",
                                         "default": true
                                 },
                                 {
@@ -222,7 +253,7 @@
         ]
     };
     const ICON_SRC = 'data:image/webp;base64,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'; // app icon (assets/icons), embedded by tools/panel_icons.py
-    const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '1.1.0';
+    const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '1.2.0';
     const HOST = location.hostname;
 
     /* ───────────────────────── storage ───────────────────────── */
@@ -291,7 +322,7 @@
     const FONT = '"Frutiger","Frutiger Next Pro","Segoe UI","Myriad Pro",Selawik,"Helvetica Neue",Arial,sans-serif';
 
     // aero:scenes start
-    const SCENES = {"aqua-day-desk":{"e":1.42569,"d":0.85957,"w":1920,"h":1080},"aqua-day-phone":{"e":3.12591,"d":0.86703,"w":1080,"h":1920},"aqua-night-desk":{"e":0.44316,"d":1.49257,"w":1920,"h":1080},"aqua-night-phone":{"e":0.54847,"d":1.51153,"w":1080,"h":1920},"lava-day-desk":{"e":6.00129,"d":1.60998,"w":1920,"h":1080},"lava-day-phone":{"e":8.42885,"d":1.56516,"w":1080,"h":1920},"lava-night-desk":{"e":1.45758,"d":2.05293,"w":1920,"h":1080},"lava-night-phone":{"e":1.48794,"d":2.02431,"w":1080,"h":1920}};
+    const SCENES = {"aqua-day-desk":{"e":2.17827,"d":0.99882,"w":1440,"h":810},"aqua-day-phone":{"e":3.63404,"d":0.98309,"w":810,"h":1440},"aqua-night-desk":{"e":15.40383,"d":2.33551,"w":1440,"h":810},"aqua-night-phone":{"e":16.42818,"d":2.27555,"w":810,"h":1440},"lava-day-desk":{"e":2.09001,"d":1.6061,"w":1440,"h":810},"lava-day-phone":{"e":2.05748,"d":1.41573,"w":810,"h":1440},"lava-night-desk":{"e":16.24136,"d":3.82934,"w":1440,"h":810},"lava-night-phone":{"e":15.26464,"d":3.63126,"w":810,"h":1440}};
     // aero:scenes end
 
     // aero:compose start
@@ -354,7 +385,20 @@
     radial-gradient(90% 36% at 100% 100%,color-mix(in srgb,var(--aero-tint) 16%,transparent),transparent 70%)!important;
   backdrop-filter:blur(26px) saturate(200%) brightness(1.05)!important;-webkit-backdrop-filter:blur(26px) saturate(200%) brightness(1.05)!important;
   border-color:rgba(255,255,255,.85)!important;
-  box-shadow:0 0 0 1px color-mix(in srgb,var(--aero-tint) 50%,transparent),0 24px 60px -18px rgba(0,40,90,.55),inset 0 1px 0 #fff,inset 0 -1px 0 rgba(255,255,255,.3)!important}
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--aero-tint) 50%,transparent),0 0 26px -4px var(--aero-glow,transparent),
+    0 0 calc(30px * var(--aero-pulse,0)) calc(-6px + 4px * var(--aero-pulse,0)) color-mix(in srgb,var(--aero-gel) calc(85% * var(--aero-pulse,0)),transparent),
+    0 24px 60px -18px rgba(0,40,90,.55),inset 0 1px 0 #fff,inset 0 -1px 0 rgba(255,255,255,.3)!important}
+[data-gw~=panel] ::-webkit-scrollbar,[data-gw~=panel]::-webkit-scrollbar{width:10px;height:10px}
+[data-gw~=panel] ::-webkit-scrollbar-track,[data-gw~=panel]::-webkit-scrollbar-track{background:transparent}
+[data-gw~=panel] ::-webkit-scrollbar-thumb,[data-gw~=panel]::-webkit-scrollbar-thumb{border-radius:99px;border:2px solid transparent;
+  background:linear-gradient(90deg,#d8f2ff,#6cc0f5 48%,#2a86d4) padding-box;box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+/* caustic light: two copies of a faint tile drifting across each other, on a layer over the panel that lets clicks
+   through. Fixed inside the panel (its backdrop-filter holds it there), so it doesn't scroll away; a layer of its own
+   that steps 8 times a second, so the panel's text and frost aren't repainted. Paused while Caustic light is off */
+[data-gw~=panel]::after{content:''!important;position:fixed!important;inset:0!important;border-radius:inherit!important;pointer-events:none!important;
+  background:var(--aero-caustic,none) 0 0/256px 256px repeat,var(--aero-caustic,none) 0 0/352px 352px repeat!important;will-change:transform;
+  animation:aero-caustic 64s steps(512) infinite!important;animation-play-state:var(--aero-caustic-play,paused)!important}
+@keyframes aero-caustic{from{background-position:0 0,0 0}to{background-position:256px 512px,-704px 352px}}
 ${X3('icon')}{box-shadow:inset 0 11px 10px -7px rgba(255,255,255,.85),inset 0 -3px 6px rgba(0,30,80,.25),0 4px 14px -4px color-mix(in srgb,var(--aero-gel) 80%,transparent)!important}
 ${X3('segments')}{box-shadow:inset 0 1px 3px rgba(0,20,60,.22),0 1px 0 rgba(255,255,255,.55)!important}
 ${X3('tabs')}{background:none!important;box-shadow:none!important;gap:6px!important}
@@ -383,8 +427,9 @@ ${X3('lava-button')}{background:${GLOSS},${GELFILL},var(--aero-gel)!important;bo
 
     // The five sites, restyled so the scene shows through: their own backgrounds go, a veil in the page's own light or
     // dark keeps text readable, and the bars that stay on screen become glass.
+    // the site's bars: liquid glass (--aero-liquid bends what's behind at the rim) over a blur
     const GLASSBAR = 'background:linear-gradient(180deg,color-mix(in srgb,var(--aero-veil) 86%,transparent),color-mix(in srgb,var(--aero-veil) 62%,transparent))!important;'
-        + 'backdrop-filter:blur(20px) saturate(180%)!important;-webkit-backdrop-filter:blur(20px) saturate(180%)!important;'
+        + 'backdrop-filter:var(--aero-liquid,) blur(20px) saturate(180%)!important;-webkit-backdrop-filter:var(--aero-liquid,) blur(20px) saturate(180%)!important;'
         + 'box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 8px 24px -14px rgba(0,50,100,.35)!important';
     // YouTube Music by day: it only comes dark, so its text, icons and menus turn light here (tried on the real site).
     // Its logo is a picture with white lettering, so it gets a thin navy edge instead of a swap.
@@ -439,7 +484,25 @@ html,body,#app-mount,[class*=appMount],[class*=bg_]{background:transparent!impor
     const pageDark = () => { try { const c = getComputedStyle(document.body || de).color.match(/\d+(\.\d+)?/g).map(Number); return lum(c) > .4; } catch { return false; } };
     const portrait = () => innerHeight > innerWidth;
     // Day or night: the Time of day setting, or the device's light or dark when it's set to Device
-    const night = () => A.s.time === 'night' || (A.s.time === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+    // Sun: sunrise and sunset worked out on the device, nothing asked and nothing online. The longitude comes from the
+    // time zone's standard offset (15 degrees an hour), the latitude is a mid-northern 40 degrees: close enough to
+    // switch within about half an hour of the real sunrise and sunset in most places.
+    function sunUp(now = new Date()) {
+        const y = now.getFullYear(), std = Math.max(new Date(y, 0, 1).getTimezoneOffset(), new Date(y, 6, 1).getTimezoneOffset());
+        const lon = -std / 4, lat = 40 * Math.PI / 180;
+        const day = Math.floor((Date.UTC(y, now.getMonth(), now.getDate()) - Date.UTC(y, 0, 0)) / 864e5);
+        const g = 2 * Math.PI / 365 * (day - 1 + (now.getUTCHours() - 12) / 24);
+        const decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g);
+        const eqt = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+        const cosH = (Math.cos(90.833 * Math.PI / 180) - Math.sin(lat) * Math.sin(decl)) / (Math.cos(lat) * Math.cos(decl));
+        if (cosH <= -1) return true; if (cosH >= 1) return false;
+        const H = Math.acos(cosH) * 180 / Math.PI;
+        const noon = 720 - 4 * lon - eqt;                                 // minutes after midnight, UTC
+        const t = now.getUTCHours() * 60 + now.getUTCMinutes();
+        const d = ((t - noon) % 1440 + 2160) % 1440 - 720;                // minutes from solar noon
+        return Math.abs(d) < 4 * H;
+    }
+    const night = () => A.s.time === 'night' || (A.s.time === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches) || (A.s.time === 'sun' && !sunUp());
     // Light glass on the site: by day, on YouTube Music (which has no light theme, so Aero Bubble makes one) and on any
     // of the other sites that's in its own light theme. A site in its dark theme keeps dark glass, so its light text
     // stays readable.
@@ -447,6 +510,7 @@ html,body,#app-mount,[class*=appMount],[class*=bg_]{background:transparent!impor
     const veil = () => lightUI() ? 'rgb(236,247,255)' : 'rgb(6,18,40)';
 
     function setVars() {
+        A.night = night();
         const s = A.s, rgb = A.art || GEL[s.style];
         A.rgb = rgb;
         de.style.setProperty('--aero-gel', `rgb(${rgb.join(',')})`);
@@ -456,8 +520,11 @@ html,body,#app-mount,[class*=appMount],[class*=bg_]{background:transparent!impor
         de.style.setProperty('--aero-tint', `rgb(${TINT[s.style]})`);
         de.style.setProperty('--aero-font', FONT);
         de.style.setProperty('--aero-veil', veil());
+        // by night every panel glows green at its edge, like the jellyfish lamps
+        de.style.setProperty('--aero-glow', night() ? 'rgba(140,255,110,.55)' : 'transparent');
+        Caustic.vars(); Look.vars();
     }
-    const VARS = ['--aero-gel', '--aero-ink', '--aero-tint', '--aero-font', '--aero-veil'];
+    const VARS = ['--aero-gel', '--aero-ink', '--aero-tint', '--aero-font', '--aero-veil', '--aero-glow', '--aero-caustic', '--aero-caustic-play', '--aero-pulse', '--aero-cursor', '--aero-liquid'];
 
     /* ── the scene: a pre-rendered picture behind the page, recoloured from the art ── */
 
@@ -484,6 +551,44 @@ html,body,#app-mount,[class*=appMount],[class*=bg_]{background:transparent!impor
     const sprites = {}, loading = {};
     const sprite = name => { if (!loading[name]) loading[name] = resourceBytes(name).then(b => createImageBitmap(new Blob([b], { type: 'image/webp' }))).then(b => { sprites[name] = b; }, () => {}); };
 
+    // On all five sites: glossy Aero scrollbars, the pale blue gloss of a hovered menu item, the glossy pointer
+    const SITE_COMMON = `html[data-aero-site] *{scrollbar-color:auto!important}
+html[data-aero-site] ::-webkit-scrollbar{width:13px;height:13px}
+html[data-aero-site] ::-webkit-scrollbar-track{background:linear-gradient(90deg,rgba(255,255,255,.22),rgba(255,255,255,.06));border-radius:99px}
+html[data-aero-site] ::-webkit-scrollbar-thumb{border-radius:99px;border:3px solid transparent;background:linear-gradient(90deg,#d8f2ff,#6cc0f5 48%,#2a86d4) padding-box;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85)}
+html[data-aero-site] ::-webkit-scrollbar-thumb:hover{background:linear-gradient(90deg,#e8f8ff,#86cdf8 48%,#3a94e0) padding-box}
+html[data-aero-site] :is([role=menuitem],[role=option],tp-yt-paper-item,ytd-menu-service-item-renderer,ytmusic-menu-navigation-item-renderer,ytmusic-menu-service-item-renderer):hover{
+  background:linear-gradient(180deg,rgba(225,244,255,.5),rgba(140,205,250,.32))!important;box-shadow:inset 0 0 0 1px rgba(120,195,245,.75),inset 0 1px 0 rgba(255,255,255,.7)!important;border-radius:4px!important}
+html[data-aero-site],html[data-aero-site] body{cursor:var(--aero-cursor,auto),auto}
+`;
+    // YouTube Music and YouTube: the seek bar as a glass tube with water flowing in it, the play button a glossy orb
+    // that sends out ripples while a song plays, and a lens flare that sweeps across art and thumbnails you point at.
+    // The bar keeps its own colour (or Molten's); only the glass and the flow are added on top.
+    const TUBE = `border-radius:99px!important;background-image:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.18) 45%,rgba(255,255,255,0) 55%,rgba(255,255,255,.2)),
+    repeating-linear-gradient(110deg,rgba(255,255,255,0) 0 12px,rgba(255,255,255,.32) 12px 17px,rgba(255,255,255,0) 17px 30px)!important;
+  background-size:auto,60px 100%!important;animation:aero-flow 1.8s linear infinite!important`;
+    const TRACK = `border-radius:99px!important;background-image:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.1) 50%,rgba(0,40,80,.16))!important;
+  box-shadow:inset 0 1px 2px rgba(0,30,70,.35),0 1px 0 rgba(255,255,255,.45)!important`;
+    const FLARE = `content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:3;mix-blend-mode:screen;
+  background:radial-gradient(circle at 26% 24%,rgba(255,255,255,.95) 0 1.5%,rgba(255,255,255,.4) 3.5%,transparent 12%),
+    radial-gradient(circle at 26% 24%,transparent 17%,rgba(255,120,200,.22) 19%,rgba(120,230,255,.22) 22%,transparent 25%),
+    radial-gradient(circle at 62% 60%,rgba(180,230,255,.28) 0 2%,transparent 5%),radial-gradient(circle at 80% 78%,rgba(255,200,140,.22) 0 3%,transparent 7%),
+    linear-gradient(115deg,transparent 38%,rgba(255,255,255,.5) 50%,transparent 62%);
+  background-size:100% 100%,100% 100%,100% 100%,100% 100%,260% 100%;background-repeat:no-repeat;animation:aero-sweep .9s ease-out forwards`;
+    const MEDIA_CSS = `@keyframes aero-flow{to{background-position:0 0,60px 0}}
+@keyframes aero-sweep{from{background-position:0 0,0 0,0 0,0 0,140% 0}to{background-position:0 0,0 0,0 0,0 0,-40% 0}}
+@keyframes aero-ring{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--aero-gel) 70%,transparent)}to{box-shadow:0 0 0 14px transparent}}
+html[data-aero-site] ytmusic-player-bar #primaryProgress.tp-yt-paper-progress,html[data-aero-site] .ytp-play-progress{${TUBE}}
+html[data-aero-site] ytmusic-player-bar #progressContainer.tp-yt-paper-progress,html[data-aero-site] .ytp-progress-list{${TRACK}}
+html[data-aero-site] ytmusic-player-bar #play-pause-button{border-radius:50%!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.85) 0,rgba(255,255,255,.25) 46%,rgba(255,255,255,0) 52%),radial-gradient(120% 90% at 50% 115%,color-mix(in srgb,var(--aero-gel) 55%,#fff),transparent 62%),var(--aero-gel)!important;
+  color:var(--aero-ink)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),0 2px 8px -2px color-mix(in srgb,var(--aero-gel) 80%,transparent)!important}
+html[data-aero-site] ytmusic-player-bar #play-pause-button[aria-label=Pause],html[data-aero-site] ytmusic-player-bar #play-pause-button[title=Pause]{animation:aero-ring 1.6s ease-out infinite!important}
+html[data-aero-site] :is(ytd-thumbnail a#thumbnail,yt-thumbnail-view-model,ytmusic-two-row-item-renderer .image-wrapper,ytmusic-player #song-image){position:relative}
+html[data-aero-site] :is(ytd-thumbnail a#thumbnail,yt-thumbnail-view-model,ytmusic-two-row-item-renderer .image-wrapper,ytmusic-player #song-image):hover::after{${FLARE}}
+`;
+
     const SCENE_CSS = `#aero-scene,#aero-scene-b{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;object-fit:cover;z-index:-3;pointer-events:none;
   transition:opacity .9s ease;animation:aero-drift var(--aero-drift,70s) ease-in-out infinite alternate;transform-origin:50% 60%}
 @keyframes aero-drift{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.07) translate(-1.2%,-.8%)}}
@@ -492,6 +597,15 @@ html,body,#app-mount,[class*=appMount],[class*=bg_]{background:transparent!impor
 html[data-aero-light]{color-scheme:only light!important}
 /* by day the scene stays bright: dark text with a white edge reads on it without a heavy veil */
 html[data-aero-light] #aero-veil{background:color-mix(in srgb,var(--aero-veil) 18%,transparent)}
+/* caustic light on the scene: two big copies of the tile sliding one tile along and round again, which the browser
+   moves on its own (no script runs for it). Under water only, so in Aqua */
+#aero-caustics{position:fixed;inset:0;z-index:-3;pointer-events:none;overflow:hidden;opacity:.34;transition:opacity .9s ease}
+#aero-caustics[data-night]{opacity:.2}
+#aero-caustics canvas{position:absolute;left:0;top:0;will-change:transform}
+#aero-caustics .ca{animation:aero-ca var(--aero-ca-a,40s) linear infinite}
+#aero-caustics .cb{animation:aero-cb var(--aero-ca-b,56s) linear infinite}
+@keyframes aero-ca{from{transform:translate(0,0)}to{transform:translate(-512px,-512px)}}
+@keyframes aero-cb{from{transform:translate(0,-704px)}to{transform:translate(-704px,0)}}
 `;
     // the live layers carry their own style, since the front one also appears where no site sheet is loaded
     const BACK_CSS = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none';
@@ -536,22 +650,118 @@ html[data-aero-light] #aero-veil{background:color-mix(in srgb,var(--aero-veil) 1
         },
     };
 
+    /* ── drawn once at start: the glossy pointer, and liquid glass for the site bars ── */
+
+    const Look = {
+        cursor: null, liquid: null,
+        make() {
+            if (this.cursor) return;
+            try {
+                // an Aero pointer: a pale glassy arrow with a deep blue edge and a gloss down its left side
+                const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d');
+                const path = () => { x.beginPath(); x.moveTo(3, 2); x.lineTo(3, 25); x.lineTo(9, 19.5); x.lineTo(13, 29); x.lineTo(17, 27.2); x.lineTo(13, 18); x.lineTo(21, 18); x.closePath(); };
+                const g = x.createLinearGradient(3, 2, 18, 28); g.addColorStop(0, '#ffffff'); g.addColorStop(.55, '#cdeeff'); g.addColorStop(1, '#7cc6f4');
+                x.shadowColor = 'rgba(0,30,70,.45)'; x.shadowBlur = 3; x.shadowOffsetY = 1.5; path(); x.fillStyle = g; x.fill();
+                x.shadowColor = 'transparent'; x.lineWidth = 1.4; x.strokeStyle = '#1b5a98'; x.lineJoin = 'round'; path(); x.stroke();
+                x.save(); path(); x.clip(); const h = x.createLinearGradient(3, 0, 11, 0); h.addColorStop(0, 'rgba(255,255,255,.95)'); h.addColorStop(1, 'rgba(255,255,255,0)');
+                x.fillStyle = h; x.fillRect(3, 2, 8, 20); x.restore();
+                this.cursor = `url("${c.toDataURL('image/png')}") 3 2`;
+                // liquid glass: a map that pushes what's behind inward near the edges, so the bar's rim bends it like a lens
+                const m = document.createElement('canvas'); m.width = m.height = 96; const mx = m.getContext('2d'), img = mx.createImageData(96, 96), b = .16;
+                for (let j = 0; j < 96; j++) for (let i = 0; i < 96; i++) {
+                    const u = (i + .5) / 96, v = (j + .5) / 96;
+                    const sx = Math.sign(.5 - u) * Math.max(0, 1 - Math.min(u, 1 - u) / b) ** 2, sy = Math.sign(.5 - v) * Math.max(0, 1 - Math.min(v, 1 - v) / b) ** 2;
+                    const o = (j * 96 + i) * 4; img.data[o] = 128 + 127 * sx; img.data[o + 1] = 128 + 127 * sy; img.data[o + 2] = 128; img.data[o + 3] = 255;
+                }
+                mx.putImageData(img, 0, 0);
+                const svg = `<svg xmlns='http://www.w3.org/2000/svg'><filter id='lg' x='0' y='0' width='1' height='1' primitiveUnits='objectBoundingBox' color-interpolation-filters='sRGB'>`
+                    + `<feImage href='${m.toDataURL('image/png')}' x='0' y='0' width='1' height='1' preserveAspectRatio='none' result='m'/>`
+                    + `<feDisplacementMap in='SourceGraphic' in2='m' scale='0.05' xChannelSelector='R' yChannelSelector='G'/></filter></svg>`;
+                this.liquid = `url("data:image/svg+xml,${encodeURIComponent(svg)}#lg")`;
+            } catch { /* no canvas here: the system pointer and plain glass stay */ }
+        },
+        vars() {
+            this.make();
+            if (siteOn() && this.cursor) { de.style.setProperty('--aero-cursor', this.cursor); de.style.setProperty('--aero-liquid', this.liquid); }
+            else { de.style.removeProperty('--aero-cursor'); de.style.removeProperty('--aero-liquid'); }
+        },
+    };
+
+    /* ── caustic light: rippling sea light over the scene, and faintly over every panel ── */
+
+    const Caustic = {
+        tile: null, faint: null, loading: null, wrap: null,
+        load() {
+            if (this.loading) return;
+            this.loading = resourceBytes('caustic').then(b => createImageBitmap(new Blob([b], { type: 'image/webp' }))).then(bmp => {
+                this.tile = bmp;
+                // the panels' copy: the same tile at 256px, a faint sea blue that shows on light glass and dark alike (a
+                // background layer has no opacity of its own, so the faintness is in the picture)
+                const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+                x.drawImage(bmp, 0, 0, 256, 256); x.globalCompositeOperation = 'source-in'; x.fillStyle = 'rgba(120,205,255,.2)'; x.fillRect(0, 0, 256, 256);
+                this.faint = `url("${c.toDataURL('image/png')}")`;
+                if (A.on) { this.vars(); this.mount(); }
+            }, e => { this.loading = null; log('the caustic light could not be loaded: ' + (e && e.message)); });
+        },
+        // the panels: a variable on <html> reaches every shadow root; without it the layer is empty and paused
+        vars() {
+            const on = A.on && A.s.caustics;
+            if (on) this.load();
+            if (on && this.faint) {
+                if (de.style.getPropertyValue('--aero-caustic') !== this.faint) de.style.setProperty('--aero-caustic', this.faint);
+                de.style.setProperty('--aero-caustic-play', 'running');
+            } else { de.style.removeProperty('--aero-caustic'); de.style.removeProperty('--aero-caustic-play'); }
+        },
+        // the scene: only on the five sites, only where the scene is under water
+        mount() {
+            if (!(A.on && A.s.caustics && siteOn() && A.s.style !== 'lava' && this.tile && Scene.b)) { this.unmount(); return; }
+            if (!this.wrap) {
+                this.wrap = document.createElement('div'); this.wrap.id = 'aero-caustics'; this.wrap.setAttribute('aria-hidden', 'true');
+                for (const k of ['ca', 'cb']) { const c = document.createElement('canvas'); c.className = k; this.wrap.append(c); }
+                Scene.b.after(this.wrap); this.w = this.h = 0;
+            }
+            this.wrap.dataset.style = A.s.style;
+            this.wrap.toggleAttribute('data-night', night());
+            this.wrap.style.setProperty('--aero-ca-a', Math.round(40 / A.s.speed) + 's');
+            this.wrap.style.setProperty('--aero-ca-b', Math.round(56 / A.s.speed) + 's');
+            this.size();
+        },
+        // each copy is the window plus one tile, drawn at half size (the light is soft) and shown at full size
+        size() {
+            if (!this.wrap || (this.w === innerWidth && this.h === innerHeight)) return;
+            this.w = innerWidth; this.h = innerHeight;
+            [[this.wrap.children[0], 512], [this.wrap.children[1], 704]].forEach(([c, T]) => {
+                c.width = Math.ceil((this.w + T) / 2); c.height = Math.ceil((this.h + T) / 2);
+                c.style.width = (this.w + T) + 'px'; c.style.height = (this.h + T) + 'px';
+                const x = c.getContext('2d'), pat = x.createPattern(this.tile, 'repeat');
+                pat.setTransform(new DOMMatrix().scale(T / 2 / this.tile.width));
+                x.fillStyle = pat; x.fillRect(0, 0, c.width, c.height);
+            });
+        },
+        unmount() { this.wrap?.remove(); this.wrap = null; },
+    };
+
     /* ── the live layer: sprites drifting behind the page, splashes and a few bubbles in front ── */
 
     const KINDS = {
         // weight in the mix for each style, how it moves, its size range in css px
         bubble: { lava: 5, aqua: 6, sprite: 'bubble', size: [16, 64] },
         globe: { lava: .35, aqua: 0, sprite: 'globe', size: [90, 130] },
-        fish: { lava: .7, aqua: 2.6, sprite: ['fish-yellow', 'fish-clown', 'fish-tang'], size: [60, 110], fish: true },
+        fish: { lava: .7, aqua: 2.6, sprite: ['fish-yellow', 'fish-clown', 'fish-tang', 'goldfish', 'fish-trigger', 'fish-angel'], size: [60, 110], fish: true },
         jelly: { lava: .3, aqua: .8, sprite: 'jelly', size: [70, 110], fish: true },
         gadget: { lava: 1.2, aqua: .5, sprite: ['player', 'phone', 'controller'], size: [70, 110], gadget: true },
+        disc: { lava: .8, aqua: .3, sprite: ['cd', 'minidisc'], size: [56, 90], gadget: true },
+        keepsake: { lava: .6, aqua: .4, sprite: ['butterfly', 'drop-globe', 'heart-tank', 'city-sphere'], size: [70, 120] },
+        star: { lava: .8, aqua: .2, sprite: ['star', 'note'], size: [26, 48] },
         leaf: { lava: 1.4, aqua: .3, sprite: 'leaf', size: [46, 80] },
         drop: { lava: .6, aqua: 0, sprite: 'drop', size: [26, 44] },
+        // glowing jellyfish lamps, by night only
+        lamp: { lava: .3, aqua: .5, sprite: 'jelly-lamp', size: [80, 120], night: true },
     };
     const COUNT = { calm: 10, full: 20, max: 34 };
     const rnd = (a, b) => a + Math.random() * (b - a);
     const Live = {
-        back: null, front: null, things: [], fx: [], raf: 0, last: 0, dpr: 1, w: 0, h: 0,
+        back: null, front: null, things: [], fx: [], sparks: [], raf: 0, last: 0, dpr: 1, w: 0, h: 0, px: null, py: null,
         // full: the sprites behind the page too (the five sites); otherwise only the front layer, for splashes
         mount(full) {
             if (this.front && !!this.back === full) return;
@@ -562,11 +772,13 @@ html[data-aero-light] #aero-veil{background:color-mix(in srgb,var(--aero-veil) 1
             this.size(); if (full) this.fill();
             this.onResize = () => this.size(); addEventListener('resize', this.onResize);
             this.onVis = () => { if (!document.hidden) this.loop(); }; document.addEventListener('visibilitychange', this.onVis);
+            this.onMove = e => { this.px = e.clientX; this.py = e.clientY; }; addEventListener('pointermove', this.onMove, { passive: true, capture: true });
             this.loop();
         },
         unmount() {
             cancelAnimationFrame(this.raf); this.raf = 0;
             removeEventListener('resize', this.onResize); document.removeEventListener('visibilitychange', this.onVis);
+            removeEventListener('pointermove', this.onMove, { capture: true }); this.px = this.py = null; this.sparks = [];
             this.back?.remove(); this.front?.remove(); this.back = this.front = null; this.things = []; this.fx = [];
         },
         size() {
@@ -576,7 +788,7 @@ html[data-aero-light] #aero-veil{background:color-mix(in srgb,var(--aero-veil) 1
         mix() {
             const s = A.s, out = [];
             for (const [k, v] of Object.entries(KINDS)) {
-                if ((v.fish && !s.fish) || (v.gadget && !s.gadgets)) continue;
+                if ((v.fish && !s.fish) || (v.gadget && !s.gadgets) || (v.night && !night())) continue;
                 if (v[s.style] > 0) out.push([k, v[s.style]]);
             }
             return out;
@@ -588,13 +800,25 @@ html[data-aero-light] #aero-veil{background:color-mix(in srgb,var(--aero-veil) 1
             const t = { kind, name: names[(Math.random() * names.length) | 0], size: sz, x: rnd(0, w), y: rnd(0, h), vx: 0, vy: 0, rot: rnd(-.4, .4), vr: 0, ph: rnd(0, 6.28), a: rnd(.75, .95) };
             if (kind === 'bubble') { t.vy = -rnd(22, 60); if (!anywhere) t.y = h + sz; }
             else if (kind === 'fish') { t.vx = (Math.random() < .5 ? -1 : 1) * rnd(40, 90); t.rot = 0; if (!anywhere) t.x = t.vx > 0 ? -sz : w + sz; }
-            else if (kind === 'jelly') { t.vy = -rnd(10, 20); t.rot = 0; if (!anywhere) t.y = h + sz; }
+            else if (kind === 'jelly' || kind === 'lamp') { t.vy = -rnd(8, 18); t.rot = 0; if (!anywhere) t.y = h + sz; }
             else if (kind === 'leaf' || kind === 'drop') { t.vy = rnd(14, 32) * (kind === 'drop' ? 1.8 : 1); t.vr = rnd(-.5, .5); if (!anywhere) t.y = -sz; }
             else { t.vx = rnd(-16, 16); t.vy = rnd(-10, 10); t.vr = rnd(-.12, .12); if (!anywhere) { if (Math.random() < .5) t.x = t.vx > 0 ? -sz : w + sz; else t.y = t.vy > 0 ? -sz : h + sz; } }
             sprite(t.name);
             return t;
         },
         fill() { this.things = []; const n = COUNT[A.s.density]; for (let i = 0; i < n; i++) { const t = this.spawn(true); if (t) this.things.push(t); } },
+        // a ripple wherever you click on the page: two rings, no droplets, no sound
+        ripple(x, y) {
+            if (!A.s.splash || !this.front) return;
+            this.fx.push({ ring: true, x, y, life: 0, max: .7, big: 1.5 }, { ring: true, x, y, life: -.12, max: .62, big: 1 });
+            this.loop();
+        },
+        // a bubble you point at or click bursts into droplets
+        pop(t) {
+            for (let i = 0; i < 7; i++) { const a = rnd(0, 6.28), v = rnd(60, 150); this.fx.push({ x: t.x, y: t.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, life: 0, max: rnd(.35, .55), size: Math.max(5, t.size * .22) }); }
+            this.fx.push({ ring: true, x: t.x, y: t.y, life: 0, max: .35, big: t.size / 46 });
+            sprite('drop');
+        },
         splash(x, y) {
             if (!A.s.splash || !this.front) return;
             for (let i = 0; i < 9; i++) { const a = rnd(0, 6.28), v = rnd(120, 260); this.fx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 90, life: 0, max: rnd(.5, .8), size: rnd(10, 18) }); }
@@ -612,27 +836,51 @@ html[data-aero-light] #aero-veil{background:color-mix(in srgb,var(--aero-veil) 1
             const sp = A.s.speed, w = this.w, h = this.h, pad = 140;
             const bx = this.back && this.back.getContext('2d');
             if (bx) { bx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); bx.clearRect(0, 0, w, h); }
+            const pulse = Pulse.read();   // 0 to 1 with the song's low end, on YouTube Music while it plays
             for (let i = 0; bx && i < this.things.length; i++) {
                 const t = this.things[i]; t.ph += dt * sp;
                 t.x += t.vx * dt * sp; t.y += t.vy * dt * sp; t.rot += t.vr * dt * sp;
                 let ox = 0, oy = 0, sc = 1;
-                if (t.kind === 'bubble') ox = Math.sin(t.ph * 1.6) * 9;
+                if (t.kind === 'bubble') {
+                    ox = Math.sin(t.ph * 1.6) * 9; sc = 1 + pulse * .14;
+                    if (this.px != null && Math.hypot(t.x + ox - this.px, t.y - this.py) < t.size * .5) { this.pop({ x: t.x + ox, y: t.y, size: t.size }); this.things[i] = this.spawn(false) || t; continue; }
+                }
                 else if (t.kind === 'fish') oy = Math.sin(t.ph * 1.1) * 12;
-                else if (t.kind === 'jelly') sc = 1 + Math.sin(t.ph * 2.2) * .06;
+                else if (t.kind === 'jelly' || t.kind === 'lamp') sc = 1 + Math.sin(t.ph * 2.2) * .06;
                 else if (t.kind === 'leaf') ox = Math.sin(t.ph * .9) * 28;
                 if (t.x < -pad - t.size || t.x > w + pad + t.size || t.y < -pad - t.size || t.y > h + pad + t.size) { this.things[i] = this.spawn(false) || t; continue; }
                 const bmp = sprites[t.name];
                 if (!bmp) { sprite(t.name); continue; }
-                bx.save(); bx.globalAlpha = t.a; bx.translate(t.x + ox, t.y + oy); bx.rotate(t.rot);
+                // a star or note twinkles; a lamp throws a soft green-blue glow around itself
+                bx.save(); bx.globalAlpha = t.kind === 'star' ? t.a * (.7 + .3 * Math.sin(t.ph * 3.1)) : t.a; bx.translate(t.x + ox, t.y + oy); bx.rotate(t.rot);
+                if (t.kind === 'lamp') {
+                    const r = t.size * (.95 + Math.sin(t.ph * 2.2) * .08 + pulse * .3), g = bx.createRadialGradient(0, -t.size * .12, 0, 0, -t.size * .12, r);
+                    g.addColorStop(0, 'rgba(150,255,210,.42)'); g.addColorStop(1, 'rgba(150,255,210,0)');
+                    bx.globalCompositeOperation = 'lighter'; bx.fillStyle = g; bx.fillRect(-r, -r - t.size * .12, r * 2, r * 2); bx.globalCompositeOperation = 'source-over';
+                }
                 bx.scale(t.kind === 'fish' && t.vx < 0 ? -sc : sc, sc);
                 const s = t.size, ar = bmp.height / bmp.width; bx.drawImage(bmp, -s / 2, -s * ar / 2, s, s * ar); bx.restore();
             }
+            // sparkles by day: a few four-pointed glints that bloom and fade across the scene
+            if (bx && !A.night) {
+                if (this.sparks.length < 6 && Math.random() < dt * 2.2) this.sparks.push({ x: rnd(0, w), y: rnd(0, h * .75), life: 0, max: rnd(.7, 1.3), size: rnd(8, 18) });
+                this.sparks = this.sparks.filter(k => (k.life += dt) < k.max);
+                bx.globalCompositeOperation = 'lighter';
+                for (const k of this.sparks) {
+                    const q = Math.sin(Math.PI * k.life / k.max), r = k.size * q;
+                    const g = bx.createRadialGradient(k.x, k.y, 0, k.x, k.y, r); g.addColorStop(0, `rgba(255,255,255,${.85 * q})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+                    bx.fillStyle = g; bx.fillRect(k.x - r, k.y - r, r * 2, r * 2);
+                    bx.fillRect(k.x - r * 2.2, k.y - .8, r * 4.4, 1.6); bx.fillRect(k.x - .8, k.y - r * 2.2, 1.6, r * 4.4);
+                }
+                bx.globalCompositeOperation = 'source-over';
+            } else this.sparks.length = 0;
+            Pulse.rim(pulse);
             const fx = this.front.getContext('2d'); fx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); fx.clearRect(0, 0, w, h);
             const drop = sprites.drop;
-            this.fx = this.fx.filter(f => (f.life += dt) < f.max);
+            this.fx = this.fx.filter(f => (f.life += dt) < f.max);   // a ring can start a moment late (life below 0)
             for (const f of this.fx) {
                 const k = f.life / f.max;
-                if (f.ring) { fx.globalAlpha = (1 - k) * .8; fx.strokeStyle = '#fff'; fx.lineWidth = 2.5 * (1 - k) + .5; fx.beginPath(); fx.ellipse(f.x, f.y, 8 + k * 46, 4 + k * 20, 0, 0, 6.283); fx.stroke(); continue; }
+                if (f.ring) { if (k < 0) continue; const b = f.big || 1; fx.globalAlpha = (1 - k) * .8; fx.strokeStyle = '#fff'; fx.lineWidth = 2.5 * (1 - k) + .5; fx.beginPath(); fx.ellipse(f.x, f.y, (8 + k * 46) * b, (4 + k * 20) * b, 0, 0, 6.283); fx.stroke(); continue; }
                 f.vy += 520 * dt; f.x += f.vx * dt; f.y += f.vy * dt;
                 fx.globalAlpha = 1 - k;
                 if (drop) fx.drawImage(drop, f.x - f.size / 2, f.y - f.size * .6, f.size, f.size * 1.2);
@@ -642,6 +890,42 @@ html[data-aero-light] #aero-veil{background:color-mix(in srgb,var(--aero-veil) 1
             if (!this.fx.length && !this.back) this.last = 0;
             this.loop();
         },
+    };
+
+    /* ── the music pulse: YouTube Music's song, felt in the bubbles and the panel rims ── */
+
+    // It listens to a copy of the song (captureStream), so the sound you hear is never routed through it and can't be
+    // cut off by it. Only on YouTube Music, only while the setting is on.
+    const Pulse = {
+        ctx: null, src: null, an: null, data: null, el: null, v: 0, sent: -1, at: 0,
+        attach() {
+            if (SITE !== 'ytm' || !A.s.pulse) return;
+            const v = document.querySelector('video');
+            if (!v || v === this.el || !v.captureStream) return;
+            try {
+                const st = v.captureStream(); if (!st.getAudioTracks().length) return;
+                this.ctx = this.ctx || new AudioContext();
+                try { this.src?.disconnect(); } catch {}
+                this.src = this.ctx.createMediaStreamSource(st); this.an = this.ctx.createAnalyser(); this.an.fftSize = 256; this.an.smoothingTimeConstant = .6;
+                this.src.connect(this.an); this.data = new Uint8Array(this.an.frequencyBinCount); this.el = v;
+            } catch { this.el = v; /* this video can't be listened to: no pulse, nothing else changes */ }
+        },
+        read() {
+            if (!this.an || !A.s.pulse || !this.el || this.el.paused) { this.v *= .85; return this.v < .01 ? 0 : this.v; }
+            if (this.ctx.state === 'suspended') return this.v;
+            this.an.getByteFrequencyData(this.data);
+            let e = 0; for (let i = 1; i < 7; i++) e += this.data[i];
+            e = Math.max(0, e / (6 * 255) - .35) / .65;                     // the kick and the bass, above a floor
+            this.v = Math.max(e, this.v * .82); return this.v;
+        },
+        // the panel rims: a variable on <html>, changed at most 8 times a second and only when it moves
+        rim(v) {
+            const now = performance.now(); if (now - this.at < 125) return;
+            const q = Math.round(v * 10) / 10; if (q === this.sent) return;
+            this.at = now; this.sent = q;
+            if (q) de.style.setProperty('--aero-pulse', String(q)); else de.style.removeProperty('--aero-pulse');
+        },
+        stop() { try { this.src?.disconnect(); this.ctx?.close(); } catch {} this.ctx = this.src = this.an = this.el = null; this.v = 0; this.sent = -1; },
     };
 
     /* ── sounds: soft glass and bubble sounds, made on the spot (no audio files) ── */
@@ -671,6 +955,8 @@ html[data-aero-light] #aero-veil{background:color-mix(in srgb,var(--aero-veil) 1
     // a click on any script's control: a splash where it landed and a sound for the kind of control
     function onPress(e) {
         if (!A.on) return;
+        if (Pulse.ctx && Pulse.ctx.state === 'suspended') Pulse.ctx.resume().catch(() => {});
+        Pulse.attach();
         const path = e.composedPath ? e.composedPath() : [];
         for (const el of path) {
             const g = el && el.getAttribute && el.getAttribute('data-gw');
@@ -682,6 +968,10 @@ html[data-aero-light] #aero-veil{background:color-mix(in srgb,var(--aero-veil) 1
             else continue;
             Live.splash(e.clientX, e.clientY);
             return;
+        }
+        // anywhere else on a restyled site: a ripple where you clicked, and any bubble under it pops
+        if (siteOn()) {
+            Live.px = e.clientX; Live.py = e.clientY; Live.ripple(e.clientX, e.clientY);
         }
     }
 
@@ -704,11 +994,11 @@ html[data-aero-light] #aero-veil{background:color-mix(in srgb,var(--aero-veil) 1
             A.mo = new MutationObserver(() => { const c = artColour(); if (String(c) !== String(A.art)) { A.art = c; refresh(); } });
             A.mo.observe(de, { attributes: true });
             // the site can switch its own light or dark; checked every 3 seconds, cheap
-            A.tick = setInterval(() => { if (de.style.getPropertyValue('--aero-veil') !== veil()) refresh(); }, 3000);
+            A.tick = setInterval(() => { if (de.style.getPropertyValue('--aero-veil') !== veil() || A.night !== night()) refresh(); if (A.s.pulse) Pulse.attach(); else if (Pulse.ctx) Pulse.stop(); }, 3000);
             // Time of day set to Device follows the device as it changes
             A.mq = matchMedia('(prefers-color-scheme: dark)'); A.onScheme = () => { if (A.s.time === 'auto') refresh(); }; A.mq.addEventListener('change', A.onScheme);
             document.addEventListener('pointerdown', onPress, true);
-            A.onResize = () => { clearTimeout(A.rs); A.rs = setTimeout(() => Scene.show(), 400); }; addEventListener('resize', A.onResize);
+            A.onResize = () => { clearTimeout(A.rs); A.rs = setTimeout(() => { Scene.show(); Caustic.size(); }, 400); }; addEventListener('resize', A.onResize);
         }
         setSkip(); refresh();
     }
@@ -718,17 +1008,17 @@ html[data-aero-light] #aero-veil{background:color-mix(in srgb,var(--aero-veil) 1
             de.setAttribute('data-aero-site', SITE);
             if (lightUI()) de.setAttribute('data-aero-light', ''); else de.removeAttribute('data-aero-light');
             if (!A.siteStyle) { A.siteStyle = document.createElement('style'); A.siteStyle.id = 'aero-site'; (document.head || de).append(A.siteStyle); }
-            const css = SCENE_CSS + '\n' + SITE_CSS[SITE];
+            const css = SCENE_CSS + '\n' + SITE_COMMON + (SITE === 'ytm' || SITE === 'youtube' ? MEDIA_CSS : '') + SITE_CSS[SITE];
             if (A.siteStyle.textContent !== css) A.siteStyle.textContent = css;
             de.style.setProperty('--aero-drift', Math.round(70 / A.s.speed) + 's');
             if (!A.veil) { A.veil = document.createElement('div'); A.veil.id = 'aero-veil'; A.veil.setAttribute('aria-hidden', 'true'); de.append(A.veil); }
-            Scene.mount(); Scene.show();
-            const sig = [A.s.style, A.s.density, A.s.fish, A.s.gadgets].join();
+            Scene.mount(); Scene.show(); Caustic.mount();
+            const sig = [A.s.style, A.s.density, A.s.fish, A.s.gadgets, night()].join();
             if (!Live.back) { Live.mount(true); Live.sig = sig; } else if (Live.sig !== sig) { Live.sig = sig; Live.fill(); }
         } else {
             de.removeAttribute('data-aero-site'); de.removeAttribute('data-aero-light'); de.style.removeProperty('--aero-drift');
             A.siteStyle?.remove(); A.siteStyle = null; A.veil?.remove(); A.veil = null;
-            Scene.unmount();
+            Caustic.unmount(); Scene.unmount();
             // splashes still answer the panels' controls off the five sites: a front layer only
             if (A.s.splash) Live.mount(false); else Live.unmount();
         }
@@ -742,7 +1032,7 @@ html[data-aero-light] #aero-veil{background:color-mix(in srgb,var(--aero-veil) 1
         de.removeAttribute('data-aero-site'); de.removeAttribute('data-aero-light');
         for (const v of VARS.concat('--aero-drift')) de.style.removeProperty(v);
         A.sheet?.remove(); A.sheet = null; A.siteStyle?.remove(); A.siteStyle = null; A.veil?.remove(); A.veil = null;
-        Scene.unmount(); Live.unmount(); Sound.stop();
+        Caustic.unmount(); Scene.unmount(); Live.unmount(); Sound.stop(); Pulse.stop();
     }
 
     // The script's own work. start() runs once on page load; apply() runs on load and whenever a
@@ -948,7 +1238,7 @@ button{cursor:pointer}
 .label{display:flex;align-items:center;gap:7px;font:600 10.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink);margin-bottom:10px}
 .label::before{content:"";width:5px;height:5px;transform:rotate(45deg);background:var(--ink);box-shadow:0 0 6px rgba(var(--a-rgb),.9)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:30px}
-.row+.row,.row+.fold,.fold+.row{margin-top:10px}
+.row+.row,.row+.fold,.fold+.row,.fold+.fold{margin-top:10px}
 .tx{min-width:0}
 .t{font-weight:500}
 .d,.cnt{font-size:11.5px;color:var(--sub);margin-top:1px}
