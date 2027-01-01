@@ -746,6 +746,16 @@ if wants(of_tool, *[p in changed for p in ('desktop/molten-tools', 'desktop/molt
     ok(r.returncode == 0 or any(not l.startswith('== ') for l in lines), 'the switching-off test failed: ' + ((r.stderr.strip().splitlines() or ['no output'])[-1]))
     if r.returncode == 0: print('  ✓ turning a Molten script or its lava off leaves no layer, no wax and nothing pushing the page, and on brings it back')
 
+# tools/aero/composetest.py: Aero Bubble's compositor draws the scenes the way tools/aero/build.py renders them
+ae_tool = git('diff', '--quiet', 'origin/main', '--', 'tools/aero', 'assets/aero').returncode != 0
+if wants(ae_tool):
+    head('aero scenes')
+    r = subprocess.run([sys.executable, f'{HERE}/aero/composetest.py'], capture_output=True, text=True)
+    lines = [l for l in r.stdout.splitlines() if l.strip().startswith('✗')]
+    for l in lines: ok(False, l.strip()[2:])
+    ok(r.returncode == 0 or lines, 'the aero compositor test failed: ' + ((r.stderr.strip().splitlines() or ['no output'])[-1]))
+    if r.returncode == 0: print('  ✓ every Aero Bubble scene recolours in the browser exactly as it was rendered')
+
 # tools/tests/hooktest.py: every script lets add-ons in, and an add-on leaves nothing behind
 hk_tool = git('diff', '--quiet', 'origin/main', '--', 'tools/tests/hooktest.py', 'tools/tests/hooktest.js', 'tools/frame.py').returncode != 0
 if wants(hk_tool, *changed):

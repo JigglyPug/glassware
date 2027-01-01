@@ -28,6 +28,8 @@ tools/seeds/, tools/kit/              demo data for screenshots and tests; the n
 tools/siblings.json                   the features sibling scripts share, and why one goes without (see Where a script runs)
 tools/lava/                           the lava's motion (core.js) and the Enhanced lava renderer (lava.js), stamped into
                                       the lava scripts by tools/lava.py
+tools/aero/                           Aero Bubble's offline renderer (build.py, render.js and the scene and sprite shaders) and
+                                      its compositor (compose.js); assets/aero/ holds what it renders (never edit those by hand)
 tools/trailer/                        rebuilds the landing page's trailer (assets/trailer/); its README says how the
                                       trailer is put together, scenes.json maps every scene by frame
 ```
@@ -391,6 +393,17 @@ their code, so it covers scripts added after it.
   decoration, sound and motion. Everything else in this file still holds and is still checked: control sizes and the
   frame, contrast in both themes, nothing spilling or overlapping, folds, live updates, the fixed wording, plain words,
   privacy and security, and off means gone.
+- **Aero Bubble's scenes are rendered, not drawn.** `python3 tools/aero/build.py` ray-traces each scene (Frutiger Lava
+  and Aqua underwater, day and night, desktop 1920×1080 and phone 1080×1920) in a headless browser's software GL, so it
+  runs the same anywhere and never on someone's graphics card, into `assets/aero/`. The scenes take their colour from
+  the page's art without rendering again: every shader is affine in its wax colour `W`, channel by channel, so each scene
+  is stored as E (black wax) and D (light per unit of wax colour), and the script draws E + art × D through one tone
+  curve. A shader may only use `W` in ways that keep that true (sums and fixed multiples, never `W` times `W`), and only
+  `sst()`, never `smoothstep()`. The build fails on a NaN or negative pixel. Sprites are rendered over black and over
+  white, which gives their see-through edges. `python3 tools/aero/composetest.py` checks that the script's compositor
+  (`aeroCompose`, between `aero:compose` markers) matches the build's curve on every scene; `tools/check.py` runs it
+  when anything in `tools/aero/` or `assets/aero/` changes. A full rebuild takes about 45 minutes, so rebuild only
+  what changed (`build.py <name> …`) and look at what it writes before committing.
 - `tools/tests/hooktest.py` opens every script's panel and plays a made-up add-on against it: listed, nothing tagged or
   copied before it turns on, the sheet reaching the panel (closed shadow roots too), the main parts tagged, a sheet
   change reaching it, skipping undoing it, and nothing left when it turns off. `tools/check.py` runs it when a script,
