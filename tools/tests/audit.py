@@ -95,7 +95,7 @@ def audit(p, w, h, phone, hostile=False, theme='dark'):
     return json.loads(line[6:])
 
 def selftest():
-    """The fill-the-row checks prove themselves on tools/tests/fixtures/rows.user.js: its bunched day picker and
+    """The row checks prove themselves on tools/tests/fixtures/rows.user.js: its bunched day picker and
     lopsided stat columns and its touching settings rows must be flagged, and the same rows done right must not be."""
     out = []
     def run(q):
@@ -105,7 +105,7 @@ def selftest():
     bad, good = run(''), run('?good')
     if bad is None or good is None: return ['self-test could not run']
     for kind in ('bunched group', 'lopsided columns', 'rows touching'):
-        if not any(f'| {kind} |' in i for i in bad): out.append(f'self-test: the bunched sample was not flagged for "{kind}"')
+        if not any(f'| {kind} |' in i for i in bad): out.append(f'self-test: the bad sample was not flagged for "{kind}"')
         if any(f'| {kind} |' in i for i in good): out.append(f'self-test: the good sample was flagged for "{kind}"')
     return out
 
