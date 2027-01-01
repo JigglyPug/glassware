@@ -47,6 +47,9 @@ BUDGET = {
 # alone, several runs): Molten for Discord's page work per round runs 3.5 to 5 ms (December 2026), so 5 failed at random.
 BUDGET_FOR = {
     'desktop/molten-for-discord': {'ms_per_round': 8.0},
+    # Aero Bubble draws its sprites 30 times a second on the sites it restyles: under 6 ms a quiet second alone, 7.9 once
+    # in a push (December 2026), so 6 sat on the edge
+    'desktop/aero-bubble': {'idle_ms_per_s': 12.0},
 }
 TAGS = {
     'youtube.com': ['ytd-rich-item-renderer', 'ytd-video-renderer', 'ytd-compact-video-renderer', 'ytd-comment-thread-renderer'],
