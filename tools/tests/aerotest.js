@@ -9,7 +9,7 @@
   // everything Aero Bubble can leave in the page
   const traces = () => ({
     sheet: !!document.getElementById('gw-addon-sheet'), site: !!document.getElementById('aero-site'),
-    addon: de.hasAttribute('data-gw-addon'), aeroSite: de.getAttribute('data-aero-site'), skip: de.getAttribute('data-gw-skip'),
+    addon: de.hasAttribute('data-gw-addon'), aeroSite: de.getAttribute('data-aero-site'), light: de.hasAttribute('data-aero-light'), skip: de.getAttribute('data-gw-skip'),
     vars: [...de.style].filter(v => v.startsWith('--aero')),
     layers: ['aero-scene', 'aero-scene-b', 'aero-veil', 'aero-live', 'aero-front'].filter(id => document.getElementById(id)),
     copies: all().filter(e => e.tagName === 'STYLE' && e.hasAttribute('data-gw-addon')).length,
@@ -30,7 +30,7 @@
     out.recoloured = await poll(() => { const s = sceneInfo(); return s && before && String(s.px) !== String(before.px) ? s : null; }, 15000);
     de.removeAttribute('data-gw-art-molten-tools'); await w(300);
     out.gelBack = getComputedStyle(de).getPropertyValue('--aero-gel').trim();
-  } else if (C === 'elsewhere' || C === 'offsite' || C === 'skip') {
+  } else if (C === 'elsewhere' || C === 'offsite' || C === 'skip' || C === 'night') {
     await w(1500); out.on = traces();
   } else if (C === 'prism') {
     // Prism's closed panel gets Aero's sheet through the hook

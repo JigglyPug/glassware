@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 1.1.0 · 2026-12-31
+
+- A Time of day choice: Day, Night, or your device's light or dark. It starts on Day.
+- By day, YouTube Music turns light: white frosted bars, a white search box, glossy chips and dark text. The other sites get light glass when they're in their own light theme.
+- Chrome's forced dark mode no longer turns the light glass dark.
+- Tabs in every panel are glossy pills, the picked one in Aqua blue; the close button is red gel.
+- A few fish and jellies swim in Frutiger Lava too.
+
 ## 1.0.0 · 2026-12-31
 
 - First release.

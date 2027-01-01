@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Aero Bubble
 // @namespace    jigglypug
-// @version      1.0.0
+// @version      1.1.0
 // @description  An add-on that restyles every Glassware script and the sites they run on in a glossy Frutiger look: lava under glass or an Aqua sea, with bubbles, fish and sound. Optional; turn it off and everything goes back.
 // @match        *://*/*
 // @grant        GM_getValue
@@ -99,6 +99,27 @@
                                                 ]
                                         ],
                                         "default": "lava"
+                                },
+                                {
+                                        "key": "time",
+                                        "type": "choice",
+                                        "title": "Time of day",
+                                        "desc": "Device follows your light or dark setting",
+                                        "options": [
+                                                [
+                                                        "day",
+                                                        "Day"
+                                                ],
+                                                [
+                                                        "night",
+                                                        "Night"
+                                                ],
+                                                [
+                                                        "auto",
+                                                        "Device"
+                                                ]
+                                        ],
+                                        "default": "day"
                                 },
                                 {
                                         "key": "density",
@@ -201,7 +222,7 @@
         ]
     };
     const ICON_SRC = 'data:image/webp;base64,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'; // app icon (assets/icons), embedded by tools/panel_icons.py
-    const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '1.0.0';
+    const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '1.1.0';
     const HOST = location.hostname;
 
     /* ───────────────────────── storage ───────────────────────── */
@@ -320,6 +341,8 @@
     const GLOSS = 'linear-gradient(180deg,rgba(255,255,255,.78) 0,rgba(255,255,255,.26) 46%,rgba(255,255,255,0) 52%,rgba(255,255,255,.14) 100%)';
     const SOFTGLOSS = 'linear-gradient(180deg,rgba(255,255,255,.42) 0,rgba(255,255,255,.1) 48%,rgba(255,255,255,0) 52%)';
     const GELFILL = 'linear-gradient(180deg,color-mix(in srgb,var(--aero-gel) 62%,#fff),var(--aero-gel) 56%,color-mix(in srgb,var(--aero-gel) 76%,#000))';
+    // the picked tab is Aqua blue whatever the art, dark enough under white text
+    const AQUAFILL = 'linear-gradient(180deg,#5fb6f2,#1f7fd0 56%,#125ea6)';
     const X3 = p => `[data-gw~=${p}][data-gw~=${p}][data-gw~=${p}]`;
     const GEL_ON = `background:${GLOSS},${GELFILL},var(--aero-gel)!important;color:var(--aero-ink)!important;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.45),0 1px 3px rgba(0,30,70,.3),0 0 14px -4px var(--aero-gel)!important`;
@@ -333,9 +356,17 @@
   border-color:rgba(255,255,255,.85)!important;
   box-shadow:0 0 0 1px color-mix(in srgb,var(--aero-tint) 50%,transparent),0 24px 60px -18px rgba(0,40,90,.55),inset 0 1px 0 #fff,inset 0 -1px 0 rgba(255,255,255,.3)!important}
 ${X3('icon')}{box-shadow:inset 0 11px 10px -7px rgba(255,255,255,.85),inset 0 -3px 6px rgba(0,30,80,.25),0 4px 14px -4px color-mix(in srgb,var(--aero-gel) 80%,transparent)!important}
-${X3('segments')},${X3('tabs')}{box-shadow:inset 0 1px 3px rgba(0,20,60,.22),0 1px 0 rgba(255,255,255,.55)!important}
-${X3('segment')}[data-gw~=selected],${X3('tab')}[data-gw~=selected],${X3('chip')}.on{${GEL_ON}}
-${X3('segment')}[data-gw~=selected] *,${X3('tab')}[data-gw~=selected] *{color:inherit!important}
+${X3('segments')}{box-shadow:inset 0 1px 3px rgba(0,20,60,.22),0 1px 0 rgba(255,255,255,.55)!important}
+${X3('tabs')}{background:none!important;box-shadow:none!important;gap:6px!important}
+${X3('tab')}{background:${SOFTGLOSS},color-mix(in srgb,currentColor 7%,transparent)!important;border:1px solid rgba(255,255,255,.7)!important;border-radius:999px!important;
+  box-shadow:0 1px 2px rgba(0,30,70,.16)!important}
+${X3('tab')}:is([data-gw~=selected],.on,[aria-selected=true],[aria-pressed=true]){background:${GLOSS},${AQUAFILL},#1f7fd0!important;color:#fff!important;border-color:rgba(255,255,255,.8)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 1px 4px rgba(0,40,100,.35),0 0 12px -4px #2f9be8!important}
+${X3('segment')}:is([data-gw~=selected],.on,[aria-checked=true],[aria-pressed=true]),${X3('chip')}.on{${GEL_ON}}
+${X3('close')}{background:${GLOSS},radial-gradient(120% 100% at 50% 110%,#ff8a7a,transparent 60%),linear-gradient(180deg,#f26b5b,#d62d20 60%,#a81b12),#d62d20!important;color:#fff!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.45),0 1px 3px rgba(120,10,0,.4)!important}
+${X3('mode')}{background:${GLOSS},color-mix(in srgb,currentColor 14%,transparent)!important;box-shadow:inset 0 1px 2px rgba(0,20,60,.25),0 1px 0 rgba(255,255,255,.6)!important}
+${X3('segment')}:is([data-gw~=selected],.on,[aria-checked=true],[aria-pressed=true]) *,${X3('tab')}:is([data-gw~=selected],.on,[aria-selected=true],[aria-pressed=true]) *,${X3('close')} *{color:inherit!important}
 ${X3('switch')}{background:${GLOSS},color-mix(in srgb,currentColor 18%,transparent)!important;
   box-shadow:inset 0 1px 3px rgba(0,20,60,.32),0 1px 0 rgba(255,255,255,.6)!important}
 ${X3('switch')}[aria-checked=true],${X3('switch')}:checked{background:${GLOSS},radial-gradient(120% 90% at 50% 115%,color-mix(in srgb,var(--aero-gel) 55%,#fff),transparent 62%),${GELFILL},var(--aero-gel)!important;
@@ -352,12 +383,31 @@ ${X3('lava-button')}{background:${GLOSS},${GELFILL},var(--aero-gel)!important;bo
 
     // The five sites, restyled so the scene shows through: their own backgrounds go, a veil in the page's own light or
     // dark keeps text readable, and the bars that stay on screen become glass.
-    const GLASSBAR = 'background:color-mix(in srgb,var(--aero-veil) 70%,transparent)!important;backdrop-filter:blur(18px) saturate(180%)!important;-webkit-backdrop-filter:blur(18px) saturate(180%)!important';
+    const GLASSBAR = 'background:linear-gradient(180deg,color-mix(in srgb,var(--aero-veil) 86%,transparent),color-mix(in srgb,var(--aero-veil) 62%,transparent))!important;'
+        + 'backdrop-filter:blur(20px) saturate(180%)!important;-webkit-backdrop-filter:blur(20px) saturate(180%)!important;'
+        + 'box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 8px 24px -14px rgba(0,50,100,.35)!important';
+    // YouTube Music by day: it only comes dark, so its text, icons and menus turn light here (tried on the real site).
+    // Its logo is a picture with white lettering, so it gets a thin navy edge instead of a swap.
+    const INK = '#0b2239', INK2 = 'rgba(11,34,57,.68)';
+    const YTM_LIGHT = `html[data-aero-light] ytmusic-app,html[data-aero-light] ytmusic-app-layout,html[data-aero-light] ytmusic-popup-container,html[data-aero-light] tp-yt-iron-dropdown{
+  --ytmusic-text-primary:${INK}!important;--ytmusic-text-secondary:${INK2}!important;--yt-spec-text-primary:${INK}!important;--yt-spec-text-secondary:${INK2}!important;
+  --yt-spec-icon-active-other:${INK}!important;--yt-spec-icon-inactive:${INK2}!important;--iron-icon-fill-color:${INK}!important;--ytmusic-color-white1:${INK}!important;
+  --ytmusic-color-white1-alpha70:${INK2}!important;--ytmusic-color-white1-alpha50:rgba(11,34,57,.55)!important;--ytmusic-color-white1-alpha10:rgba(255,255,255,.55)!important;
+  --ytmusic-color-white1-alpha15:rgba(255,255,255,.6)!important;--ytmusic-color-white1-alpha20:rgba(255,255,255,.65)!important;--yt-spec-10-percent-layer:rgba(11,34,57,.12)!important;
+  --yt-spec-badge-chip-background:rgba(255,255,255,.6)!important;--ytmusic-general-background-a:rgba(255,255,255,.88)!important;--ytmusic-brand-background-solid:rgba(255,255,255,.92)!important;color:${INK}!important}
+html[data-aero-light] ytmusic-app :is(yt-formatted-string,a,span,h1,h2,h3,.title,.text,input,button,yt-icon,tp-yt-paper-icon-button,[class*=ytSpecButton]){color:${INK}!important;text-shadow:0 1px 0 rgba(255,255,255,.55)!important}
+html[data-aero-light] ytmusic-app :is(.subtitle,.subtitle *,.byline,.secondary-flex-columns *,.strapline *){color:${INK2}!important}
+html[data-aero-light] ytmusic-app input::placeholder{color:rgba(11,34,57,.55)!important}
+html[data-aero-light] ytmusic-search-box :is(#input-box,.search-container,tp-yt-paper-input){background:rgba(255,255,255,.92)!important;border-radius:999px!important}
+html[data-aero-light] ytmusic-chip-cloud-chip-renderer :is(a,.gradient-box){background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(220,240,255,.75))!important;border:1px solid rgba(255,255,255,.9)!important;box-shadow:0 1px 3px rgba(0,40,90,.2)!important}
+html[data-aero-light] ytmusic-guide-entry-renderer:is([active],:hover) tp-yt-paper-item{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(210,235,255,.75))!important;box-shadow:inset 0 0 0 1px #fff,0 1px 3px rgba(0,40,90,.2)!important;border-radius:10px!important}
+html[data-aero-light] ytmusic-nav-bar ytmusic-logo img.logo{filter:drop-shadow(0 0 .6px rgba(0,30,60,.95)) drop-shadow(0 1px 1.5px rgba(0,30,60,.55))!important}`;
     const SITE_CSS = {
         // only the page's own background goes: menus, pop-ups and the Premium bar draw theirs from the other variables
         ytm: `ytmusic-app,ytmusic-app-layout{--ytmusic-background:transparent!important;--ytmusic-general-background-c:transparent!important}
 ytmusic-app,ytmusic-app-layout,#layout.ytmusic-app,ytmusic-browse-response,ytmusic-search-page,#content.ytmusic-app{background:transparent!important}
-ytmusic-nav-bar,ytmusic-player-bar,tp-yt-app-drawer #contentContainer,#guide-wrapper.ytmusic-app{${GLASSBAR}}`,
+ytmusic-nav-bar,ytmusic-player-bar,tp-yt-app-drawer #contentContainer,#guide-wrapper.ytmusic-app{${GLASSBAR}}
+${YTM_LIGHT}`,
         youtube: `html{--yt-spec-base-background:transparent!important;--yt-spec-general-background-a:transparent!important}
 ytd-app,#content.ytd-app,ytd-page-manager,ytd-browse,ytd-watch-flexy,ytd-two-column-browse-results-renderer{background:transparent!important}
 #background.ytd-masthead,#masthead-container,tp-yt-app-drawer #contentContainer,ytd-mini-guide-renderer{${GLASSBAR}}`,
@@ -388,6 +438,13 @@ html,body,#app-mount,[class*=appMount],[class*=bg_]{background:transparent!impor
     // the page's own light or dark, read from its text: light text means a dark page
     const pageDark = () => { try { const c = getComputedStyle(document.body || de).color.match(/\d+(\.\d+)?/g).map(Number); return lum(c) > .4; } catch { return false; } };
     const portrait = () => innerHeight > innerWidth;
+    // Day or night: the Time of day setting, or the device's light or dark when it's set to Device
+    const night = () => A.s.time === 'night' || (A.s.time === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+    // Light glass on the site: by day, on YouTube Music (which has no light theme, so Aero Bubble makes one) and on any
+    // of the other sites that's in its own light theme. A site in its dark theme keeps dark glass, so its light text
+    // stays readable.
+    const lightUI = () => !!SITE && !night() && (SITE === 'ytm' || !pageDark());
+    const veil = () => lightUI() ? 'rgb(236,247,255)' : 'rgb(6,18,40)';
 
     function setVars() {
         const s = A.s, rgb = A.art || GEL[s.style];
@@ -398,7 +455,7 @@ html,body,#app-mount,[class*=appMount],[class*=bg_]{background:transparent!impor
         de.style.setProperty('--aero-ink', dark >= light ? '#0b1e33' : '#ffffff');
         de.style.setProperty('--aero-tint', `rgb(${TINT[s.style]})`);
         de.style.setProperty('--aero-font', FONT);
-        de.style.setProperty('--aero-veil', pageDark() ? 'rgb(6,18,40)' : 'rgb(236,247,255)');
+        de.style.setProperty('--aero-veil', veil());
     }
     const VARS = ['--aero-gel', '--aero-ink', '--aero-tint', '--aero-font', '--aero-veil'];
 
@@ -431,6 +488,10 @@ html,body,#app-mount,[class*=appMount],[class*=bg_]{background:transparent!impor
   transition:opacity .9s ease;animation:aero-drift var(--aero-drift,70s) ease-in-out infinite alternate;transform-origin:50% 60%}
 @keyframes aero-drift{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.07) translate(-1.2%,-.8%)}}
 #aero-veil{position:fixed;inset:0;z-index:-2;pointer-events:none;background:color-mix(in srgb,var(--aero-veil) 42%,transparent)}
+/* light glass by day: Chrome's forced dark mode would turn it dark again, so the page says it's light only */
+html[data-aero-light]{color-scheme:only light!important}
+/* by day the scene stays bright: dark text with a white edge reads on it without a heavy veil */
+html[data-aero-light] #aero-veil{background:color-mix(in srgb,var(--aero-veil) 18%,transparent)}
 `;
     // the live layers carry their own style, since the front one also appears where no site sheet is loaded
     const BACK_CSS = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none';
@@ -447,7 +508,7 @@ html,body,#app-mount,[class*=appMount],[class*=bg_]{background:transparent!impor
         },
         unmount() { this.job++; for (const k of ['a', 'b']) { this[k]?.remove(); this[k] = null; } this.shown = this.want = null; this.cache = null; },
         // which picture fits: the style, day or night, and the window's shape
-        name() { return `${A.s.style}-${isDark() ? 'night' : 'day'}-${portrait() ? 'phone' : 'desk'}`; },
+        name() { return `${A.s.style}-${night() ? 'night' : 'day'}-${portrait() ? 'phone' : 'desk'}`; },
         async show() {
             if (!this.a) return;
             const name = this.name(), rgb = A.rgb, key = name + ':' + rgb.join(',');
@@ -642,7 +703,10 @@ html,body,#app-mount,[class*=appMount],[class*=bg_]{background:transparent!impor
             // art colours arrive on <html>, and the page's light or dark can change; both are cheap to watch there
             A.mo = new MutationObserver(() => { const c = artColour(); if (String(c) !== String(A.art)) { A.art = c; refresh(); } });
             A.mo.observe(de, { attributes: true });
-            A.tick = setInterval(() => { const v = pageDark() ? 'rgb(6,18,40)' : 'rgb(236,247,255)'; if (de.style.getPropertyValue('--aero-veil') !== v) de.style.setProperty('--aero-veil', v); }, 3000);
+            // the site can switch its own light or dark; checked every 3 seconds, cheap
+            A.tick = setInterval(() => { if (de.style.getPropertyValue('--aero-veil') !== veil()) refresh(); }, 3000);
+            // Time of day set to Device follows the device as it changes
+            A.mq = matchMedia('(prefers-color-scheme: dark)'); A.onScheme = () => { if (A.s.time === 'auto') refresh(); }; A.mq.addEventListener('change', A.onScheme);
             document.addEventListener('pointerdown', onPress, true);
             A.onResize = () => { clearTimeout(A.rs); A.rs = setTimeout(() => Scene.show(), 400); }; addEventListener('resize', A.onResize);
         }
@@ -652,6 +716,7 @@ html,body,#app-mount,[class*=appMount],[class*=bg_]{background:transparent!impor
         setVars();
         if (siteOn()) {
             de.setAttribute('data-aero-site', SITE);
+            if (lightUI()) de.setAttribute('data-aero-light', ''); else de.removeAttribute('data-aero-light');
             if (!A.siteStyle) { A.siteStyle = document.createElement('style'); A.siteStyle.id = 'aero-site'; (document.head || de).append(A.siteStyle); }
             const css = SCENE_CSS + '\n' + SITE_CSS[SITE];
             if (A.siteStyle.textContent !== css) A.siteStyle.textContent = css;
@@ -661,7 +726,7 @@ html,body,#app-mount,[class*=appMount],[class*=bg_]{background:transparent!impor
             const sig = [A.s.style, A.s.density, A.s.fish, A.s.gadgets].join();
             if (!Live.back) { Live.mount(true); Live.sig = sig; } else if (Live.sig !== sig) { Live.sig = sig; Live.fill(); }
         } else {
-            de.removeAttribute('data-aero-site'); de.style.removeProperty('--aero-drift');
+            de.removeAttribute('data-aero-site'); de.removeAttribute('data-aero-light'); de.style.removeProperty('--aero-drift');
             A.siteStyle?.remove(); A.siteStyle = null; A.veil?.remove(); A.veil = null;
             Scene.unmount();
             // splashes still answer the panels' controls off the five sites: a front layer only
@@ -672,9 +737,9 @@ html,body,#app-mount,[class*=appMount],[class*=bg_]{background:transparent!impor
         if (!A.on) return;
         A.on = false;
         document.removeEventListener('pointerdown', onPress, true); removeEventListener('resize', A.onResize); clearTimeout(A.rs);
-        A.mo?.disconnect(); A.mo = null; clearInterval(A.tick);
+        A.mo?.disconnect(); A.mo = null; clearInterval(A.tick); A.mq?.removeEventListener('change', A.onScheme);
         de.removeAttribute('data-gw-addon'); if (A.skipSet) { de.removeAttribute('data-gw-skip'); A.skipSet = false; }
-        de.removeAttribute('data-aero-site');
+        de.removeAttribute('data-aero-site'); de.removeAttribute('data-aero-light');
         for (const v of VARS.concat('--aero-drift')) de.style.removeProperty(v);
         A.sheet?.remove(); A.sheet = null; A.siteStyle?.remove(); A.siteStyle = null; A.veil?.remove(); A.veil = null;
         Scene.unmount(); Live.unmount(); Sound.stop();

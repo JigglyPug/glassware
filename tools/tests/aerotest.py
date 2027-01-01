@@ -10,6 +10,7 @@ Each case is a browser run on a stand-in page (tools/tests/aerotest.js does the 
              to no art returns the style's own colour
   elsewhere  on a site it doesn't restyle: the sheet only, no scene, no site sheet, no sprites behind the page
   offsite    switched off for this site: nothing at all
+  night      Time of day set to Night: the site is restyled but keeps dark glass (by day, in cycle, YouTube Music turns light)
   skip       a script on the skip list: <html data-gw-skip> names it, and Aero Bubble itself (its panel keeps the house glass)
   prism      Prism beside it: Prism's closed panel is tagged and carries Aero's sheet and font; switched off, nothing stays
 Any page error fails the case. Prints "== aero bubble: clean" or what wasn't; exits 1 then.
@@ -37,6 +38,7 @@ CASES = {
     'elsewhere': (AERO, 'https://example.com/', {}),
     'offsite': (AERO, 'https://music.youtube.com/', {'offSites': ['music.youtube.com']}),
     'skip': (AERO, 'https://music.youtube.com/', {'skip': ['prism']}),
+    'night': (AERO, 'https://music.youtube.com/', {'time': 'night'}),
     'prism': ('prism', 'https://example.com/', {}),
 }
 
@@ -52,7 +54,7 @@ def run(name):
     return name, json.loads(line[5:]), ''
 
 def gone(t):
-    return not (t['sheet'] or t['site'] or t['addon'] or t['aeroSite'] or t['vars'] or t['layers'] or t['copies'] or t['tags'])
+    return not (t['sheet'] or t['site'] or t['addon'] or t['aeroSite'] or t['light'] or t['vars'] or t['layers'] or t['copies'] or t['tags'])
 
 def problems(name, g, err):
     if g is None: return [f'{name}: the test page gave nothing back: {err}']
@@ -60,6 +62,7 @@ def problems(name, g, err):
     if name == 'cycle':
         on = g['on']
         if not (on['sheet'] and on['site'] and on['addon'] and on['aeroSite'] == 'ytm'): bad.append(f'cycle: not everything came on: {on}')
+        if not on['light']: bad.append('cycle: by day YouTube Music didn\'t turn light')
         for L in ('aero-scene', 'aero-veil', 'aero-live', 'aero-front'):
             if L not in on['layers']: bad.append(f'cycle: no {L} layer')
         if not g['scene']: bad.append('cycle: the scene was never drawn')
@@ -75,6 +78,8 @@ def problems(name, g, err):
         if on['site'] or on['aeroSite'] or any(L in on['layers'] for L in ('aero-scene', 'aero-veil', 'aero-live')): bad.append(f'elsewhere: restyled a site it shouldn\'t: {on}')
     elif name == 'offsite':
         if not gone(g['on']): bad.append(f'offsite: switched off for the site, yet: {g["on"]}')
+    elif name == 'night':
+        if g['on']['aeroSite'] != 'ytm' or g['on']['light']: bad.append(f'night: at night YouTube Music should keep dark glass: {g["on"]}')
     elif name == 'skip':
         if 'prism' not in (g['on']['skip'] or '').split() or 'aero-bubble' not in (g['on']['skip'] or '').split(): bad.append(f'skip: <html data-gw-skip> doesn\'t name prism and aero-bubble ({g["on"]["skip"]})')
     elif name == 'prism':
