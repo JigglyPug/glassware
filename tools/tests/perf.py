@@ -71,8 +71,13 @@ addEventListener('popstate', () => {
 });
 """
 
+# A script whose costly work happens on a page other than its screenshot page runs there instead: Aero Bubble draws
+# its scene and sprites only on the sites it restyles, never on example.com
+PAGE_FOR = {'desktop/aero-bubble': 'https://www.youtube.com/'}
+
 def job(p):
     url, cmd, extra, tabs = JOBS[p]
+    url = PAGE_FOR.get(p, url)
     host = url.split('/')[2]
     tags = next((v for k, v in TAGS.items() if host.endswith(k)), ['div'])
     keep = [a for i, a in enumerate(extra) if a == '--mobile' or a in ('--seed', '--seedls') or (i and extra[i - 1] in ('--seed', '--seedls'))]

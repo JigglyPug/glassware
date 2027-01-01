@@ -1,5 +1,11 @@
 # (title, description) for every feature, shared by the READMEs and the site.
 F = {
+'desktop/aero-bubble': [
+ ('Every script, one look', 'Panels, menus, toasts and the block screen of every Glassware script change together, scripts added later too.'),
+ ('Coloured from the page', 'The scene takes its colours from the album art, thumbnail or cover the Molten scripts already pick.'),
+ ('Two styles', 'Frutiger Lava puts the wax under thick glass. Aqua underwater fills the page with bubbles and sea light.'),
+ ('Off means gone', 'Turn it off, or skip one script or site, and that part looks exactly as before.'),
+],
 'desktop/etch': [
  ('Write it like a message', "Say what each caption is and who or when it goes with, the way you'd tell a friend. Descriptions, credits and links are used as context, and only the captions go on the video."),
  ('Timed to the moment they show up', 'Each caption appears when its person or moment is on screen and makes way for the next one.'),

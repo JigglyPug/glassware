@@ -62,9 +62,21 @@ SURFACES = {
                                    ('missed reminders', 'https://discord.com/channels/@me', 'none', ['--seed', f'{HERE}/seeds/molten-for-discord-reminders.json', '--wait', '6500'])],
 }
 
+# --aero: every panel with Aero Bubble running beside it (CLAUDE.md: Add-ons). Every rule still holds except the glass
+# recipe, the one thing the look exception lets an add-on change, so only "glass off recipe" is left out then.
+AERO = '--aero' in sys.argv
+def script_for(p):
+    slug = p.split('/')[1]; path = f'{R}/{p}/{slug}.user.js'
+    if not AERO or slug == 'aero-bubble': return path
+    a = open(f'{R}/desktop/aero-bubble/aero-bubble.user.js', encoding='utf-8').read()
+    head = a[:a.index('// ==/UserScript==') + len('// ==/UserScript==')]
+    # the audited script first, so its menu commands come first ("Open" would otherwise find "Open Aero Bubble")
+    body = ''.join(open(q, encoding='utf-8').read().split('// ==/UserScript==', 1)[1] for q in (path, f'{R}/desktop/aero-bubble/aero-bubble.user.js'))
+    import tempfile; f = tempfile.mktemp(suffix='.user.js'); open(f, 'w', encoding='utf-8').write(head + body); return f
+
 def surface(p, label, url, cmd, flags, w, h, phone, theme):
     slug = p.split('/')[1]
-    args = ['node', f'{HERE}/lib/shot.js', f'{R}/{p}/{slug}.user.js', url, '/dev/null', '--cmd', cmd, '--audit', '--vw', str(w), '--vh', str(h), '--theme', theme] + (['--mobile'] if phone else []) + flags
+    args = ['node', f'{HERE}/lib/shot.js', script_for(p), url, '/dev/null', '--cmd', cmd, '--audit', '--vw', str(w), '--vh', str(h), '--theme', theme] + (['--mobile'] if phone else []) + flags
     if '--clock' not in flags: args += ['--clock', CLOCK]
     r = subprocess.run(args, capture_output=True, text=True, timeout=180, env=dict(os.environ, FONTCONFIG_FILE=FONTS) if phone else None)
     line = next((l for l in r.stdout.splitlines() if l.startswith('AUDIT ')), None)
@@ -74,7 +86,7 @@ def surface(p, label, url, cmd, flags, w, h, phone, theme):
 def audit(p, w, h, phone, hostile=False, theme='dark'):
     url, cmd, extra, tabs = JOBS[p]; slug = p.split('/')[1]
     extra = [x for x in extra if x != '--mobile']
-    args = ['node', f'{HERE}/lib/shot.js', f'{R}/{p}/{slug}.user.js', url, '/dev/null', '--cmd', cmd, '--audit', '--clock', CLOCK,
+    args = ['node', f'{HERE}/lib/shot.js', script_for(p), url, '/dev/null', '--cmd', cmd, '--audit', '--clock', CLOCK,
             '--vw', str(w), '--vh', str(h), '--theme', theme] + (['--mobile'] if phone else []) + (['--hostile'] if hostile else []) + extra + (['--tabs', ','.join(tabs)] if tabs else [])
     r = subprocess.run(args, capture_output=True, text=True, timeout=180, env=dict(os.environ, FONTCONFIG_FILE=FONTS) if phone else None)
     line = next((l for l in r.stdout.splitlines() if l.startswith('AUDIT ')), None)
@@ -97,7 +109,7 @@ def selftest():
     return out
 
 if __name__ == '__main__':
-    only = sys.argv[1:]
+    only = [x for x in sys.argv[1:] if not x.startswith('--')]
     st = selftest()
     print('== selftest: ' + ('the fill-the-row checks catch the bunched sample' if not st else '; '.join(st)))
     if st: sys.exit(1)
@@ -111,15 +123,19 @@ if __name__ == '__main__':
         runs = [(w, h, phone, hostile, 'dark') for w, h, phone in sizes for hostile in (False, True)] + [(w, h, phone, hostile, 'light') for w, h, phone in sizes for hostile in (False, True)]
         with ThreadPoolExecutor(4) as ex:
             for (w, h, phone, hostile, theme), res in zip(runs, ex.map(lambda a: audit(p, *a), runs)):
-                for issue in res: found.setdefault(issue, []).append(f'{w}x{h}' + (' with site CSS' if hostile else '') + (' light' if theme == 'light' else ''))
+                for issue in res:
+                    if AERO and '| glass off recipe |' in issue: continue
+                    found.setdefault(issue, []).append(f'{w}x{h}' + (' with site CSS' if hostile else '') + (' light' if theme == 'light' else ''))
             # the block screen, nudge, badge menu...: one desktop and one phone size, both themes
             sruns = [(sf, w, h, phone, theme) for sf in SURFACES.get(p, []) for w, h, phone in sizes[:1] + sizes[-1:] for theme in ('dark', 'light')]
             for (sf, w, h, phone, theme), res in zip(sruns, ex.map(lambda a: surface(p, *a[0], *a[1:]), sruns)):
-                for issue in res: found.setdefault(issue, []).append(f'{w}x{h}' + (' light' if theme == 'light' else ''))
+                for issue in res:
+                    if AERO and '| glass off recipe |' in issue: continue
+                    found.setdefault(issue, []).append(f'{w}x{h}' + (' light' if theme == 'light' else ''))
         if RUNS[p] != 'desktop':
             import re
             code = open(f'{R}/{p}/{p.split("/")[1]}.user.js', encoding='utf-8').read()
             for m in re.finditer(r'max-height:\s*(\d+)vh', code):
                 if 'dvh' not in code[m.end():m.end() + 40]: found.setdefault(f'phone | sheet sized in vh without dvh | {m.group(0)}', []).append('code')
-        print(f'== {p}: {"clean" if not found else str(len(found)) + " issue(s)"}')
+        print(f'== {p}{" with Aero Bubble" if AERO else ""}: {"clean" if not found else str(len(found)) + " issue(s)"}')
         for issue, at in found.items(): print(f'   {issue}   [{", ".join(at)}]')

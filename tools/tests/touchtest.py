@@ -22,7 +22,8 @@ from screens import JOBS
 import tempfile
 _hg = json.load(open(f'{HERE}/seeds/hourglass.json')); _hg['settings'] = dict(_hg['settings'], armed=False)
 HG_SEED = os.path.join(tempfile.gettempdir(), 'glassware-touch-hourglass.json'); json.dump(_hg, open(HG_SEED, 'w'))
-PHONE = {'desktop/hourglass': ('https://www.youtube.com/', 'Open', ['--seed', HG_SEED]),
+PHONE = {'desktop/aero-bubble': ('https://example.com/', 'Open', []),
+         'desktop/hourglass': ('https://www.youtube.com/', 'Open', ['--seed', HG_SEED]),
          'desktop/looking-glass': ('https://example.com/', 'Open', []),
          'mobile/kaleidoscope-mobile': (JOBS['mobile/kaleidoscope-mobile'][0], 'Open', []),
          'mobile/molten-for-reddit-mobile': ('https://www.reddit.com/', 'Open', ['--seed', f'{HERE}/seeds/molten.json'])}

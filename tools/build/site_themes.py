@@ -1,4 +1,5 @@
 THEME = {
+ 'desktop/aero-bubble': ('frost', '#2fb8ff'),
  'desktop/etch': ('frost', '#e8457f'),
  'desktop/molten-for-discord': ('molten', '#5865f2'),  # page theme + accent, modelled on each script's own panel
  'desktop/prism':            ('frost',    '#3b6fd6'),

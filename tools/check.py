@@ -85,7 +85,7 @@ args = sys.argv[1:]
 LOCAL = '--local' in args   # only what GitHub doesn't run (tools/push.py runs this while GitHub works)
 RAW = 'https://raw.githubusercontent.com/JigglyPug/glassware/main'
 HISTORY = re.compile(r'(?i)\b(before|from|since|until|earlier|older|used to|renamed|migrat\w*)\b')
-STATIC = {'etch', 'molten-for-discord', 'molten-tools', 'molten-for-reddit', 'molten-for-reddit-mobile', 'kaleidoscope', 'kaleidoscope-mobile'}
+STATIC = {'aero-bubble', 'etch', 'molten-for-discord', 'molten-tools', 'molten-for-reddit', 'molten-for-reddit-mobile', 'kaleidoscope', 'kaleidoscope-mobile'}
 LIVE = {'prism', 'hourglass', 'looking-glass'}
 fails = []; section = ''
 import time as _time
@@ -755,6 +755,20 @@ if wants(ae_tool):
     for l in lines: ok(False, l.strip()[2:])
     ok(r.returncode == 0 or lines, 'the aero compositor test failed: ' + ((r.stderr.strip().splitlines() or ['no output'])[-1]))
     if r.returncode == 0: print('  ✓ every Aero Bubble scene recolours in the browser exactly as it was rendered')
+
+# Aero Bubble carries the pictures, scales and compositor tools/aero/ made (tools/aero/stamp.py), and
+# tools/tests/aerotest.py: it restyles what it should, recolours from the art and leaves nothing when it's off
+if os.path.exists(f'{R}/desktop/aero-bubble/aero-bubble.user.js'):
+    r = subprocess.run([sys.executable, f'{HERE}/aero/stamp.py', '--check'], capture_output=True, text=True)
+    n += 1; ok(r.returncode == 0, r.stdout.strip() or r.stderr.strip())
+at_tool = git('diff', '--quiet', 'origin/main', '--', 'tools/tests/aerotest.py', 'tools/tests/aerotest.js').returncode != 0
+if wants(at_tool, 'desktop/aero-bubble' in changed, 'desktop/prism' in changed):
+    head('aero bubble')
+    r = subprocess.run([sys.executable, f'{HERE}/tests/aerotest.py'], capture_output=True, text=True)
+    lines = [l for l in r.stdout.splitlines() if l.strip().startswith('✗')]
+    for l in lines: ok(False, l.strip()[2:])
+    ok(r.returncode == 0 or lines, 'the Aero Bubble test failed: ' + ((r.stderr.strip().splitlines() or ['no output'])[-1]))
+    if r.returncode == 0: print('  ✓ Aero Bubble restyles the scripts and the five sites, follows the art, and leaves nothing when switched off')
 
 # tools/tests/hooktest.py: every script lets add-ons in, and an add-on leaves nothing behind
 hk_tool = git('diff', '--quiet', 'origin/main', '--', 'tools/tests/hooktest.py', 'tools/tests/hooktest.js', 'tools/frame.py').returncode != 0

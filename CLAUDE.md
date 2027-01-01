@@ -404,6 +404,20 @@ their code, so it covers scripts added after it.
   (`aeroCompose`, between `aero:compose` markers) matches the build's curve on every scene; `tools/check.py` runs it
   when anything in `tools/aero/` or `assets/aero/` changes. A full rebuild takes about 45 minutes, so rebuild only
   what changed (`build.py <name> …`) and look at what it writes before committing.
+- **Aero Bubble itself.** It writes the sheet and the `<html>` variables (`--aero-gel`, the art colour; `--aero-ink`, the
+  text that stands out on it; `--aero-tint`, `--aero-font`, `--aero-veil`), and on YouTube, YouTube Music, Reddit,
+  Discord and AniList only, a site sheet, the scene and the live layers (`#aero-scene`, `#aero-veil`, `#aero-live`,
+  `#aero-front`). Its own panel keeps the house glass (it always skips itself), so its settings read the same whatever
+  the look. Its pictures come as `@resource` lines that `python3 tools/aero/stamp.py` writes with the scenes' scales and
+  the compositor; `tools/check.py` fails if the script is out of step with `assets/aero/`.
+  `python3 tools/tests/aerotest.py` turns it on, off and on again on a restyled site and checks that everything comes
+  and goes (the off switch leaves nothing, not a variable), that other sites get only the panel sheet, that the skip and
+  site lists work, that a new art colour recolours the scene, and that Prism's closed panel carries the sheet.
+  `python3 tools/tests/audit.py --aero` audits every panel with Aero Bubble beside it: every rule holds except the
+  glass recipe. Run it after any change to the sheet.
+  Its product page leads with a look shot (`screens.py aero-bubble` also runs `aero_look`: Prism restyled over the scene
+  on a stand-in YouTube Music page). The scene drifts and the sprites move, so that one picture isn't compared by
+  `tools/check.py`; its panels are, like every script's. Recapture it when the sheet, the scenes or the sprites change.
 - `tools/tests/hooktest.py` opens every script's panel and plays a made-up add-on against it: listed, nothing tagged or
   copied before it turns on, the sheet reaching the panel (closed shadow roots too), the main parts tagged, a sheet
   change reaching it, skipping undoing it, and nothing left when it turns off. `tools/check.py` runs it when a script,

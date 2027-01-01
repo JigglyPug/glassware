@@ -26,6 +26,9 @@ def run(p):
     url, cmd, extra, tabs = JOBS[p]
     slug = p.split('/')[1]; src = R / p / f'{slug}.user.js'
     drive = f"window.__hookSlug = {json.dumps(slug)};\n" + DRIVE
+    # Aero Bubble is an add-on itself: its own panel is tested with it switched off, like any other script's
+    if slug == 'aero-bubble':
+        import tempfile; f = tempfile.mktemp(suffix='.json'); json.dump({'settings': {'enabled': False}}, open(f, 'w')); extra = [*extra, '--seed', f]
     r = subprocess.run(['node', str(HERE / 'lib/shot.js'), str(src), url, '/dev/null', '--cmd', cmd, *extra, '--eval', drive, '--print'],
                        capture_output=True, text=True, timeout=300)
     line = next((l for l in r.stdout.splitlines() if l.startswith('EVAL ')), None)

@@ -165,10 +165,20 @@ S['desktop/etch'] = dict(name='Etch', tag="Captions timed to who's on screen.", 
  ],
  shots=[('main', 'Settings panel'), ('captions', 'Captions'), ('settings', 'Settings')])
 
+S['desktop/aero-bubble'] = dict(name='Aero Bubble', tag='Every Glassware script, under water.', sites='YouTube, YouTube Music, Reddit, Discord, AniList, and every panel of every Glassware script',
+ intro='Aero Bubble is an add-on for the other Glassware scripts. It turns their panels and the sites they run on into glossy Frutiger scenes, coloured from the art on the page, with bubbles, fish, gadgets and soft sounds. Turn it off and every script looks as it did.',
+ features=[
+  '**Every script, one look**: Panels, menus, toasts and the block screen of every Glassware script change together, scripts added later too.',
+  '**Coloured from the page**: The scene takes its colours from the album art, thumbnail or cover the Molten scripts already pick.',
+  '**Two styles**: Frutiger Lava puts the wax under thick glass. Aqua underwater fills the page with bubbles and sea light.',
+  '**Off means gone**: Turn it off, or skip one script or site, and that part looks exactly as before.',
+ ],
+ shots=[('look', 'Prism restyled, with the scene behind YouTube Music'), ('main', 'Settings panel'), ('scripts', 'Scripts')])
+
 # Where each script runs. This, not the folder, decides the platform labels, the landing filter,
 # the README sections, the "Also on" links and the "More for..." links. Folders only fix the
 # update URLs, so a script never moves folders. Every new script needs an entry here.
-RUNS = {'desktop/etch': 'desktop', 'desktop/molten-for-discord': 'desktop', 'desktop/prism': 'desktop', 'desktop/hourglass': 'both', 'desktop/looking-glass': 'both',
+RUNS = {'desktop/aero-bubble': 'both', 'desktop/etch': 'desktop', 'desktop/molten-for-discord': 'desktop', 'desktop/prism': 'desktop', 'desktop/hourglass': 'both', 'desktop/looking-glass': 'both',
         'desktop/molten-tools': 'desktop', 'desktop/molten-for-reddit': 'desktop', 'desktop/kaleidoscope': 'desktop',
         'mobile/kaleidoscope-mobile': 'phone', 'mobile/molten-for-reddit-mobile': 'phone'}
 # Desktop and phone versions of the same app link to each other.
@@ -192,7 +202,7 @@ def pic(p, src, attrs, root=False):
     return f'<picture><source media="(prefers-color-scheme: light)" srcset="{light}"><img src="{src}" {attrs}></picture>'
 
 # the site-specific scripts take their site's colour (YouTube's red, Reddit's orange-red, AniList's blue, Discord's blurple), like their panels
-ACCENT = {'desktop/etch':'e8457f', 'desktop/molten-for-discord':'5865f2', 'desktop/prism':'3b6fd6','desktop/hourglass':'5b5bd6','desktop/looking-glass':'3b6fd6','desktop/molten-tools':'ff0033',
+ACCENT = {'desktop/aero-bubble':'2fb8ff', 'desktop/etch':'e8457f', 'desktop/molten-for-discord':'5865f2', 'desktop/prism':'3b6fd6','desktop/hourglass':'5b5bd6','desktop/looking-glass':'3b6fd6','desktop/molten-tools':'ff0033',
           'desktop/molten-for-reddit':'ff4500','desktop/kaleidoscope':'3db4f2','mobile/kaleidoscope-mobile':'3db4f2','mobile/molten-for-reddit-mobile':'ff4500'}
 HERO = {'desktop/molten-tools':'general','desktop/molten-for-reddit':'general','mobile/molten-for-reddit-mobile':'lava'}
 

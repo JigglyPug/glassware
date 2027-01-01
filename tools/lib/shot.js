@@ -123,6 +123,12 @@ function stubPage() {
       return route.fulfill({ status: 200, contentType: 'text/html', body: stubPage() });
     return route.fulfill({ status: 404, body: '' });
   });
+  // a script's @resource pictures, served from the repo: the address after /main/ is the file's place here
+  const RES = {};
+  for (const m of src.matchAll(/^\/\/ @resource\s+(\S+)\s+https:\/\/raw\.githubusercontent\.com\/JigglyPug\/glassware\/main\/([^?\s]+)/gm)) {
+    const f = __dirname + '/../../' + m[2];
+    if (fs.existsSync(f)) RES[m[1]] = 'data:' + (f.endsWith('.webp') ? 'image/webp' : 'application/octet-stream') + ';base64,' + fs.readFileSync(f).toString('base64');
+  }
   const shim = `
     (() => {
       const store = Object.assign({}, ${seed || '{}'});
@@ -177,6 +183,8 @@ function stubPage() {
         return { abort() {} };
       };
       W.GM_setClipboard = () => {};
+      const RES = ${JSON.stringify(RES)};
+      W.GM_getResourceURL = n => RES[n] || null;
       // --opentab fail|throw|watch: the browser blocks the new tab (GM_openInTab and window.open give nothing back, or
       // throw), or it opens and the test can close it: window.__tabs holds each tab, __closeTab(i) closes one (tools/tests/handofftest.py)
       const OPENTAB = ${JSON.stringify(opt('--opentab', ''))};

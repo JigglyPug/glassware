@@ -160,6 +160,8 @@ const glyph_etch = g => {
   ${drop(cx - 5.6, cy - 4.4, .9, '#ffe08a', g)}${drop(cx - 6.4, cy + 2.6, .7, '#ffe08a', g)}</g>`;
 };
 
+const glyph_aero_bubble = (g) => `${tube('M50 22 A28 28 0 1 1 49.9 22', { glow: g, w: 4.2, core: 1.5 }) + tube('M36 40 A14 14 0 0 1 50 30', { glow: g, w: 3.2, core: 1.2 }) + tube('M66 66 A5 5 0 1 0 66.1 66', { glow: g, w: 2.2, core: .9, fill: .2 })}`;
+
 const HG = { a: '#8f63ff', b: '#4a1fa8', deep: '#14082e', rimA: '#d2c2ff', rimB: '#f09bff', glow: '#a985ff', glyph: glyph_hourglass('#a985ff') };
 const ICONS = {
   'hourglass':         icon({ a: '#8f63ff', b: '#4a1fa8', deep: '#14082e', rimA: '#d2c2ff', rimB: '#f09bff', glow: '#a985ff', glyph: glyph_hourglass('#a985ff') }),
@@ -170,6 +172,7 @@ const ICONS = {
   'prism':             icon({ a: '#8b5cf6', b: '#2b48b8', deep: '#0c0a2a', rimA: '#d6c6ff', rimB: '#9ec2ff', glow: '#9a7dff', glyph: glyph_prism('#9a7dff') }),
   "molten-for-discord": icon({ a: '#5865f2', b: '#a3249e', deep: '#120a2e', rimA: '#c9ceff', rimB: '#ff8ae6', glow: '#7d88ff', glyph: glyph_molten_for_discord('#ff4500') }),
   "etch": icon({ a: '#ff5c93', b: '#7a1f48', deep: '#1a0610', rimA: '#ffd0e2', rimB: '#ffb3d1', glow: '#ff6fa3', glyph: glyph_etch('#ffc2da') }),
+  "aero-bubble": icon({ a: '#7fe3ff', b: '#1a7fd1', deep: '#031a33', rimA: '#e6fbff', rimB: '#9fe8ff', glow: '#5fd4ff', glyph: glyph_aero_bubble('#c9f4ff') }),
 };
 ICONS['molten-for-reddit-mobile'] = ICONS['molten-for-reddit'];
 ICONS['kaleidoscope-mobile'] = ICONS['kaleidoscope'];

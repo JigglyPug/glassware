@@ -28,6 +28,7 @@ ANI = 'https://anilist.co/user/JigglyPug/animelist'
 
 # folder: (url, menu command prefix, extra flags, [tabs]); lead image is the first capture
 JOBS = {
+    'desktop/aero-bubble': ('https://example.com/', 'Open Aero Bubble', [], ['Scripts']),
     'desktop/etch': ('https://discord.com/channels/@me', 'Open Etch', ['--seed', f'{HERE}/seeds/etch.json', '--pick', f'{HERE}/seeds/etch/group_dance.mp4'], ['Captions', 'Settings']),
     'desktop/molten-for-discord': ('https://discord.com/channels/@me', 'Open Molten for Discord', ['--seed', f'{HERE}/seeds/molten-for-discord.json'], ['Lava', 'Favorites', 'Messages', 'Reminders', 'Trash', 'Activity', 'Privacy']),
     'desktop/prism':          ('https://example.com/', 'Open Prism', [], []),
@@ -99,6 +100,24 @@ def discord_fly(imgs=None):
     pmap(one, THEMES)
     if not QUIET: print('captured desktop/molten-for-discord favorites on hover')
 
+def aero_look(imgs=None):
+    """Aero Bubble's look: Prism's panel restyled over the scene and sprites on a stand-in YouTube Music page, in both
+    themes. The scene drifts and the sprites move, so this picture isn't compared by tools/check.py (the panels are);
+    a fixed seed keeps the sprites where they were."""
+    imgs = imgs or f'{R}/desktop/aero-bubble/images'
+    a = open(f'{R}/desktop/aero-bubble/aero-bubble.user.js', encoding='utf-8').read()
+    head = a[:a.index('// ==/UserScript==') + len('// ==/UserScript==')]
+    body = ''.join(open(q, encoding='utf-8').read().split('// ==/UserScript==', 1)[1] for q in (f'{R}/desktop/prism/prism.user.js', f'{R}/desktop/aero-bubble/aero-bubble.user.js'))
+    combo = tempfile.mktemp(suffix='.user.js'); open(combo, 'w', encoding='utf-8').write(head + body)
+    def one(ts):
+        theme, sfx = ts
+        tmp = tempfile.mkdtemp()
+        cap(['node', f'{HERE}/lib/shot.js', combo, 'https://music.youtube.com/', f'{tmp}/look.png', '--cmd', 'Open Prism', '--clock', CLOCK,
+             '--theme', theme, '--vw', '1600', '--vh', '1000', '--init', f'{HERE}/seeds/aero-still.js', '--wait', '6000'])
+        webp(f'{tmp}/look.png', f'{imgs}/look{sfx}.webp')
+    pmap(one, THEMES)
+    if not QUIET: print('captured desktop/aero-bubble with Prism on YouTube Music')
+
 def run(p, imgs=None):
     """Capture one script's panels into its images folder (or into imgs, to compare without touching it)."""
     url, cmd, extra, tabs = JOBS[p]; slug = p.split('/')[1]; mobile = '--mobile' in extra
@@ -124,3 +143,4 @@ if __name__ == '__main__':
         if not want or p.split('/')[1] in want: run(p)
     if not want or 'hourglass' in want: hourglass_phone()
     if not want or 'molten-for-discord' in want: discord_fly()
+    if not want or 'aero-bubble' in want: aero_look()

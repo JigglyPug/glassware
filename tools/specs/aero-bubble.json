@@ -1,0 +1,174 @@
+{
+ "slug": "aero-bubble",
+ "name": "Aero Bubble",
+ "folder": "desktop",
+ "runs": "both",
+ "tagline": "Every Glassware script, under water.",
+ "description": "An add-on that restyles every Glassware script and the sites they run on in a glossy Frutiger look: lava under glass or an Aqua sea, with bubbles, fish and sound. Optional; turn it off and everything goes back.",
+ "intro": "Aero Bubble is an add-on for the other Glassware scripts. It turns their panels and the sites they run on into glossy Frutiger scenes, coloured from the art on the page, with bubbles, fish, gadgets and soft sounds. Turn it off and every script looks as it did.",
+ "sites": "YouTube, YouTube Music, Reddit, Discord, AniList, and every panel of every Glassware script",
+ "match": [
+  "*://*/*"
+ ],
+ "url": "https://example.com/",
+ "accent": "#2fb8ff",
+ "theme": "frost",
+ "icon": {
+  "a": "#7fe3ff",
+  "b": "#1a7fd1",
+  "deep": "#031a33",
+  "rimA": "#e6fbff",
+  "rimB": "#9fe8ff",
+  "glow": "#5fd4ff",
+  "tube": "#c9f4ff",
+  "glyph": "tube('M50 22 A28 28 0 1 1 49.9 22', { glow: g, w: 4.2, core: 1.5 }) + tube('M36 40 A14 14 0 0 1 50 30', { glow: g, w: 3.2, core: 1.2 }) + tube('M66 66 A5 5 0 1 0 66.1 66', { glow: g, w: 2.2, core: .9, fill: .2 })"
+ },
+ "master": true,
+ "tabs": [
+  "General",
+  "Scripts"
+ ],
+ "sections": [
+  {
+   "title": "Look",
+   "rows": [
+    {
+     "key": "style",
+     "type": "choice",
+     "title": "Style",
+     "desc": "Lava under glass, or bubbles and sea light",
+     "options": [
+      [
+       "lava",
+       "Frutiger Lava"
+      ],
+      [
+       "aqua",
+       "Aqua underwater"
+      ]
+     ],
+     "default": "lava"
+    },
+    {
+     "key": "density",
+     "type": "choice",
+     "title": "Decoration",
+     "desc": "How much floats around the page",
+     "options": [
+      [
+       "calm",
+       "Calm"
+      ],
+      [
+       "full",
+       "Full"
+      ],
+      [
+       "max",
+       "Maximal"
+      ]
+     ],
+     "default": "max"
+    }
+   ],
+   "tab": "General"
+  },
+  {
+   "title": "Motion",
+   "rows": [
+    {
+     "key": "speed",
+     "type": "slider",
+     "title": "Speed",
+     "desc": "1 = normal, 2 = twice as fast",
+     "unit": "×",
+     "min": 0.5,
+     "max": 2,
+     "step": 0.1,
+     "default": 1
+    },
+    {
+     "key": "fish",
+     "type": "toggle",
+     "title": "Sea life",
+     "desc": "Fish and jellies drift past",
+     "default": true
+    },
+    {
+     "key": "gadgets",
+     "type": "toggle",
+     "title": "Gadgets",
+     "desc": "Glossy music players, phones and controllers float by",
+     "default": true
+    },
+    {
+     "key": "splash",
+     "type": "toggle",
+     "title": "Splashes",
+     "desc": "Water splashes when you click a control",
+     "default": true
+    }
+   ],
+   "tab": "General"
+  },
+  {
+   "title": "Sound",
+   "rows": [
+    {
+     "key": "sound",
+     "type": "toggle",
+     "title": "Sounds",
+     "desc": "Soft bubble and glass sounds when you use a control",
+     "default": true
+    },
+    {
+     "key": "volume",
+     "type": "slider",
+     "title": "Volume",
+     "desc": "Loudness of the sounds",
+     "unit": "%",
+     "min": 0,
+     "max": 100,
+     "step": 5,
+     "default": 40
+    }
+   ],
+   "tab": "General"
+  },
+  {
+   "title": "Sites",
+   "tab": "Scripts",
+   "rows": [
+    {
+     "key": "site",
+     "type": "toggle",
+     "title": "Restyle the site",
+     "desc": "YouTube, YouTube Music, Reddit, Discord and AniList. When off, only the script panels change",
+     "default": true
+    }
+   ]
+  }
+ ],
+ "counters": [],
+ "seed": {},
+ "features": [
+  [
+   "Every script, one look",
+   "Panels, menus, toasts and the block screen of every Glassware script change together, scripts added later too."
+  ],
+  [
+   "Coloured from the page",
+   "The scene takes its colours from the album art, thumbnail or cover the Molten scripts already pick."
+  ],
+  [
+   "Two styles",
+   "Frutiger Lava puts the wax under thick glass. Aqua underwater fills the page with bubbles and sea light."
+  ],
+  [
+   "Off means gone",
+   "Turn it off, or skip one script or site, and that part looks exactly as before."
+  ]
+ ],
+ "start": "// Aero Bubble's feature code goes in the script itself after it's generated: the sheet, the scenes, the live layer and the sounds.",
+ "apply": "FEATURES.paint?.();\nlog('settings', s);"
+}
